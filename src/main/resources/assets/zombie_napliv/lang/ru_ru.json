@@ -2,6 +2,9 @@
   "item.zombie_napliv.steel_ingot": "Стальной слиток",
   "item.zombie_napliv.steel_sword": "Стальной меч",
   "item.zombie_napliv.club": "Дубинка",
+  "item.zombie_napliv.riot_shield": "Штурмовой щит",
+  "item.zombie_napliv.chainsaw": "Бензопила",
+  "item.zombie_napliv.field_medkit": "Полевая аптечка",
   "key.zombie_napliv.open_menu": "Открыть магазин Zombie Napliv",
   "key.zombie_napliv.open_hub": "Открыть хаб орды Zombie Napliv",
   "key.categories.zombie_napliv": "Zombie Napliv"
