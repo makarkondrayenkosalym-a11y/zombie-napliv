@@ -1,3 +1,13 @@
+# Session handoff — Zombie Napliv (0.2.8 in progress)
+
+## Current 0.2.8 work
+- Base commit: `d99e59bcf1d818421da8a4e62debf61606922f7d` from successful Actions run #46.
+- Branch: `feature/0.2.8-coins-special-zombies`; `main` is unchanged.
+- Added persistent per-player coins, kill rewards, coin balance sync in the H shop, and converted every catalog price from rotten flesh to coins.
+- Added Hunter (night 9+) and Tank (night 14+) horde roles, with role-specific stats, names, armor, unlock display and higher bounty values.
+- Intended balance: common mob 1 coin, zombie 3, powerful horde roles 5–30+; standard TACZ ammo pack 100 coins; low-cost attachments 25–40; firearms 300–950; armor sets 180–1,200.
+- CI and runtime playtesting pending. Do not merge to main until build and in-game tests pass.
+
 # Session handoff — Zombie Napliv
 
 ## Project

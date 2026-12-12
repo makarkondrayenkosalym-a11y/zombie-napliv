@@ -15,6 +15,13 @@ public final class HordeClientPacketHandler {
         }
     }
 
+    public static void applyCoins(int balance) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof HordeControlScreen screen) {
+            screen.updateCoins(balance);
+        }
+    }
+
     private HordeClientPacketHandler() {
     }
 }

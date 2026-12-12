@@ -1,10 +1,11 @@
 package com.makarkondrayenkosalym.zombienapliv.trade;
 
 import com.makarkondrayenkosalym.zombienapliv.item.ModItems;
+import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
+import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,84 +31,84 @@ public final class SupplyExchange {
     }
 
     private static final Offer[] EQUIPMENT_OFFERS = new Offer[]{
-            single(20, () -> new ItemStack(ModItems.CLUB.get()), "20 плоти → Дубинка"),
-            single(24, () -> new ItemStack(ModItems.STEEL_INGOT.get()), "24 плоти → стальной слиток"),
-            single(48, () -> new ItemStack(Items.IRON_SWORD), "48 плоти → железный меч"),
-            single(64, () -> new ItemStack(Items.CROSSBOW), "64 плоти → арбалет"),
-            single(72, () -> new ItemStack(ModItems.STEEL_SWORD.get()), "72 плоти → стальной меч"),
-            single(96, () -> new ItemStack(ModItems.STEEL_INGOT.get(), 4), "96 плоти → 4 стальных слитка"),
-            single(20, () -> new ItemStack(Items.ARROW, 16), "20 плоти → 16 стрел"),
-            single(56, () -> new ItemStack(Items.SHIELD), "56 плоти → щит"),
-            single(80, () -> new ItemStack(Items.IRON_AXE), "80 плоти → железный топор")
+            single(35, () -> new ItemStack(ModItems.CLUB.get()), "35 коинов → Дубинка"),
+            single(55, () -> new ItemStack(ModItems.STEEL_INGOT.get()), "55 коинов → стальной слиток"),
+            single(90, () -> new ItemStack(Items.IRON_SWORD), "90 коинов → железный меч"),
+            single(110, () -> new ItemStack(Items.CROSSBOW), "110 коинов → арбалет"),
+            single(150, () -> new ItemStack(ModItems.STEEL_SWORD.get()), "150 коинов → стальной меч"),
+            single(180, () -> new ItemStack(ModItems.STEEL_INGOT.get(), 4), "180 коинов → 4 стальных слитка"),
+            single(25, () -> new ItemStack(Items.ARROW, 16), "25 коинов → 16 стрел"),
+            single(80, () -> new ItemStack(Items.SHIELD), "80 коинов → щит"),
+            single(100, () -> new ItemStack(Items.IRON_AXE), "100 коинов → железный топор")
     };
 
     private static final Offer[] ARMOR_OFFERS = new Offer[]{
-            new Offer(40, () -> List.of(
+            new Offer(180, () -> List.of(
                     new ItemStack(Items.LEATHER_HELMET),
                     new ItemStack(Items.LEATHER_CHESTPLATE),
                     new ItemStack(Items.LEATHER_LEGGINGS),
                     new ItemStack(Items.LEATHER_BOOTS)
-            ), "40 плоти → полный комплект кожаной брони"),
-            new Offer(100, () -> List.of(
+            ), "180 коинов → полный комплект кожаной брони"),
+            new Offer(360, () -> List.of(
                     new ItemStack(Items.CHAINMAIL_HELMET),
                     new ItemStack(Items.CHAINMAIL_CHESTPLATE),
                     new ItemStack(Items.CHAINMAIL_LEGGINGS),
                     new ItemStack(Items.CHAINMAIL_BOOTS)
-            ), "100 плоти → полный комплект кольчуги"),
-            new Offer(180, () -> List.of(
+            ), "360 коинов → полный комплект кольчуги"),
+            new Offer(650, () -> List.of(
                     new ItemStack(Items.IRON_HELMET),
                     new ItemStack(Items.IRON_CHESTPLATE),
                     new ItemStack(Items.IRON_LEGGINGS),
                     new ItemStack(Items.IRON_BOOTS)
-            ), "180 плоти → полный комплект железной брони"),
-            new Offer(440, () -> List.of(
+            ), "650 коинов → полный комплект железной брони"),
+            new Offer(1200, () -> List.of(
                     new ItemStack(Items.DIAMOND_HELMET),
                     new ItemStack(Items.DIAMOND_CHESTPLATE),
                     new ItemStack(Items.DIAMOND_LEGGINGS),
                     new ItemStack(Items.DIAMOND_BOOTS)
-            ), "440 плоти → полный комплект алмазной брони")
+            ), "1200 коинов → полный комплект алмазной брони")
     };
 
     private static final Offer[] TACZ_WEAPON_OFFERS = new Offer[]{
-            single(135, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "135 плоти → пистолет M1911"),
-            single(140, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "140 плоти → Glock 17"),
-            single(155, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p320", 1), "155 плоти → SIG P320"),
-            single(220, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "deagle", 1), "220 плоти → Desert Eagle"),
-            single(240, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp5a5", 1), "240 плоти → MP5A5"),
-            single(290, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak47", 1), "290 плоти → AKM"),
-            single(300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m4a1", 1), "300 плоти → M4A1"),
-            single(330, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aa12", 1), "330 плоти → AA-12"),
-            single(220, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m700", 1), "220 плоти → снайперская винтовка M700"),
-            single(300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ai_awp", 1), "300 плоти → снайперская винтовка AWM"),
-            single(360, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m107", 1), "360 плоти → крупнокалиберная M107")
+            single(300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "300 коинов → пистолет M1911"),
+            single(330, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "330 коинов → Glock 17"),
+            single(360, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p320", 1), "360 коинов → SIG P320"),
+            single(480, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "deagle", 1), "480 коинов → Desert Eagle"),
+            single(550, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp5a5", 1), "550 коинов → MP5A5"),
+            single(620, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak47", 1), "620 коинов → AKM"),
+            single(650, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m4a1", 1), "650 коинов → M4A1"),
+            single(700, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aa12", 1), "700 коинов → AA-12"),
+            single(500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m700", 1), "500 коинов → снайперская винтовка M700"),
+            single(750, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ai_awp", 1), "750 коинов → снайперская винтовка AWM"),
+            single(950, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m107", 1), "950 коинов → крупнокалиберная M107")
     };
 
     private static final Offer[] TACZ_AMMO_OFFERS = new Offer[]{
-            single(35, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "9mm", 30), "35 плоти → 30 патронов 9×19 мм"),
-            single(35, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "45acp", 30), "35 плоти → 30 патронов .45 ACP"),
-            single(50, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "50ae", 24), "50 плоти → 24 патрона .50 AE"),
-            single(45, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "762x39", 30), "45 плоти → 30 патронов 7.62×39 мм"),
-            single(45, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "556x45", 30), "45 плоти → 30 патронов 5.56×45 мм"),
-            single(45, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "12g", 16), "45 плоти → 16 патронов 12-го калибра"),
-            single(55, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "762x54", 24), "55 плоти → 24 патрона 7.62×54 мм"),
-            single(50, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "300blk", 30), "50 плоти → 30 патронов .300 BLK"),
-            single(60, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "338", 10), "60 плоти → 10 патронов .338 Lapua"),
-            single(55, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "30_06", 20), "55 плоти → 20 патронов .30-06"),
-            single(80, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "50bmg", 12), "80 плоти → 12 патронов .50 BMG")
+            single(100, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "9mm", 30), "100 коинов → 30 патронов 9×19 мм"),
+            single(100, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "45acp", 30), "100 коинов → 30 патронов .45 ACP"),
+            single(120, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "50ae", 24), "120 коинов → 24 патрона .50 AE"),
+            single(110, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "762x39", 30), "110 коинов → 30 патронов 7.62×39 мм"),
+            single(110, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "556x45", 30), "110 коинов → 30 патронов 5.56×45 мм"),
+            single(110, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "12g", 16), "110 коинов → 16 патронов 12-го калибра"),
+            single(140, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "762x54", 24), "140 коинов → 24 патрона 7.62×54 мм"),
+            single(130, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "300blk", 30), "130 коинов → 30 патронов .300 BLK"),
+            single(145, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "338", 10), "145 коинов → 10 патронов .338 Lapua"),
+            single(140, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "30_06", 20), "140 коинов → 20 патронов .30-06"),
+            single(180, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "50bmg", 12), "180 коинов → 12 патронов .50 BMG")
     };
 
     private static final Offer[] TACZ_ATTACHMENT_OFFERS = new Offer[]{
-            single(6, () -> createTaczAttachmentStack("sight_sro_dot"), "6 плоти → коллиматор SRO"),
-            single(8, () -> createTaczAttachmentStack("scope_acog_ta31"), "8 плоти → прицел ACOG"),
-            single(9, () -> createTaczAttachmentStack("scope_pso_1"), "9 плоти → оптический прицел ПСО-1"),
-            single(10, () -> createTaczAttachmentStack("scope_standard_8x"), "10 плоти → прицел Scout 8x"),
-            single(12, () -> createTaczAttachmentStack("scope_mk5hd"), "12 плоти → дальнобойный Mark 5 HD"),
-            single(8, () -> createTaczAttachmentStack("muzzle_silencer_mirage"), "8 плоти → глушитель Mirage"),
-            single(10, () -> createTaczAttachmentStack("muzzle_silencer_socom_rc1"), "10 плоти → глушитель SOCOM RC1"),
-            single(10, () -> createTaczAttachmentStack("muzzle_silencer_phantom_s1"), "10 плоти → глушитель Phantom S1"),
-            single(6, () -> createTaczAttachmentStack("light_extended_mag_1"), "6 плоти → увеличенный лёгкий магазин"),
-            single(7, () -> createTaczAttachmentStack("extended_mag_1"), "7 плоти → увеличенный тяжёлый магазин"),
-            single(8, () -> createTaczAttachmentStack("sniper_extended_mag_1"), "8 плоти → увеличенный снайперский магазин")
+            single(25, () -> createTaczAttachmentStack("sight_sro_dot"), "25 коинов → коллиматор SRO"),
+            single(30, () -> createTaczAttachmentStack("scope_acog_ta31"), "30 коинов → прицел ACOG"),
+            single(32, () -> createTaczAttachmentStack("scope_pso_1"), "32 коинов → оптический прицел ПСО-1"),
+            single(35, () -> createTaczAttachmentStack("scope_standard_8x"), "35 коинов → прицел Scout 8x"),
+            single(40, () -> createTaczAttachmentStack("scope_mk5hd"), "40 коинов → дальнобойный Mark 5 HD"),
+            single(30, () -> createTaczAttachmentStack("muzzle_silencer_mirage"), "30 коинов → глушитель Mirage"),
+            single(35, () -> createTaczAttachmentStack("muzzle_silencer_socom_rc1"), "35 коинов → глушитель SOCOM RC1"),
+            single(35, () -> createTaczAttachmentStack("muzzle_silencer_phantom_s1"), "35 коинов → глушитель Phantom S1"),
+            single(25, () -> createTaczAttachmentStack("light_extended_mag_1"), "25 коинов → увеличенный лёгкий магазин"),
+            single(28, () -> createTaczAttachmentStack("extended_mag_1"), "28 коинов → увеличенный тяжёлый магазин"),
+            single(32, () -> createTaczAttachmentStack("sniper_extended_mag_1"), "32 коинов → увеличенный снайперский магазин")
     };
 
     public static boolean isTaczAvailable() {
@@ -152,9 +153,8 @@ public final class SupplyExchange {
         player.getPersistentData().putLong("ZombieNaplivTradeTick", now);
 
         Offer offer = offers[offerId];
-        Inventory inventory = player.getInventory();
-        if (countRottenFlesh(inventory) < offer.cost()) {
-            player.sendSystemMessage(Component.literal("Не хватает гнилой плоти. Нужно: " + offer.cost() + "."));
+        if (CoinEconomy.getBalance(player) < offer.cost()) {
+            player.sendSystemMessage(Component.literal("Не хватает коинов. Нужно: " + offer.cost() + "."));
             return;
         }
 
@@ -164,14 +164,20 @@ public final class SupplyExchange {
             return;
         }
 
-        removeRottenFlesh(inventory, offer.cost());
+        if (!CoinEconomy.trySpend(player, offer.cost())) {
+            player.sendSystemMessage(Component.literal("Не хватает коинов. Нужно: " + offer.cost() + "."));
+            return;
+        }
         for (ItemStack reward : rewards) {
-            inventory.add(reward);
-            if (!reward.isEmpty()) {
-                player.drop(reward, false);
+            ItemStack remaining = reward.copy();
+            player.getInventory().add(remaining);
+            if (!remaining.isEmpty()) {
+                player.drop(remaining, false);
             }
         }
-        player.sendSystemMessage(Component.literal("Обмен выполнен: " + offer.description() + "."));
+        player.getInventory().setChanged();
+        HordeNetwork.syncCoins(player);
+        player.sendSystemMessage(Component.literal("Покупка выполнена: " + offer.description() + "."));
     }
 
     private static ItemStack createTaczStack(String itemPath, String apiClassName,
@@ -229,34 +235,6 @@ public final class SupplyExchange {
             case CATEGORY_EQUIPMENT -> EQUIPMENT_OFFERS;
             default -> new Offer[0];
         };
-    }
-
-    private static int countRottenFlesh(Inventory inventory) {
-        int count = 0;
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (stack.is(Items.ROTTEN_FLESH)) {
-                count += stack.getCount();
-            }
-        }
-        return count;
-    }
-
-    private static void removeRottenFlesh(Inventory inventory, int amount) {
-        int remaining = amount;
-        for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (!stack.is(Items.ROTTEN_FLESH)) {
-                continue;
-            }
-            int removed = Math.min(remaining, stack.getCount());
-            stack.shrink(removed);
-            remaining -= removed;
-            if (stack.isEmpty()) {
-                inventory.setItem(slot, ItemStack.EMPTY);
-            }
-        }
-        inventory.setChanged();
     }
 
     private SupplyExchange() {

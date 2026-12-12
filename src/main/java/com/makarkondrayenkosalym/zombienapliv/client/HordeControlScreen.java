@@ -15,6 +15,7 @@ public final class HordeControlScreen extends Screen {
 
     private int category = SupplyExchange.CATEGORY_EQUIPMENT;
     private int page;
+    private int coins;
 
     public HordeControlScreen() {
         super(Component.literal("Zombie Napliv — Supply Station"));
@@ -31,6 +32,11 @@ public final class HordeControlScreen extends Screen {
     @Override
     protected void init() {
         rebuildButtons();
+        HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.CoinsRequestC2S());
+    }
+
+    public void updateCoins(int balance) {
+        coins = Math.max(0, balance);
     }
 
     private int pageCount() {
@@ -134,6 +140,9 @@ public final class HordeControlScreen extends Screen {
         graphics.drawCenteredString(font, "ZOMBIE NAPLIV — ПОЛЕВАЯ СТАНЦИЯ",
                 width / 2, top + 9, 0xFFF2E5C8);
 
+        graphics.drawString(font, "Баланс: " + coins + " коинов",
+                left + 18, top + 63, 0xFFFFD18A);
+
         boolean taczCategory = category == SupplyExchange.CATEGORY_TACZ_WEAPONS
                 || category == SupplyExchange.CATEGORY_TACZ_AMMO
                 || category == SupplyExchange.CATEGORY_TACZ_ATTACHMENTS;
@@ -160,7 +169,7 @@ public final class HordeControlScreen extends Screen {
                     width / 2, top + 231, 0xFFFFD18A);
         }
 
-        graphics.drawString(font, "Оплата: гнилая плоть. H — магазин; J — хаб.",
+        graphics.drawString(font, "Оплата: коины за убийства. H — магазин; J — хаб.",
                 left + 18, top + panelHeight - 14, 0xFFB0B7C0, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }

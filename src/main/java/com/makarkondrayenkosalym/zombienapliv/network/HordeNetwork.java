@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.zombienapliv.network;
 
 import com.makarkondrayenkosalym.zombienapliv.ZombieNapliv;
 import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
+import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
 import com.makarkondrayenkosalym.zombienapliv.trade.SupplyExchange;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -28,6 +29,8 @@ public final class HordeNetwork {
     public static void register() {
         int id = 0;
         CHANNEL.registerMessage(id++, TradeRequestC2S.class, TradeRequestC2S::encode, TradeRequestC2S::decode, TradeRequestC2S::handle);
+        CHANNEL.registerMessage(id++, CoinsRequestC2S.class, CoinsRequestC2S::encode, CoinsRequestC2S::decode, CoinsRequestC2S::handle);
+        CHANNEL.registerMessage(id++, CoinsSyncS2C.class, CoinsSyncS2C::encode, CoinsSyncS2C::decode, CoinsSyncS2C::handle);
         CHANNEL.registerMessage(id++, SettingsRequestC2S.class, SettingsRequestC2S::encode, SettingsRequestC2S::decode, SettingsRequestC2S::handle);
         CHANNEL.registerMessage(id++, SettingsUpdateC2S.class, SettingsUpdateC2S::encode, SettingsUpdateC2S::decode, SettingsUpdateC2S::handle);
         CHANNEL.registerMessage(id++, SettingsSyncS2C.class, SettingsSyncS2C::encode, SettingsSyncS2C::decode, SettingsSyncS2C::handle);
@@ -67,6 +70,39 @@ public final class HordeNetwork {
                     SupplyExchange.execute(sender, message.category, message.offerId);
                 }
             });
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    public static void syncCoins(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new CoinsSyncS2C(CoinEconomy.getBalance(player)));
+    }
+
+    public static final class CoinsRequestC2S {
+        public void encode(FriendlyByteBuf buf) { }
+        public static CoinsRequestC2S decode(FriendlyByteBuf buf) { return new CoinsRequestC2S(); }
+        public static void handle(CoinsRequestC2S message, Supplier<NetworkEvent.Context> context) {
+            NetworkEvent.Context ctx = context.get();
+            ctx.enqueueWork(() -> {
+                ServerPlayer sender = ctx.getSender();
+                if (sender != null) syncCoins(sender);
+            });
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    public static final class CoinsSyncS2C {
+        private final int balance;
+        public CoinsSyncS2C(int balance) { this.balance = Math.max(0, balance); }
+        public void encode(FriendlyByteBuf buf) { buf.writeVarInt(balance); }
+        public static CoinsSyncS2C decode(FriendlyByteBuf buf) {
+            return new CoinsSyncS2C(buf.readVarInt());
+        }
+        public static void handle(CoinsSyncS2C message, Supplier<NetworkEvent.Context> context) {
+            NetworkEvent.Context ctx = context.get();
+            ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.makarkondrayenkosalym.zombienapliv.client.HordeClientPacketHandler.applyCoins(message.balance)));
             ctx.setPacketHandled(true);
         }
     }

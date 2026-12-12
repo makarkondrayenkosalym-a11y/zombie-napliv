@@ -16,8 +16,9 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 - Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
 - Zombies gain speed, follow range, damage and health over time.
-- Variants include babies, armored zombies, rare diamond elites, heavy zombies (up to 40 HP), fast Runners, faster-breaching Breachers and rare armored Horde Leaders.
-- Special variants display names over their heads: Бегун, Проломщик, Громила and Вожак орды.
+- Variants include babies, armored zombies, rare diamond elites, heavy zombies, fast Runners, faster-breaching Breachers, Hunters, Tanks and rare armored Horde Leaders.
+- Special variants display names over their heads: Бегун, Проломщик, Громила, Охотник, Танк and Вожак орды.
+- Hunters unlock from night 9: fast, hard-hitting pursuers. Tanks unlock from night 14: very slow, heavily armored zombies with up to 88 HP (and diamond armor from night 30).
 - Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
 - A warning is sent to players near the village when a horde arrives; later-night assaults use a more urgent warning.
 - Bow and crossbow zombies fire vanilla arrows.
@@ -31,12 +32,15 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 Press **H** by default to open the field supply station. Change the key in Options → Controls → Zombie Napliv.
 
-Exchange rotten flesh on the server for:
-- 24 flesh → 1 Steel Ingot
-- 48 flesh → Iron Sword
-- 64 flesh → Crossbow
-- 72 flesh → Steel Sword
-- 96 flesh → 4 Steel Ingots
+Earn personal coins for kills: every ordinary mob gives 1 coin, every zombie gives 3 coins, and stronger horde variants give 5–30 coins depending on role and night strength. The balance is saved to each player's data and survives death.
+
+Every shop category uses coins. Example prices:
+- 30 TACZ rounds → 100 coins
+- Club → 35 coins; Iron Sword → 90 coins; Crossbow → 110 coins
+- Full Iron Armor set → 650 coins
+- TACZ pistols → 300–360 coins; assault rifles → 620–700 coins
+- TACZ sniper rifles → 500–950 coins
+- Optics, suppressors and extended magazines → 25–40 coins
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
@@ -61,7 +65,7 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.2.1.jar`.
+JAR output: `build/libs/zombie_napliv-0.2.8.jar`.
 
 ## Testing notes
 

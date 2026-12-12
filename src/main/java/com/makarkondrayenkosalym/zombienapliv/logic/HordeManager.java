@@ -313,15 +313,21 @@ public final class HordeManager {
         double difficultyDamage = difficulty.equals("hard") ? 1.20D : difficulty.equals("easy") ? 0.85D : 1.0D;
 
         boolean leader = night >= 12 && random.nextFloat() < Math.min(0.045F, 0.010F + (night - 12) * 0.0025F);
-        boolean heavy = !leader && night >= 4 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.008F);
-        boolean runner = !leader && !heavy && night >= 5 && random.nextFloat() < Math.min(0.20F, 0.045F + night * 0.004F);
-        boolean breacher = !leader && !heavy && !runner && night >= 8
+        boolean tank = !leader && night >= 14
+                && random.nextFloat() < Math.min(0.12F, 0.018F + (night - 14) * 0.0015F);
+        boolean hunter = !leader && !tank && night >= 9
+                && random.nextFloat() < Math.min(0.16F, 0.035F + (night - 9) * 0.004F);
+        boolean heavy = !leader && !tank && !hunter && night >= 4
+                && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.008F);
+        boolean runner = !leader && !tank && !hunter && !heavy && night >= 5
+                && random.nextFloat() < Math.min(0.20F, 0.045F + night * 0.004F);
+        boolean breacher = !leader && !tank && !hunter && !heavy && !runner && night >= 8
                 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.004F);
-        boolean bomber = !leader && !heavy && !runner && !breacher && night >= 5
+        boolean bomber = !leader && !tank && !hunter && !heavy && !runner && !breacher && night >= 5
                 && random.nextFloat() < Math.min(0.10F, 0.018F + night * 0.003F);
-        boolean screamer = !leader && !heavy && !runner && !breacher && !bomber && night >= 7
+        boolean screamer = !leader && !tank && !hunter && !heavy && !runner && !breacher && !bomber && night >= 7
                 && random.nextFloat() < Math.min(0.09F, 0.020F + night * 0.0025F);
-        boolean spitter = !leader && !heavy && !runner && !breacher && !bomber && !screamer && night >= 10
+        boolean spitter = !leader && !tank && !hunter && !heavy && !runner && !breacher && !bomber && !screamer && night >= 10
                 && random.nextFloat() < Math.min(0.085F, 0.018F + night * 0.002F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
@@ -332,12 +338,14 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BOMBER_TAG, bomber);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.SCREAMER_TAG, screamer);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.SPITTER_TAG, spitter);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.HUNTER_TAG, hunter);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.TANK_TAG, tank);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             double nightSpeed = 0.23D + Math.min(0.17D, Math.max(0, night - 1) * 0.006D);
-            double roleSpeed = runner ? 1.42D : bomber ? 1.16D : screamer ? 0.88D
-                    : spitter ? 0.92D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
+            double roleSpeed = runner ? 1.42D : hunter ? 1.55D : bomber ? 1.16D : screamer ? 0.88D
+                    : spitter ? 0.92D : tank ? 0.58D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
@@ -349,20 +357,22 @@ public final class HordeManager {
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
-            double roleDamage = leader ? 1.45D : heavy ? 1.18D : breacher ? 1.12D
+            double roleDamage = leader ? 1.45D : tank ? 1.65D : hunter ? 1.38D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
-        double maxHealth = leader ? 64.0D : heavy ? 40.0D : runner ? 18.0D : bomber ? 26.0D
-                : screamer ? 32.0D : spitter ? 25.0D
+        double maxHealth = leader ? 64.0D : tank ? 88.0D : heavy ? 40.0D : hunter ? 32.0D
+                : runner ? 18.0D : bomber ? 26.0D : screamer ? 32.0D : spitter ? 25.0D
                 : 20.0D + Math.min(15.0D, night * 0.60D);
         if (difficulty.equals("hard")) {
             maxHealth *= 1.12D;
         } else if (difficulty.equals("easy")) {
             maxHealth *= 0.90D;
         }
-        maxHealth = leader ? Math.min(72.0D, maxHealth) : Math.min(40.0D, maxHealth);
+        maxHealth = leader ? Math.min(84.0D, maxHealth)
+                : tank ? Math.min(96.0D, maxHealth)
+                : Math.min(50.0D, maxHealth);
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
@@ -374,12 +384,20 @@ public final class HordeManager {
             zombie.setCustomName(Component.literal("Вожак орды"));
             zombie.setCustomNameVisible(true);
             equipLeaderArmor(zombie, night);
+        } else if (tank) {
+            equipTankArmor(zombie, night);
         } else if (!runner && !bomber && !screamer && !spitter) {
             equipArmor(zombie, night, elite, random);
         }
 
         // Make special enemies recognizable without adding custom textures.
-        if (runner) {
+        if (tank) {
+            zombie.setCustomName(Component.literal("Танк"));
+            zombie.setCustomNameVisible(true);
+        } else if (hunter) {
+            zombie.setCustomName(Component.literal("Охотник"));
+            zombie.setCustomNameVisible(true);
+        } else if (runner) {
             zombie.setCustomName(Component.literal("Бегун"));
             zombie.setCustomNameVisible(true);
         } else if (breacher) {
@@ -407,12 +425,23 @@ public final class HordeManager {
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
-        if (random.nextFloat() < babyChance && !leader && !heavy && !screamer && !spitter) {
+        if (random.nextFloat() < babyChance && !leader && !tank && !hunter && !heavy && !screamer && !spitter) {
             zombie.setBaby(true);
         }
 
-        if (!leader && !bomber && !screamer && !spitter) {
+        if (!leader && !tank && !bomber && !screamer && !spitter) {
             equipRangedWeapon(zombie, night, random);
+        }
+    }
+
+    private static void equipTankArmor(Zombie zombie, int night) {
+        Item[] armor = night >= 30
+                ? new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET}
+                : new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
+        EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+        for (int i = 0; i < slots.length; i++) {
+            zombie.setItemSlot(slots[i], new ItemStack(armor[i]));
+            zombie.setDropChance(slots[i], 0.0F);
         }
     }
 

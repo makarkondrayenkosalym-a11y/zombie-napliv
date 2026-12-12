@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.zombienapliv;
 
 import com.makarkondrayenkosalym.zombienapliv.command.HordeCommands;
 import com.makarkondrayenkosalym.zombienapliv.logic.ClubCombatHandler;
+import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
 import com.makarkondrayenkosalym.zombienapliv.config.HordeConfig;
 import com.makarkondrayenkosalym.zombienapliv.item.ModItems;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeManager;
@@ -26,6 +27,7 @@ public final class ZombieNapliv {
 
         MinecraftForge.EVENT_BUS.register(new HordeManager());
         MinecraftForge.EVENT_BUS.register(new ClubCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new CoinEconomy());
         MinecraftForge.EVENT_BUS.register(new HordeZombieLogic());
         MinecraftForge.EVENT_BUS.register(new HordeNoiseTracker());
         MinecraftForge.EVENT_BUS.register(new HordeCommands());
