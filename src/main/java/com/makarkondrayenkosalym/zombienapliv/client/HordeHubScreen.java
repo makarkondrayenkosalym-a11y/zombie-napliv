@@ -124,11 +124,9 @@ public final class HordeHubScreen extends Screen {
             int value = Integer.parseInt(powerInput.getValue());
             if (value >= 1 && value <= 100) {
                 HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(7, value));
-            } else {
-                powerInput.setValue("1-100");
             }
         } catch (NumberFormatException exception) {
-            powerInput.setValue("1-100");
+            powerInput.setValue(Integer.toString(effectivePowerLevel));
         }
     }
 
