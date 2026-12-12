@@ -17,10 +17,12 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 - Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
 - Zombies gain speed, follow range, damage and health over time.
 - Variants include babies, armored zombies, rare diamond elites, heavy zombies (up to 40 HP), fast Runners, faster-breaching Breachers and rare armored Horde Leaders.
+- Special variants display names over their heads: Бегун, Проломщик, Громила and Вожак орды.
+- Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
+- A warning is sent to players near the village when a horde arrives; later-night assaults use a more urgent warning.
 - Bow and crossbow zombies fire vanilla arrows.
 - Zombies react to walking, sprinting, sneaking, combat and player projectiles.
-- Nearby horde members share targets; leaders rally from a wider radius.
-- Zombies attack villagers as the default siege objective unless a recent player noise draws them away.
+- Nearby horde members share targets; zombies attack villagers as the default siege objective unless a recent player noise draws them away.
 - Approved wooden blocks can be breached; very rare stone breaching begins at night 15.
 - Limited dirt pillars help zombies climb blocked routes from night 3 onward.
 - Block breaking and construction obey the vanilla `mobGriefing` gamerule.
@@ -38,7 +40,7 @@ Exchange rotten flesh on the server for:
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
-In Creative mode, operators can open the Settings tab to change horde activation, difficulty, size, wood breaking, stone breaching, dirt building and noise reaction. Settings are saved in the world and synchronized by the server.
+In Creative mode, the singleplayer world owner or a dedicated-server operator can open the Settings tab to change horde activation, difficulty, size, wood breaking, stone breaching, dirt building and noise reaction. Settings are saved in the world and synchronized by the server.
 
 ## Commands
 
@@ -59,7 +61,7 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.2.0.jar`.
+JAR output: `build/libs/zombie_napliv-0.2.1.jar`.
 
 ## Testing notes
 

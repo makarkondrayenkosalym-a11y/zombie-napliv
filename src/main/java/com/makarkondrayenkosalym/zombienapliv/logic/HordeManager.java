@@ -86,7 +86,22 @@ public final class HordeManager {
             }
 
             usedCenters.add(center);
-            spawnHorde(level, center, night, size);
+            int spawned = spawnHorde(level, center, night, size);
+            if (spawned > 0) {
+                String alert = night >= 15
+                        ? "ОСАДА! К деревне идёт усиленная орда!"
+                        : night >= 8
+                        ? "Внимание! К деревне приближается большая орда."
+                        : "К деревне приближается орда зомби.";
+                Component warning = Component.literal(
+                        "[Zombie Napliv] " + alert + " Ночь " + night + ", замечено зомби: " + spawned + "."
+                );
+                for (ServerPlayer nearby : level.players()) {
+                    if (nearby.distanceToSqr(center.x, center.y, center.z) <= 128.0D * 128.0D) {
+                        nearby.sendSystemMessage(warning);
+                    }
+                }
+            }
         }
     }
 
@@ -253,6 +268,18 @@ public final class HordeManager {
             equipLeaderArmor(zombie, night);
         } else if (!runner) {
             equipArmor(zombie, night, elite, random);
+        }
+
+        // Make special enemies recognizable without adding custom textures.
+        if (runner) {
+            zombie.setCustomName(Component.literal("Бегун"));
+            zombie.setCustomNameVisible(true);
+        } else if (breacher) {
+            zombie.setCustomName(Component.literal("Проломщик"));
+            zombie.setCustomNameVisible(true);
+        } else if (heavy) {
+            zombie.setCustomName(Component.literal("Громила"));
+            zombie.setCustomNameVisible(true);
         }
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)

@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Items;
@@ -145,7 +147,8 @@ public final class HordeZombieLogic {
             return;
         }
 
-        double commandRadius = zombie.getPersistentData().getBoolean(LEADER_TAG) ? 18.0D : 10.0D;
+        boolean leader = zombie.getPersistentData().getBoolean(LEADER_TAG);
+        double commandRadius = leader ? 18.0D : 10.0D;
         for (Zombie ally : level.getEntitiesOfClass(
                 Zombie.class,
                 zombie.getBoundingBox().inflate(commandRadius, 5.0D, commandRadius),
@@ -154,6 +157,20 @@ public final class HordeZombieLogic {
         )) {
             if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
                 ally.setTarget(target);
+            }
+
+            // Leaders rally nearby horde members with a short Speed I aura.
+            // Reapply every 30 ticks; do not overwrite a stronger existing effect.
+            if (leader) {
+                long now = level.getGameTime();
+                long nextBuff = ally.getPersistentData().getLong("ZombieNaplivLeaderBuffNext");
+                if (now >= nextBuff) {
+                    MobEffectInstance speed = ally.getEffect(MobEffects.MOVEMENT_SPEED);
+                    if (speed == null || (speed.getAmplifier() == 0 && speed.getDuration() < 15)) {
+                        ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0));
+                    }
+                    ally.getPersistentData().putLong("ZombieNaplivLeaderBuffNext", now + 30L);
+                }
             }
         }
     }
