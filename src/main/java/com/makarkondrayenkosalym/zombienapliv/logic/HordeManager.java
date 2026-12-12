@@ -1,0 +1,290 @@
+package com.makarkondrayenkosalym.zombienapliv.logic;
+
+import com.makarkondrayenkosalym.zombienapliv.config.HordeConfig;
+import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Heightmap;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.util.RandomSource;
+
+public final class HordeManager {
+    private static final int CLUSTER_DISTANCE = 96;
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+
+        MinecraftServer server = event.getServer();
+        ServerLevel overworld = server.overworld();
+        long dayTime = overworld.getDayTime();
+        long worldDay = dayTime / 24000L;
+        long timeOfDay = Math.floorMod(dayTime, 24000L);
+
+        if (timeOfDay < 13000L || timeOfDay >= 23000L) {
+            return;
+        }
+
+        HordeSavedData data = HordeSavedData.get(overworld);
+        if (data.getLastTriggeredDay() == worldDay) {
+            return;
+        }
+
+        data.setLastTriggeredDay(worldDay);
+        if (!data.isEnabled()) {
+            return;
+        }
+
+        int night = data.advanceNight();
+        if (!overworld.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+            return;
+        }
+
+        int size = calculateHordeSize(data, night);
+        spawnForOnlinePlayers(overworld, night, size);
+    }
+
+    private static void spawnForOnlinePlayers(ServerLevel level, int night, int size) {
+        List<Vec3> usedCenters = new ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            Vec3 center = findVillageCenter(level, player);
+            boolean alreadyCovered = usedCenters.stream()
+                    .anyMatch(existing -> existing.distanceToSqr(center) < CLUSTER_DISTANCE * CLUSTER_DISTANCE);
+            if (alreadyCovered) {
+                continue;
+            }
+
+            usedCenters.add(center);
+            spawnHorde(level, center, night, size);
+        }
+    }
+
+    public static int spawnForPlayer(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
+        int night = Math.max(1, data.getCurrentNight());
+        int size = calculateHordeSize(data, night);
+        return spawnHorde(level, findVillageCenter(level, player), night, size);
+    }
+
+    private static int calculateHordeSize(HordeSavedData data, int night) {
+        if (data.getSizeOverride() > 0) {
+            return data.getSizeOverride();
+        }
+
+        int normal = HordeConfig.BASE_HORDE_SIZE.get()
+                + Math.max(0, night - 1) * HordeConfig.GROWTH_PER_NIGHT.get();
+        double difficultyMultiplier = switch (data.getDifficulty()) {
+            case "easy" -> 0.75D;
+            case "hard" -> 1.25D;
+            default -> 1.0D;
+        };
+        int calculated = (int) Math.round(normal * difficultyMultiplier);
+        return Math.max(1, Math.min(HordeConfig.MAX_HORDE_SIZE.get(), calculated));
+    }
+
+    private static Vec3 findVillageCenter(ServerLevel level, ServerPlayer player) {
+        AABB searchBox = player.getBoundingBox().inflate(64.0D, 24.0D, 64.0D);
+        Villager nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (Villager villager : level.getEntitiesOfClass(Villager.class, searchBox, Villager::isAlive)) {
+            double distance = player.distanceToSqr(villager);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = villager;
+            }
+        }
+
+        return nearest == null ? player.position() : nearest.position();
+    }
+
+    private static int spawnHorde(ServerLevel level, Vec3 center, int night, int size) {
+        RandomSource random = level.random;
+        HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
+        int spawned = 0;
+
+        for (int i = 0; i < size; i++) {
+            BlockPos spawnPos = findSpawnPosition(level, center, random);
+            if (spawnPos == null) {
+                continue;
+            }
+
+            Zombie zombie = EntityType.ZOMBIE.create(level);
+            if (zombie == null) {
+                continue;
+            }
+
+            zombie.moveTo(
+                    spawnPos.getX() + 0.5D,
+                    spawnPos.getY(),
+                    spawnPos.getZ() + 0.5D,
+                    random.nextFloat() * 360.0F,
+                    0.0F
+            );
+
+            if (!level.noCollision(zombie)) {
+                continue;
+            }
+
+            configureHordeZombie(zombie, night, data.getDifficulty(), random);
+            if (level.addFreshEntity(zombie)) {
+                spawned++;
+            }
+        }
+
+        return spawned;
+    }
+
+    private static BlockPos findSpawnPosition(ServerLevel level, Vec3 center, RandomSource random) {
+        int minRadius = Math.min(HordeConfig.MIN_SPAWN_RADIUS.get(), HordeConfig.MAX_SPAWN_RADIUS.get());
+        int maxRadius = Math.max(HordeConfig.MIN_SPAWN_RADIUS.get(), HordeConfig.MAX_SPAWN_RADIUS.get());
+
+        for (int attempt = 0; attempt < 36; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            int radius = minRadius + random.nextInt(Math.max(1, maxRadius - minRadius + 1));
+            int x = (int) Math.floor(center.x + Math.cos(angle) * radius);
+            int z = (int) Math.floor(center.z + Math.sin(angle) * radius);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos pos = new BlockPos(x, y, z);
+            BlockState ground = level.getBlockState(pos.below());
+
+            if (y <= level.getMinBuildHeight() + 1
+                    || !level.getBlockState(pos).isAir()
+                    || !level.getBlockState(pos.above()).isAir()
+                    || !ground.isSolidRender(level, pos.below())
+                    || !ground.getFluidState().isEmpty()) {
+                continue;
+            }
+
+            return pos;
+        }
+
+        return null;
+    }
+
+    private static void configureHordeZombie(Zombie zombie, int night, String difficulty, RandomSource random) {
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
+        zombie.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, night);
+
+        double difficultySpeed = difficulty.equals("hard") ? 1.10D : difficulty.equals("easy") ? 0.92D : 1.0D;
+        double difficultyDamage = difficulty.equals("hard") ? 1.20D : difficulty.equals("easy") ? 0.85D : 1.0D;
+
+        AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            double nightSpeed = 0.23D + Math.min(0.13D, Math.max(0, night - 1) * 0.007D);
+            speed.setBaseValue(nightSpeed * difficultySpeed);
+        }
+
+        AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage != null) {
+            double nightDamage = 3.0D + Math.min(3.0D, Math.max(0, night - 1) * 0.18D);
+            damage.setBaseValue(nightDamage * difficultyDamage);
+        }
+
+        boolean heavy = night >= 4 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.008F);
+        boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
+        double maxHealth = heavy ? 40.0D : 20.0D + Math.min(10.0D, night * 0.55D);
+
+        if (difficulty.equals("hard")) {
+            maxHealth *= 1.12D;
+        } else if (difficulty.equals("easy")) {
+            maxHealth *= 0.90D;
+        }
+
+        AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            health.setBaseValue(maxHealth);
+            zombie.setHealth((float) maxHealth);
+        }
+
+        float babyChance = Math.min(0.16F, 0.045F + night * 0.006F);
+        if (random.nextFloat() < babyChance) {
+            zombie.setBaby(true);
+        }
+
+        equipArmor(zombie, night, elite, random);
+        equipRangedWeapon(zombie, night, random);
+    }
+
+    private static void equipArmor(Zombie zombie, int night, boolean elite, RandomSource random) {
+        if (night < 2) {
+            return;
+        }
+
+        float armorChance = night >= 10 ? 0.78F : Math.min(0.68F, 0.10F + night * 0.055F);
+        if (random.nextFloat() > armorChance) {
+            return;
+        }
+
+        Item[] armor;
+        boolean diamond = night >= 8 && (elite || random.nextFloat() < Math.min(0.12F, 0.008F + night * 0.004F));
+        if (diamond) {
+            armor = new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET};
+        } else if (night >= 6) {
+            armor = new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
+        } else if (night >= 3 && random.nextBoolean()) {
+            armor = new Item[]{Items.CHAINMAIL_BOOTS, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_HELMET};
+        } else {
+            armor = new Item[]{Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET};
+        }
+
+        int pieces = night >= 10 ? (random.nextFloat() < 0.72F ? 4 : 2 + random.nextInt(2))
+                : 1 + random.nextInt(Math.min(3, 1 + night / 2));
+        boolean[] selected = new boolean[4];
+        for (int i = 0; i < pieces; i++) {
+            int slot;
+            do {
+                slot = random.nextInt(4);
+            } while (selected[slot]);
+            selected[slot] = true;
+            EquipmentSlot equipmentSlot = switch (slot) {
+                case 0 -> EquipmentSlot.FEET;
+                case 1 -> EquipmentSlot.LEGS;
+                case 2 -> EquipmentSlot.CHEST;
+                default -> EquipmentSlot.HEAD;
+            };
+            zombie.setItemSlot(equipmentSlot, new ItemStack(armor[slot]));
+            zombie.setDropChance(equipmentSlot, 0.0F);
+        }
+    }
+
+    private static void equipRangedWeapon(Zombie zombie, int night, RandomSource random) {
+        if (night < 3) {
+            return;
+        }
+
+        float rangedChance = Math.min(0.24F, 0.025F + (night - 3) * 0.014F);
+        if (random.nextFloat() >= rangedChance) {
+            return;
+        }
+
+        Item weapon = night >= 6 && random.nextFloat() < 0.40F ? Items.CROSSBOW : Items.BOW;
+        zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapon));
+        zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    public HordeManager() {
+    }
+}

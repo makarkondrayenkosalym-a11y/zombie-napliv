@@ -1,0 +1,258 @@
+package com.makarkondrayenkosalym.zombienapliv.logic;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+public final class HordeZombieLogic {
+    public static final String HORDE_TAG = "ZombieNaplivHorde";
+    public static final String NIGHT_TAG = "ZombieNaplivNight";
+
+    private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
+    private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
+    private static final String STONE_SELECTED = "ZombieNaplivStoneSelected";
+    private static final String BUILD_COUNT = "ZombieNaplivBuildCount";
+    private static final String BUILD_COOLDOWN = "ZombieNaplivBuildCooldown";
+    private static final String START_Y = "ZombieNaplivStartY";
+
+    private static final Set<UUID> RANGED_GOALS_ADDED = new HashSet<>();
+
+    @SubscribeEvent
+    public void onLivingTick(LivingEvent.LivingTickEvent event) {
+        if (!(event.getEntity() instanceof Zombie zombie)
+                || zombie.level().isClientSide
+                || !zombie.getPersistentData().getBoolean(HORDE_TAG)) {
+            return;
+        }
+
+        if (!(zombie.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        if (!zombie.getPersistentData().contains(START_Y)) {
+            zombie.getPersistentData().putInt(START_Y, zombie.blockPosition().getY());
+        }
+
+        ensureRangedGoal(zombie);
+        if (zombie.tickCount % 10 == 0) {
+            reactToNoise(zombie, level);
+            coordinateNearbyZombies(zombie, level);
+            tryBreakBlock(zombie, level);
+        }
+
+        tryBuildUpward(zombie, level);
+    }
+
+    private static void ensureRangedGoal(Zombie zombie) {
+        boolean hasBow = zombie.getMainHandItem().is(Items.BOW) || zombie.getMainHandItem().is(Items.CROSSBOW);
+        if (hasBow && RANGED_GOALS_ADDED.add(zombie.getUUID())) {
+            zombie.goalSelector.addGoal(1, new HordeRangedAttackGoal(zombie));
+        }
+    }
+
+    private static void reactToNoise(Zombie zombie, ServerLevel level) {
+        ServerPlayer noisyPlayer = HordeNoiseTracker.findHeardPlayer(level, zombie.position());
+        if (noisyPlayer != null && (zombie.getTarget() == null || !zombie.getTarget().isAlive())) {
+            zombie.setTarget(noisyPlayer);
+        }
+
+        if (zombie.getTarget() == null) {
+            List<Villager> villagers = level.getEntitiesOfClass(
+                    Villager.class,
+                    zombie.getBoundingBox().inflate(20.0D),
+                    Villager::isAlive
+            );
+            Villager nearest = null;
+            double nearestDistance = Double.MAX_VALUE;
+            for (Villager villager : villagers) {
+                double distance = zombie.distanceToSqr(villager);
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = villager;
+                }
+            }
+            if (nearest != null) {
+                zombie.setTarget(nearest);
+            }
+        }
+    }
+
+    private static void coordinateNearbyZombies(Zombie zombie, ServerLevel level) {
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+
+        for (Zombie ally : level.getEntitiesOfClass(
+                Zombie.class,
+                zombie.getBoundingBox().inflate(10.0D, 5.0D, 10.0D),
+                other -> other != zombie && other.isAlive()
+                        && other.getPersistentData().getBoolean(HORDE_TAG)
+        )) {
+            if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
+                ally.setTarget(target);
+            }
+        }
+    }
+
+    private static void tryBreakBlock(Zombie zombie, ServerLevel level) {
+        if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BREAKING.get()) {
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 144.0D) {
+            resetBreaking(zombie);
+            return;
+        }
+
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        Direction direction = Direction.getNearest(dx, 0.0D, dz);
+        BlockPos front = zombie.blockPosition().relative(direction);
+        BlockPos obstruction = null;
+        BlockState obstructionState = level.getBlockState(front);
+
+        if (isWoodTarget(obstructionState)) {
+            obstruction = front;
+        } else {
+            BlockPos head = front.above();
+            BlockState headState = level.getBlockState(head);
+            if (isWoodTarget(headState)) {
+                obstruction = head;
+                obstructionState = headState;
+            } else {
+                BlockPos upper = front.above(2);
+                BlockState upperState = level.getBlockState(upper);
+                if (isWoodTarget(upperState)) {
+                    obstruction = upper;
+                    obstructionState = upperState;
+                } else if (isStoneTarget(headState, zombie)) {
+                    obstruction = head;
+                    obstructionState = headState;
+                } else if (isStoneTarget(obstructionState, zombie)) {
+                    obstruction = front;
+                }
+            }
+        }
+
+        if (obstruction == null || level.getBlockEntity(obstruction) != null) {
+            resetBreaking(zombie);
+            return;
+        }
+
+        boolean stone = isStoneTarget(obstructionState, zombie);
+        long packed = obstruction.asLong();
+        if (zombie.getPersistentData().getLong(BREAK_TARGET) != packed) {
+            zombie.getPersistentData().putLong(BREAK_TARGET, packed);
+            zombie.getPersistentData().putInt(BREAK_PROGRESS, 0);
+            zombie.getPersistentData().putBoolean(STONE_SELECTED, false);
+        }
+
+        if (stone && !zombie.getPersistentData().getBoolean(STONE_SELECTED)) {
+            // Stone is intentionally a very rare breach option, and only from night 15.
+            if (level.random.nextInt(100) != 0) {
+                return;
+            }
+            zombie.getPersistentData().putBoolean(STONE_SELECTED, true);
+        }
+
+        int requiredTicks;
+        if (stone) {
+            requiredTicks = 650;
+        } else if (obstructionState.is(BlockTags.LOGS)) {
+            requiredTicks = 100;
+        } else if (obstructionState.is(BlockTags.PLANKS)) {
+            requiredTicks = 75;
+        } else {
+            requiredTicks = 90;
+        }
+
+        int progress = zombie.getPersistentData().getInt(BREAK_PROGRESS) + 10;
+        zombie.getPersistentData().putInt(BREAK_PROGRESS, progress);
+        if (progress >= requiredTicks) {
+            level.destroyBlock(obstruction, true, zombie);
+            resetBreaking(zombie);
+        }
+    }
+
+    private static boolean isWoodTarget(BlockState state) {
+        return state.is(BlockTags.LOGS)
+                || state.is(BlockTags.PLANKS)
+                || state.getBlock() instanceof DoorBlock
+                || state.getBlock() instanceof TrapDoorBlock
+                || state.getBlock() instanceof FenceBlock
+                || state.getBlock() instanceof FenceGateBlock;
+    }
+
+    private static boolean isStoneTarget(BlockState state, Zombie zombie) {
+        if (zombie.getPersistentData().getInt(NIGHT_TAG) < 15
+                || !com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_STONE_BREACH.get()) {
+            return false;
+        }
+        return state.is(Blocks.COBBLESTONE) || state.is(Blocks.STONE) || state.is(Blocks.COBBLED_DEEPSLATE);
+    }
+
+    private static void resetBreaking(Zombie zombie) {
+        zombie.getPersistentData().putLong(BREAK_TARGET, 0L);
+        zombie.getPersistentData().putInt(BREAK_PROGRESS, 0);
+        zombie.getPersistentData().putBoolean(STONE_SELECTED, false);
+    }
+
+    private static void tryBuildUpward(Zombie zombie, ServerLevel level) {
+        if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BUILDING.get()) {
+            return;
+        }
+
+        int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+        int maxBlocks = night >= 15 ? 4 : night >= 10 ? 3 : night >= 7 ? 2 : night >= 3 ? 1 : 0;
+        if (maxBlocks == 0 || !zombie.horizontalCollision || zombie.getTarget() == null) {
+            return;
+        }
+
+        int cooldown = zombie.getPersistentData().getInt(BUILD_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(BUILD_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        int built = zombie.getPersistentData().getInt(BUILD_COUNT);
+        int startY = zombie.getPersistentData().getInt(START_Y);
+        if (built >= maxBlocks || zombie.getY() < startY + 1.05D || zombie.getDeltaMovement().y < 0.10D) {
+            return;
+        }
+
+        BlockPos below = zombie.blockPosition().below();
+        BlockPos support = below.below();
+        if (!level.isEmptyBlock(below)
+                || !level.getBlockState(support).isSolidRender(level, support)
+                || !level.getBlockState(below.above()).isAir()) {
+            return;
+        }
+
+        if (level.setBlock(below, Blocks.DIRT.defaultBlockState(), 3)) {
+            zombie.getPersistentData().putInt(BUILD_COUNT, built + 1);
+            zombie.getPersistentData().putInt(BUILD_COOLDOWN, 35);
+        }
+    }
+}

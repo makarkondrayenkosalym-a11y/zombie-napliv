@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="zombie_napliv"
+version="${file.jarVersion}"
+displayName="Zombie Napliv"
+authors="makarkondrayenkosalym-a11y"
+description='''
+A cooperative zombie horde siege for Forge 1.20.1.
+The horde grows stronger each night, reacts to player activity,
+and can breach limited wooden defenses and build short dirt climbs.
+'''
+
+[[dependencies.zombie_napliv]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.zombie_napliv]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
