@@ -3,6 +3,7 @@ package com.makarkondrayenkosalym.zombienapliv.logic;
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +17,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class CoinEconomy {
     private static final String BALANCE_KEY = "ZombieNaplivCoins";
     private static final String BOUNTY_PAID_KEY = "ZombieNaplivBountyPaid";
+    private static final String KILLS_KEY = "ZombieNaplivTotalKills";
 
     public static int getBalance(ServerPlayer player) {
         return Math.max(0, player.getPersistentData().getInt(BALANCE_KEY));
@@ -32,23 +34,13 @@ public final class CoinEconomy {
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide || victim instanceof Player) {
+        if (victim.level().isClientSide || victim instanceof Player
+                || victim.getPersistentData().getBoolean(BOUNTY_PAID_KEY)) {
             return;
         }
-        ServerPlayer killer = null;
-        Entity causingEntity = event.getSource().getEntity();
-        if (causingEntity instanceof ServerPlayer directPlayer) {
-            killer = directPlayer;
-        } else if (event.getSource().getDirectEntity() instanceof Projectile projectile
-                && projectile.getOwner() instanceof ServerPlayer projectileOwner) {
-            // Projectile sources can expose the projectile as the direct entity;
-            // credit its player owner instead of silently losing the bounty.
-            killer = projectileOwner;
-        }
+
+        ServerPlayer killer = resolvePlayerKiller(event);
         if (killer == null) {
-            return;
-        }
-        if (victim.getPersistentData().getBoolean(BOUNTY_PAID_KEY)) {
             return;
         }
 
@@ -60,49 +52,133 @@ public final class CoinEconomy {
         victim.getPersistentData().putBoolean(BOUNTY_PAID_KEY, true);
         int balance = (int) Math.min(Integer.MAX_VALUE, (long) getBalance(killer) + reward);
         killer.getPersistentData().putInt(BALANCE_KEY, balance);
+        long kills = killer.getPersistentData().getLong(KILLS_KEY) + 1L;
+        killer.getPersistentData().putLong(KILLS_KEY, kills);
+
         killer.displayClientMessage(Component.literal("+" + reward + " коинов  •  Баланс: " + balance), true);
         HordeNetwork.syncCoins(killer);
+        AchievementHandler.awardKillAchievements(killer, victim, kills, balance);
+    }
+
+    private static ServerPlayer resolvePlayerKiller(LivingDeathEvent event) {
+        Entity causingEntity = event.getSource().getEntity();
+        if (causingEntity instanceof ServerPlayer player) {
+            return player;
+        }
+        if (event.getSource().getDirectEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof ServerPlayer owner) {
+            return owner;
+        }
+        return null;
     }
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
         int balance = Math.max(0, event.getOriginal().getPersistentData().getInt(BALANCE_KEY));
+        long kills = Math.max(0L, event.getOriginal().getPersistentData().getLong(KILLS_KEY));
         event.getEntity().getPersistentData().putInt(BALANCE_KEY, balance);
+        event.getEntity().getPersistentData().putLong(KILLS_KEY, kills);
     }
 
-    private static int rewardFor(LivingEntity victim) {
-        if (!(victim instanceof Zombie zombie)) {
-            return 1;
+    /**
+     * Bounties deliberately scale more slowly for common enemies and sharply
+     * for the dangerous special units. This keeps the early shop useful without
+     * making late-game bosses feel like ordinary zombies.
+     */
+    public static int rewardFor(LivingEntity victim) {
+        var data = victim.getPersistentData();
+        int wave = Math.max(1, data.getInt(HordeZombieLogic.NIGHT_TAG));
+
+        if (data.getBoolean(HordeZombieLogic.FINAL_BOSS_TAG)) {
+            return 500 + wave * 5;
         }
-        if (!zombie.getPersistentData().getBoolean(HordeZombieLogic.HORDE_TAG)) {
+        if (data.getBoolean(HordeZombieLogic.GIANT_TAG)) {
+            // Milestone giants: wave 20 ≈ 85 coins, increasing every appearance.
+            return 55 + (int) Math.round(wave * 1.5D);
+        }
+
+        if (data.getBoolean(HordeZombieLogic.HORDE_TAG)) {
+            if (data.getBoolean(HordeZombieLogic.TANK_TAG)) {
+                return 45 + wave * 2;
+            }
+            if (data.getBoolean(HordeZombieLogic.SMALL_TAG)) {
+                return 2 + wave / 10;
+            }
+            if (data.getBoolean(HordeZombieLogic.SKELETON_TAG)) {
+                if (victim.getType() == EntityType.WITHER_SKELETON) return 10 + wave / 2;
+                if (victim.getType() == EntityType.STRAY) return 5 + wave / 3;
+                return 4 + wave / 4;
+            }
+            if (data.getBoolean(HordeZombieLogic.LEADER_TAG)) {
+                return 28 + wave;
+            }
+            if (data.getBoolean(HordeZombieLogic.HEAVY_TAG)) {
+                return 8 + (int) Math.round(wave * 0.60D);
+            }
+            if (data.getBoolean(HordeZombieLogic.BERSERKER_TAG)) {
+                return 12 + (int) Math.round(wave * 0.65D);
+            }
+            if (data.getBoolean(HordeZombieLogic.HUNTER_TAG)
+                    || data.getBoolean(HordeZombieLogic.MEDIC_TAG)
+                    || data.getBoolean(HordeZombieLogic.FLYER_TAG)) {
+                return 8 + wave / 2;
+            }
+            if (data.getBoolean(HordeZombieLogic.SHIELD_TAG)
+                    || data.getBoolean(HordeZombieLogic.SHADOW_TAG)) {
+                return 7 + wave / 3;
+            }
+            if (data.getBoolean(HordeZombieLogic.FROST_TAG)
+                    || data.getBoolean(HordeZombieLogic.ACID_TAG)
+                    || data.getBoolean(HordeZombieLogic.ELECTRIC_TAG)
+                    || data.getBoolean(HordeZombieLogic.PYRO_TAG)
+                    || data.getBoolean(HordeZombieLogic.SCREAMER_TAG)
+                    || data.getBoolean(HordeZombieLogic.SPITTER_TAG)) {
+                return 6 + wave / 4;
+            }
+            if (data.getBoolean(HordeZombieLogic.BREACHER_TAG)
+                    || data.getBoolean(HordeZombieLogic.BOMBER_TAG)) {
+                return 6 + wave / 3;
+            }
+            if (data.getBoolean(HordeZombieLogic.RUNNER_TAG)
+                    || data.getBoolean(HordeZombieLogic.LEAPER_TAG)) {
+                return 4 + wave / 4;
+            }
+            if (data.getBoolean(TaczMobWeaponLogic.GUNNER_TAG)) {
+                return 6 + wave / 4;
+            }
+
+            // Ordinary horde zombies slowly become more valuable every five waves.
+            return 3 + wave / 5;
+        }
+
+        EntityType<?> type = victim.getType();
+        if (type == EntityType.COW || type == EntityType.PIG || type == EntityType.SHEEP
+                || type == EntityType.CHICKEN || type == EntityType.RABBIT) {
+            return 2;
+        }
+        if (type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER) {
             return 3;
         }
-        int nightBonus = Math.min(5,
-                Math.max(0, zombie.getPersistentData().getInt(HordeZombieLogic.NIGHT_TAG) - 1) / 10);
-        int baseReward;
-        if (zombie.getPersistentData().getBoolean(HordeZombieLogic.LEADER_TAG)) baseReward = 25;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.TANK_TAG)) baseReward = 22;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.BERSERKER_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.FLYER_TAG)) baseReward = 12;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.HUNTER_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.MEDIC_TAG)) baseReward = 10;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.SHIELD_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.SHADOW_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.HEAVY_TAG)) baseReward = 9;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.FROST_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.ACID_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.ELECTRIC_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.PYRO_TAG)) baseReward = 8;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.LEAPER_TAG)) baseReward = 7;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.SCREAMER_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.SPITTER_TAG)) baseReward = 8;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.BREACHER_TAG)
-                || zombie.getPersistentData().getBoolean(HordeZombieLogic.BOMBER_TAG)) baseReward = 7;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.RUNNER_TAG)) baseReward = 5;
-        else baseReward = 3;
-        if (zombie.getPersistentData().getBoolean(TaczMobWeaponLogic.GUNNER_TAG)) {
-            baseReward += 3;
-        }
-        return baseReward + nightBonus;
+        if (type == EntityType.PILLAGER) return 6;
+        if (type == EntityType.VINDICATOR) return 8;
+        if (type == EntityType.EVOKER) return 14;
+        if (type == EntityType.RAVAGER) return 25;
+        if (type == EntityType.WITCH) return 8;
+        if (type == EntityType.SKELETON) return 4;
+        if (type == EntityType.STRAY) return 5;
+        if (type == EntityType.WITHER_SKELETON) return 12;
+        if (type == EntityType.CREEPER) return 5;
+        if (type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) return 3;
+        if (type == EntityType.ENDERMAN) return 6;
+        if (type == EntityType.GUARDIAN) return 7;
+        if (type == EntityType.ELDER_GUARDIAN) return 50;
+        if (type == EntityType.BLAZE) return 8;
+        if (type == EntityType.GHAST) return 12;
+        if (type == EntityType.PIGLIN_BRUTE) return 10;
+        if (type == EntityType.HOGLIN) return 7;
+        if (type == EntityType.PHANTOM) return 5;
+        if (type == EntityType.SLIME || type == EntityType.MAGMA_CUBE) return 2;
+        if (victim instanceof Zombie) return 3;
+        return 1;
     }
 }

@@ -59,6 +59,10 @@ public final class HordeZombieLogic {
     public static final String SHADOW_TAG = "ZombieNaplivShadow";
     public static final String FLYER_TAG = "ZombieNaplivFlyer";
     public static final String BERSERKER_TAG = "ZombieNaplivBerserker";
+    public static final String SMALL_TAG = "ZombieNaplivSmall";
+    public static final String SKELETON_TAG = "ZombieNaplivHordeSkeleton";
+    public static final String GIANT_TAG = "ZombieNaplivGiant";
+    public static final String FINAL_BOSS_TAG = "ZombieNaplivFinalBoss";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";

@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.zombienapliv.trade;
 
 import com.makarkondrayenkosalym.zombienapliv.item.ModItems;
 import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
+import com.makarkondrayenkosalym.zombienapliv.logic.AchievementHandler;
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -19,11 +20,16 @@ import java.util.function.Supplier;
 public final class SupplyExchange {
     public static final int CATEGORY_EQUIPMENT = 0;
     public static final int CATEGORY_ARMOR = 1;
-    public static final int CATEGORY_TACZ_WEAPONS = 2;
-    public static final int CATEGORY_TACZ_AMMO = 3;
-    public static final int CATEGORY_TACZ_ATTACHMENTS = 4;
-    public static final int CATEGORY_FOOD = 5;
-    public static final int CATEGORY_TACZ_HEAVY = 6;
+    public static final int CATEGORY_FOOD = 2;
+    public static final int CATEGORY_PISTOLS = 3;
+    public static final int CATEGORY_SMGS = 4;
+    public static final int CATEGORY_RIFLES = 5;
+    public static final int CATEGORY_SHOTGUNS = 6;
+    public static final int CATEGORY_SNIPERS = 7;
+    public static final int CATEGORY_LMGS = 8;
+    public static final int CATEGORY_HEAVY = 9;
+    public static final int CATEGORY_TACZ_AMMO = 10;
+    public static final int CATEGORY_TACZ_ATTACHMENTS = 11;
 
     public record Offer(int cost, Supplier<List<ItemStack>> rewards, String description) {
     }
@@ -33,8 +39,8 @@ public final class SupplyExchange {
     }
 
     private static final Offer[] EQUIPMENT_OFFERS = new Offer[]{
-            single(35, () -> new ItemStack(ModItems.CLUB.get()), "35 коинов → Дубинка"),
-            single(55, () -> new ItemStack(ModItems.STEEL_INGOT.get()), "55 коинов → стальной слиток"),
+            single(20, () -> new ItemStack(ModItems.CLUB.get()), "20 коинов → Дубинка"),
+            single(45, () -> new ItemStack(ModItems.STEEL_INGOT.get()), "45 коинов → стальной слиток"),
             single(90, () -> new ItemStack(Items.IRON_SWORD), "90 коинов → железный меч"),
             single(110, () -> new ItemStack(Items.CROSSBOW), "110 коинов → арбалет"),
             single(150, () -> new ItemStack(ModItems.STEEL_SWORD.get()), "150 коинов → стальной меч"),
@@ -86,35 +92,76 @@ public final class SupplyExchange {
             single(150, () -> new ItemStack(Items.GOLDEN_APPLE, 1), "150 коинов → золотое яблоко")
     };
 
-    private static final Offer[] TACZ_WEAPON_OFFERS = new Offer[]{
-            single(300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "300 коинов → пистолет M1911"),
-            single(330, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "330 коинов → Glock 17"),
-            single(360, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p320", 1), "360 коинов → SIG P320"),
-            single(480, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "deagle", 1), "480 коинов → Desert Eagle"),
-            single(550, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp5a5", 1), "550 коинов → MP5A5"),
-            single(620, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak47", 1), "620 коинов → AKM"),
-            single(650, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m4a1", 1), "650 коинов → M4A1"),
-            single(700, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aa12", 1), "700 коинов → AA-12"),
-            single(500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m700", 1), "500 коинов → снайперская винтовка M700"),
-            single(750, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ai_awp", 1), "750 коинов → снайперская винтовка AWM"),
-            single(950, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m107", 1), "950 коинов → крупнокалиберная M107"),
-            single(670, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mk18", 1), "670 коинов → карабин MK18"),
-            single(620, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p90", 1), "620 коинов → PDW P90"),
-            single(450, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m870", 1), "450 коинов → дробовик M870"),
-            single(760, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "spas_12", 1), "760 коинов → дробовик SPAS-12"),
-            single(780, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "svd", 1), "780 коинов → снайперская винтовка СВД"),
-            single(1200, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mrad", 1), "1200 коинов → снайперская винтовка MRAD"),
-            single(1400, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m95", 1), "1400 коинов → крупнокалиберная M95"),
-            single(720, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak12", 1), "720 коинов → автомат АК-12"),
-            single(850, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "fn_fal", 1), "850 коинов → FN FAL"),
-            single(640, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp7a1", 1), "640 коинов → HK MP7A1"),
+    private static final Offer[] TACZ_PISTOL_OFFERS = new Offer[]{
+            single(220, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "220 коинов → пистолет M1911"),
+            single(240, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "240 коинов → Glock 17"),
+            single(260, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p320", 1), "260 коинов → SIG P320"),
+            single(360, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "deagle", 1), "360 коинов → Desert Eagle"),
+            single(280, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m9a4", 1), "280 коинов → Beretta M9A4"),
+            single(330, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "b93r", 1), "330 коинов → Beretta B93R"),
+            single(310, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "cz75", 1), "310 коинов → CZ-75"),
+            single(390, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mk23", 1), "390 коинов → HK MK23"),
+            single(400, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rhino357", 1), "400 коинов → Rhino .357"),
+            single(450, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "taurus500", 1), "450 коинов → Taurus 500"),
+            single(380, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "taurus943", 1), "380 коинов → Taurus 943")
+    };
+
+    private static final Offer[] TACZ_SMG_OFFERS = new Offer[]{
+            single(430, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "uzi", 1), "430 коинов → UZI"),
+            single(450, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "tec_9", 1), "450 коинов → TEC-9"),
+            single(520, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp5a5", 1), "520 коинов → MP5A5"),
+            single(580, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p90", 1), "580 коинов → P90"),
+            single(620, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp7a1", 1), "620 коинов → HK MP7A1"),
+            single(660, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "vector45", 1), "660 коинов → KRISS Vector .45"),
+            single(570, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ump45", 1), "570 коинов → UMP-45"),
+    };
+
+    private static final Offer[] TACZ_RIFLE_OFFERS = new Offer[]{
+            single(520, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak47", 1), "520 коинов → AK-47"),
+            single(560, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m4a1", 1), "560 коинов → M4A1"),
+            single(610, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mk18", 1), "610 коинов → MK18"),
+            single(650, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak12", 1), "650 коинов → АК-12"),
+            single(720, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "fn_fal", 1), "720 коинов → FN FAL"),
+            single(760, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aug", 1), "760 коинов → AUG"),
+            single(820, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "scar_l", 1), "820 коинов → SCAR-L"),
             single(900, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "scar_h", 1), "900 коинов → SCAR-H"),
-            single(670, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "vector45", 1), "670 коинов → KRISS Vector .45"),
-            single(410, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "uzi", 1), "410 коинов → UZI"),
-            single(430, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "tec_9", 1), "430 коинов → TEC-9"),
-            single(790, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aug", 1), "790 коинов → AUG"),
-            single(820, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mcx_spear_lt", 1), "820 коинов → MCX Spear"),
-            single(930, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hcar", 1), "930 коинов → HCAR")
+            single(800, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "g36k", 1), "800 коинов → G36K"),
+            single(870, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk416d", 1), "870 коинов → HK416D"),
+            single(850, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mcx_spear_lt", 1), "850 коинов → MCX Spear"),
+            single(930, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hcar", 1), "930 коинов → HCAR"),
+            single(720, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "qbz_95", 1), "720 коинов → QBZ-95"),
+            single(890, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "qbz_191", 1), "890 коинов → QBZ-191"),
+            single(600, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "sks_tactical", 1), "600 коинов → SKS Tactical")
+    };
+
+    private static final Offer[] TACZ_SHOTGUN_OFFERS = new Offer[]{
+            single(600, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m870", 1), "600 коинов → дробовик M870"),
+            single(680, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "spas_12", 1), "680 коинов → дробовик SPAS-12"),
+            single(720, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aa12", 1), "720 коинов → AA-12"),
+            single(590, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1014", 1), "590 коинов → M1014"),
+            single(480, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "db_short", 1), "480 коинов → двустволка короткая"),
+            single(510, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "db_long", 1), "510 коинов → двустволка длинная"),
+            single(560, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1897", 1), "560 коинов → Winchester M1897")
+    };
+
+    private static final Offer[] TACZ_SNIPER_OFFERS = new Offer[]{
+            single(680, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m700", 1), "680 коинов → снайперская M700"),
+            single(850, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ai_awp", 1), "850 коинов → AWM"),
+            single(920, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "svd", 1), "920 коинов → СВД"),
+            single(1150, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m107", 1), "1150 коинов → M107"),
+            single(1280, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mrad", 1), "1280 коинов → MRAD"),
+            single(1450, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m95", 1), "1450 коинов → M95"),
+            single(760, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "kar98", 1), "760 коинов → Kar98"),
+            single(800, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "springfield1873", 1), "800 коинов → Springfield 1873"),
+            single(930, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mk14", 1), "930 коинов → Mk14 EBR"),
+            single(880, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "spr15hb", 1), "880 коинов → SPR-15HB")
+    };
+
+    private static final Offer[] TACZ_LMG_OFFERS = new Offer[]{
+            single(1250, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m249", 1), "1250 коинов → пулемёт M249"),
+            single(1450, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpk", 1), "1450 коинов → РПК"),
+            single(1600, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "pkm", 1), "1600 коинов → ПКМ"),
+            single(1500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "fn_evolys", 1), "1500 коинов → FN Evolys")
     };
 
     private static final Offer[] TACZ_AMMO_OFFERS = new Offer[]{
@@ -139,10 +186,6 @@ public final class SupplyExchange {
 
     private static final Offer[] TACZ_HEAVY_OFFERS = new Offer[]{
             single(2200, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "minigun", 1), "2200 коинов → миниган M134"),
-            single(1250, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m249", 1), "1250 коинов → пулемёт M249"),
-            single(1500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "pkm", 1), "1500 коинов → пулемёт ПКМ"),
-            single(1050, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpk", 1), "1050 коинов → ручной пулемёт РПК"),
-            single(1300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "fn_evolys", 1), "1300 коинов → пулемёт FN Evolys"),
             single(1650, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpg7", 1), "1650 коинов → РПГ-7"),
             single(1150, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m320", 1), "1150 коинов → гранатомёт M320")
     };
@@ -226,6 +269,7 @@ public final class SupplyExchange {
         }
         player.getInventory().setChanged();
         HordeNetwork.syncCoins(player);
+        AchievementHandler.awardPurchase(player);
         player.sendSystemMessage(Component.literal("Покупка выполнена: " + offer.description() + "."));
     }
 
@@ -276,20 +320,26 @@ public final class SupplyExchange {
     }
 
     public static boolean isTaczCategory(int category) {
-        return category == CATEGORY_TACZ_WEAPONS
-                || category == CATEGORY_TACZ_AMMO
-                || category == CATEGORY_TACZ_ATTACHMENTS
-                || category == CATEGORY_TACZ_HEAVY;
+        return category == CATEGORY_PISTOLS || category == CATEGORY_SMGS
+                || category == CATEGORY_RIFLES || category == CATEGORY_SHOTGUNS
+                || category == CATEGORY_SNIPERS || category == CATEGORY_LMGS
+                || category == CATEGORY_HEAVY || category == CATEGORY_TACZ_AMMO
+                || category == CATEGORY_TACZ_ATTACHMENTS;
     }
 
     private static Offer[] getOffers(int category) {
         return switch (category) {
             case CATEGORY_ARMOR -> ARMOR_OFFERS;
             case CATEGORY_FOOD -> FOOD_OFFERS;
-            case CATEGORY_TACZ_WEAPONS -> TACZ_WEAPON_OFFERS;
+            case CATEGORY_PISTOLS -> TACZ_PISTOL_OFFERS;
+            case CATEGORY_SMGS -> TACZ_SMG_OFFERS;
+            case CATEGORY_RIFLES -> TACZ_RIFLE_OFFERS;
+            case CATEGORY_SHOTGUNS -> TACZ_SHOTGUN_OFFERS;
+            case CATEGORY_SNIPERS -> TACZ_SNIPER_OFFERS;
+            case CATEGORY_LMGS -> TACZ_LMG_OFFERS;
+            case CATEGORY_HEAVY -> TACZ_HEAVY_OFFERS;
             case CATEGORY_TACZ_AMMO -> TACZ_AMMO_OFFERS;
             case CATEGORY_TACZ_ATTACHMENTS -> TACZ_ATTACHMENT_OFFERS;
-            case CATEGORY_TACZ_HEAVY -> TACZ_HEAVY_OFFERS;
             case CATEGORY_EQUIPMENT -> EQUIPMENT_OFFERS;
             default -> new Offer[0];
         };

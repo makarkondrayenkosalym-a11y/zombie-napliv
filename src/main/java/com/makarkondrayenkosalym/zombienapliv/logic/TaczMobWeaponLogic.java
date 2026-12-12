@@ -209,11 +209,26 @@ public final class TaczMobWeaponLogic {
             case "glock_17", "m9a4" -> 17;
             case "m1911", "deagle" -> 7;
             case "p320" -> 12;
+            case "b93r" -> 20;
+            case "cz75" -> 16;
+            case "hk_mk23" -> 12;
             case "p90" -> 50;
             case "hk_mp5a5" -> 30;
             case "hk_mp7a1", "uzi", "tec_9" -> 20;
-            case "ak47", "m4a1", "ak12", "mk18" -> 30;
-            case "m249", "pkm" -> 75;
+            case "ump45" -> 25;
+            case "vector45" -> 20;
+            case "ak47", "m4a1", "ak12", "mk18", "aug", "g36k", "hk416d", "scar_l",
+                    "qbz_95", "qbz_191" -> 30;
+            case "fn_fal", "scar_h" -> 20;
+            case "m700", "kar98" -> 5;
+            case "svd", "m107", "mrad", "m95", "mk14" -> 10;
+            case "springfield1873" -> 1;
+            case "spr15hb" -> 15;
+            case "m870", "spas_12" -> 5;
+            case "m1014" -> 6;
+            case "aa12" -> 8;
+            case "m249", "pkm", "fn_evolys" -> 75;
+            case "rpk" -> 40;
             // The default pack does not specify a minigun clip count; 60 is a
             // conservative, predictable magazine size for this NPC loadout.
             case "minigun" -> 60;

@@ -8,6 +8,7 @@ import com.makarkondrayenkosalym.zombienapliv.item.ModItems;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeManager;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeNoiseTracker;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeZombieLogic;
+import com.makarkondrayenkosalym.zombienapliv.logic.GiantBossLogic;
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -24,8 +25,10 @@ public final class ZombieNapliv {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, HordeConfig.SPEC);
         ModItems.register(modBus);
         HordeNetwork.register();
+        modBus.addListener(GiantBossLogic::registerAttributes);
 
         MinecraftForge.EVENT_BUS.register(new HordeManager());
+        MinecraftForge.EVENT_BUS.register(new GiantBossLogic());
         MinecraftForge.EVENT_BUS.register(new ClubCombatHandler());
         MinecraftForge.EVENT_BUS.register(new CoinEconomy());
         MinecraftForge.EVENT_BUS.register(new HordeZombieLogic());
