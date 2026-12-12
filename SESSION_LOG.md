@@ -5,73 +5,57 @@
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id: zombie_napliv
 - Active branch: feature/zombie-horde-foundation; keep main unchanged.
-- Release/source version: 0.2.2 (development; build pending).
-- Latest gameplay commit: 69b8eb40894891151b203dcbbc5b27a90e18ad67.
-- Latest gameplay code commit: 69b8eb40894891151b203dcbbc5b27a90e18ad67. Commits after this SHA only update documentation and handoff logs; continue from the latest feature branch head.
+- Development version: 0.2.3.
+- Previous head: ad89aaf35734a0f5a1f5982b9d79d68da3c10e39 (0.2.2; CI #27 failed).
+- Current update adds compiler fix, Screamer and Spitter roles, separate Shop and Horde Hub keys/screens, horde status sync, and optional TACZ exchange.
 
-## Latest fully verified artifact — 0.2.1
-- CI #23 passed on gameplay commit 69b8eb40894891151b203dcbbc5b27a90e18ad67.
-- CI #24 passed current branch head 3078f475fa58c04874864578b32babe1a92aeb56, with the same gameplay code and updated docs.
-- Artifact ID: 16618400085; archive name: zombie-napliv-forge-1.20.1.
-- JAR: zombie_napliv-0.2.1.jar; 62,514 bytes.
-- JAR SHA-256: 15fa9b1170d50d9b94eeacb6e6c6578a74d62ae5b2a52a8850bd029ef60e193f.
-- JAR extracted and inspected: manifest reports version 0.2.1; GUI classes, keybinds, network packets, steel items, models/lang/recipe and trade classes are present.
-- CI proves compile, Forge reobfuscation and packaging only. No in-game survival playtest has yet been performed.
+## Known CI issue fixed in 0.2.3 source
+- CI #27 / run 48985030730 failed in :compileJava.
+- Exact error: HordeZombieLogic.java line 105 passed SoundEvents.NOTE_BLOCK_HAT (Holder<SoundEvent>) where Level.playSound requires SoundEvent.
+- Fixed in 0.2.3 source: SoundEvents.NOTE_BLOCK_HAT.value().
+- No 0.2.2 distributable JAR was produced.
 
-## 0.2.2 development changes
-- Added rare TNT-carrying Bomber zombies from night 5; 50-tick fuse, sound/particle warning, 3.2-block mob explosion, obeys mobGriefing.
-- Expanded rotten-flesh supply exchange from five to eight offers: 16 arrows for 20 flesh, shield for 56, iron axe for 80.
-- Increased supply station panel height and added 8 trade rows.
-- Build not yet verified; do not distribute a JAR until CI passes.
+## 0.2.3 features
+- H opens the dedicated rotten-flesh Shop. J opens the separate Horde Hub. Both bindings can be changed in Controls.
+- Hub displays current progression night, count of zombies in most recently spawned actual horde, variant unlock states and next expected unlock.
+- Creative players can open Hub Settings. Server validates Creative mode and operator permission or singleplayer owner identity before changing saved settings.
+- Screamer: unlocks from night 7; checks for a valid target and line of sight, then rallies nearby tagged horde zombies to that target and applies short Speed I; 240-tick cooldown.
+- Spitter: unlocks from night 10; fires slow poison-tipped arrows at medium range; 110-tick cooldown.
+- Existing horde variants remain: Heavy from night 4; Runner/Bomber from night 5; Breacher from night 8; Leader from night 12.
+- TACZ shop has 8 base-game weapons: M1911, Glock 17, P320, Desert Eagle, MP5A5, AK-47, M4A1, AA-12.
+- TACZ shop has 8 ammunition offers: 9mm, .45 ACP, .50 AE, 7.62x39, 5.56x45, 12g, 7.62x54, .300 BLK.
+- TACZ is optional, not declared as hard dependency. The shop checks mod id tacz, registry item IDs tacz:modern_kinetic_gun and tacz:ammo, then uses reflection to call IGun#setGunId and IAmmo#setAmmoId.
+- TACZ IDs refer to its default 1.20.1 gun pack. Custom gun packs are not automatically detected.
 
-## 0.2.1 gameplay features
-- Key H opens supply station. Survival and Creative users can exchange rotten flesh; key is remappable.
-- Trades: 24 -> steel ingot; 48 -> iron sword; 64 -> crossbow; 72 -> steel sword; 96 -> 4 steel ingots.
-- Custom steel ingot and 600-durability steel sword. Recipe: 2 steel ingots + stick.
-- Creative settings tab; server verifies Creative mode and allows either a level-2 operator or the actual singleplayer world owner. Other non-op LAN players cannot change settings.
-- World SavedData settings: horde enabled, difficulty, size override, block breaking, block building, stone breach, noise awareness.
-- Runner zombies: fast, 18 HP and no armor; overhead name Бегун.
-- Breacher zombies: later-game variant that attacks approved blocks faster; overhead name Проломщик.
-- Heavy zombies stay at a 40 HP cap; overhead name Громила.
-- Horde Leaders: rare from night 12; 64 HP baseline, armored; shares target over 18-block radius; overhead name Вожак орды.
-- Leader gives nearby horde allies temporary Speed I and does not overwrite or shorten any currently active Speed effect.
-- Horde arrival warning sent to nearby players with night number and actual spawned count; night 15+ warning is more urgent.
-- Empty servers do not consume that night's horde before players join.
-- Block breaking/building respect mobGriefing; ray-traced wall selection, wooden whitelist and rare stone from night 15 remain.
-- Dirt building: night 3 one block; night 7 two; night 10 three; night 15 four.
-- No direct dependency on Village Reputation; vanilla Zombie and Villager entities only.
-- Removed unused duplicate HordeRangedAttackGoal class.
+## TACZ compatibility / limitations
+- Mod id: tacz.
+- Common 1.20.1 items: tacz:modern_kinetic_gun and tacz:ammo.
+- Default pack gun IDs: m1911, glock_17, p320, deagle, hk_mp5a5, ak47, m4a1, aa12.
+- Default pack ammo IDs: 9mm, 45acp, 50ae, 762x39, 556x45, 12g, 762x54, 300blk.
+- TACZ must be installed on both client and server for multiplayer use. If absent, its shop tabs explain that TACZ is unavailable and base shop continues to work.
+- If a TACZ item/API ID cannot be resolved, trade should return an error without consuming rotten flesh.
+- Needs testing against exact installed TACZ 1.20.1 version and selected content packs.
 
-## Build and error history
-- CI #22 passed the first 0.2.1 commit 53c1c19b1ef440cea8e161153b688480509f48c3.
-- CI #23 passed the final gameplay update 69b8eb40894891151b203dcbbc5b27a90e18ad67.
-- CI #24 passed branch head 3078f475fa58c04874864578b32babe1a92aeb56 (docs update only).
-- CI #20 passed earlier 0.2.0 source commit 5e639b58bd341a1e997250c1c9ddfbf0e471437c.
-- CI #21 passed the singleplayer owner permissions commit 4a38c682fd149c394f2d6252178b93f40059f872.
-- CI #18 failed because requiredTicks was referenced before declaration; fixed in 5e639b58bd341a1e997250c1c9ddfbf0e471437c.
-- CI #15/#16 failed because Direction import was removed while dirt climbing still referenced it; restored in e13cb6ce7ceacc477f21778fc257060ada0b5d05.
-- Older CI #1–#3 failed due wrong Heightmap import; fixed in c0e035eacac56091cd8761ee04f0bde57d55997a.
+## Latest fully verified artifact
+- 0.2.1 JAR: artifact ID 16618400085; 62,514 bytes.
+- SHA-256: 15fa9b1170d50d9b94eeacb6e6c6578a74d62ae5b2a8850bd029ef60e193f.
+- CI #23 passed gameplay source; CI #24 passed docs-only branch head.
+- CI only proves compilation, Forge reobfuscation and packaging. No in-game survival playtest has been confirmed.
 
-## 0.2.2 test checklist
-1. Confirm Bomber spawns rarely from night 5 onward and visibly holds TNT.
-2. Verify it only primes when close to a valid target; observe 50-tick warning fuse and explosion.
-3. Test mobGriefing=true and false: block damage must follow the gamerule.
-4. Check bomber explosion damage against player, villagers and nearby horde members; rebalance if too lethal.
-5. Open H supply station and confirm all 8 rows fit at common GUI scales.
-6. Test each new trade, insufficient flesh, full inventory and multiplayer server validation.
-
-## Next in-game test checklist
-1. Copy your world before testing and install the same 0.2.1 JAR on every client and the server.
-2. Test H key, all five trade prices, insufficient flesh, partial inventory and full inventory.
-3. Test Steel Sword crafting and item models/textures.
-4. Test singleplayer Creative owner settings without cheats; test other LAN player denied; test dedicated-server operator allowed.
-5. Reload world and verify settings persist.
-6. Test horde warning, progression, Leader aura, Runner/Breacher/Heavy roles, ranged fire, target sharing, wall breaking, dirt building and mobGriefing.
-7. Test Village Reputation coexistence and FPS in a copied world.
-8. Collect latest.log and gameplay observations before balancing further.
+## 0.2.3 test checklist
+1. Confirm CI passes and inspect JAR manifest/version.
+2. Install TACZ on both client and server; test every weapon and ammunition offer. Also launch without TACZ to confirm the mod still loads and base shop still works.
+3. Confirm H and J are independently remappable in Controls.
+4. Check Hub wave count, progression and unlock list in survival and multiplayer.
+5. Check Creative Hub settings persistence and server permission denials.
+6. Confirm Screamer shares targets and respects cooldown without repeated target switching.
+7. Confirm Spitter fires poison-tipped arrows, cooldown and range; test against player and villagers.
+8. Test Shop and Hub at GUI scales 2, 3 and 4 for clipping.
+9. Recheck Bomber warning/fuse/explosion and mobGriefing behavior from 0.2.2.
+10. Test coexistence with Village Reputation in a copied world and collect latest.log.
 
 ## Build
 - Java 17 / Gradle 8.8.
-- gradle --no-daemon clean build.
-- Expected output: build/libs/zombie_napliv-0.2.1.jar.
-- Active branch feature/zombie-horde-foundation; never push to main.
+- Command: gradle --no-daemon clean build.
+- Expected output: build/libs/zombie_napliv-0.2.3.jar.
+- Active branch: feature/zombie-horde-foundation. Never push to main.

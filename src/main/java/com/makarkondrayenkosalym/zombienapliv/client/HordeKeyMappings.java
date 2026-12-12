@@ -13,6 +13,13 @@ public final class HordeKeyMappings {
             "key.categories.zombie_napliv"
     ));
 
+    public static final Lazy<KeyMapping> OPEN_HUB = Lazy.of(() -> new KeyMapping(
+            "key.zombie_napliv.open_hub",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_J,
+            "key.categories.zombie_napliv"
+    ));
+
     private HordeKeyMappings() {
     }
 }

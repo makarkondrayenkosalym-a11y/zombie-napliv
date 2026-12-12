@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public final class HordeNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZombieNapliv.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -38,22 +38,32 @@ public final class HordeNetwork {
         SettingsSyncS2C packet = new SettingsSyncS2C(
                 data.isEnabled(), data.getDifficulty(), data.getSizeOverride(),
                 data.isBlockBreakingEnabled(), data.isBlockBuildingEnabled(),
-                data.isStoneBreachEnabled(), data.isNoiseEnabled(), data.getCurrentNight()
+                data.isStoneBreachEnabled(), data.isNoiseEnabled(),
+                data.getCurrentNight(), data.getLastHordeSize()
         );
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
     public static final class TradeRequestC2S {
+        private final int category;
         private final int offerId;
-        public TradeRequestC2S(int offerId) { this.offerId = offerId; }
-        public void encode(FriendlyByteBuf buf) { buf.writeVarInt(offerId); }
-        public static TradeRequestC2S decode(FriendlyByteBuf buf) { return new TradeRequestC2S(buf.readVarInt()); }
+        public TradeRequestC2S(int category, int offerId) {
+            this.category = category;
+            this.offerId = offerId;
+        }
+        public void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(category);
+            buf.writeVarInt(offerId);
+        }
+        public static TradeRequestC2S decode(FriendlyByteBuf buf) {
+            return new TradeRequestC2S(buf.readVarInt(), buf.readVarInt());
+        }
         public static void handle(TradeRequestC2S message, Supplier<NetworkEvent.Context> context) {
             NetworkEvent.Context ctx = context.get();
             ctx.enqueueWork(() -> {
                 ServerPlayer sender = ctx.getSender();
                 if (sender != null) {
-                    SupplyExchange.execute(sender, message.offerId);
+                    SupplyExchange.execute(sender, message.category, message.offerId);
                 }
             });
             ctx.setPacketHandled(true);
@@ -127,10 +137,11 @@ public final class HordeNetwork {
         private final boolean stoneBreach;
         private final boolean noise;
         private final int night;
+        private final int lastHordeSize;
 
         public SettingsSyncS2C(boolean enabled, String difficulty, int sizeOverride,
                                boolean blockBreaking, boolean blockBuilding,
-                               boolean stoneBreach, boolean noise, int night) {
+                               boolean stoneBreach, boolean noise, int night, int lastHordeSize) {
             this.enabled = enabled;
             this.difficulty = difficulty;
             this.sizeOverride = sizeOverride;
@@ -139,6 +150,7 @@ public final class HordeNetwork {
             this.stoneBreach = stoneBreach;
             this.noise = noise;
             this.night = night;
+            this.lastHordeSize = lastHordeSize;
         }
 
         public void encode(FriendlyByteBuf buf) {
@@ -150,12 +162,13 @@ public final class HordeNetwork {
             buf.writeBoolean(stoneBreach);
             buf.writeBoolean(noise);
             buf.writeVarInt(night);
+            buf.writeVarInt(lastHordeSize);
         }
 
         public static SettingsSyncS2C decode(FriendlyByteBuf buf) {
             return new SettingsSyncS2C(buf.readBoolean(), buf.readUtf(16), buf.readVarInt(),
                     buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-                    buf.readBoolean(), buf.readVarInt());
+                    buf.readBoolean(), buf.readVarInt(), buf.readVarInt());
         }
 
         public static void handle(SettingsSyncS2C message, Supplier<NetworkEvent.Context> context) {
@@ -164,7 +177,7 @@ public final class HordeNetwork {
                     () -> () -> com.makarkondrayenkosalym.zombienapliv.client.HordeClientPacketHandler.applySettings(
                             message.enabled, message.difficulty, message.sizeOverride,
                             message.blockBreaking, message.blockBuilding, message.stoneBreach,
-                            message.noise, message.night
+                            message.noise, message.night, message.lastHordeSize
                     )));
             ctx.setPacketHandled(true);
         }

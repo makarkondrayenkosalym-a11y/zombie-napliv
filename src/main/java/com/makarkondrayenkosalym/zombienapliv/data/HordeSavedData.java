@@ -7,6 +7,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class HordeSavedData extends SavedData {
     private static final String DATA_NAME = "zombie_napliv_horde";
     private int currentNight;
+    private int lastHordeSize;
     private long lastTriggeredDay = -1L;
     private boolean enabled = true;
     private int sizeOverride;
@@ -23,6 +24,7 @@ public final class HordeSavedData extends SavedData {
     public static HordeSavedData load(CompoundTag tag) {
         HordeSavedData data = new HordeSavedData();
         data.currentNight = Math.max(0, tag.getInt("CurrentNight"));
+        data.lastHordeSize = Math.max(0, tag.getInt("LastHordeSize"));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         data.sizeOverride = Math.max(0, Math.min(100, tag.getInt("SizeOverride")));
@@ -40,6 +42,7 @@ public final class HordeSavedData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.putInt("CurrentNight", currentNight);
+        tag.putInt("LastHordeSize", lastHordeSize);
         tag.putLong("LastTriggeredDay", lastTriggeredDay);
         tag.putBoolean("Enabled", enabled);
         tag.putInt("SizeOverride", sizeOverride);
@@ -53,6 +56,8 @@ public final class HordeSavedData extends SavedData {
 
     public int getCurrentNight() { return currentNight; }
     public void setCurrentNight(int value) { currentNight = Math.max(0, value); setDirty(); }
+    public int getLastHordeSize() { return lastHordeSize; }
+    public void setLastHordeSize(int value) { lastHordeSize = Math.max(0, Math.min(100, value)); setDirty(); }
     public int advanceNight() { currentNight++; setDirty(); return currentNight; }
     public long getLastTriggeredDay() { return lastTriggeredDay; }
     public void setLastTriggeredDay(long value) { lastTriggeredDay = value; setDirty(); }
@@ -84,6 +89,7 @@ public final class HordeSavedData extends SavedData {
 
     public void resetProgress() {
         currentNight = 0;
+        lastHordeSize = 0;
         lastTriggeredDay = -1L;
         sizeOverride = 0;
         difficulty = "normal";

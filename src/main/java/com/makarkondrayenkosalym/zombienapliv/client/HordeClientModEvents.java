@@ -11,6 +11,7 @@ public final class HordeClientModEvents {
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(HordeKeyMappings.OPEN_MENU.get());
+        event.register(HordeKeyMappings.OPEN_HUB.get());
     }
 
     private HordeClientModEvents() {

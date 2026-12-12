@@ -87,6 +87,7 @@ public final class HordeManager {
 
             usedCenters.add(center);
             int spawned = spawnHorde(level, center, night, size);
+            HordeSavedData.get(level.getServer().overworld()).setLastHordeSize(spawned);
             if (spawned > 0) {
                 String alert = night >= 15
                         ? "ОСАДА! К деревне идёт усиленная орда!"
@@ -110,7 +111,9 @@ public final class HordeManager {
         HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
         int night = Math.max(1, data.getCurrentNight());
         int size = calculateHordeSize(data, night);
-        return spawnHorde(level, findVillageCenter(level, player), night, size);
+        int spawned = spawnHorde(level, findVillageCenter(level, player), night, size);
+        data.setLastHordeSize(spawned);
+        return spawned;
     }
 
     private static int calculateHordeSize(HordeSavedData data, int night) {
@@ -223,6 +226,10 @@ public final class HordeManager {
                 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.004F);
         boolean bomber = !leader && !heavy && !runner && !breacher && night >= 5
                 && random.nextFloat() < Math.min(0.10F, 0.018F + night * 0.003F);
+        boolean screamer = !leader && !heavy && !runner && !breacher && !bomber && night >= 7
+                && random.nextFloat() < Math.min(0.09F, 0.020F + night * 0.0025F);
+        boolean spitter = !leader && !heavy && !runner && !breacher && !bomber && !screamer && night >= 10
+                && random.nextFloat() < Math.min(0.085F, 0.018F + night * 0.002F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
@@ -230,11 +237,14 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.RUNNER_TAG, runner);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BREACHER_TAG, breacher);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BOMBER_TAG, bomber);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.SCREAMER_TAG, screamer);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.SPITTER_TAG, spitter);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             double nightSpeed = 0.23D + Math.min(0.17D, Math.max(0, night - 1) * 0.006D);
-            double roleSpeed = runner ? 1.42D : bomber ? 1.16D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
+            double roleSpeed = runner ? 1.42D : bomber ? 1.16D : screamer ? 0.88D
+                    : spitter ? 0.92D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
@@ -246,11 +256,13 @@ public final class HordeManager {
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
-            double roleDamage = leader ? 1.45D : heavy ? 1.18D : breacher ? 1.12D : 1.0D;
+            double roleDamage = leader ? 1.45D : heavy ? 1.18D : breacher ? 1.12D
+                    : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
         double maxHealth = leader ? 64.0D : heavy ? 40.0D : runner ? 18.0D : bomber ? 26.0D
+                : screamer ? 32.0D : spitter ? 25.0D
                 : 20.0D + Math.min(15.0D, night * 0.60D);
         if (difficulty.equals("hard")) {
             maxHealth *= 1.12D;
@@ -269,7 +281,7 @@ public final class HordeManager {
             zombie.setCustomName(Component.literal("Вожак орды"));
             zombie.setCustomNameVisible(true);
             equipLeaderArmor(zombie, night);
-        } else if (!runner && !bomber) {
+        } else if (!runner && !bomber && !screamer && !spitter) {
             equipArmor(zombie, night, elite, random);
         }
 
@@ -288,15 +300,25 @@ public final class HordeManager {
             zombie.setCustomNameVisible(true);
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TNT));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (screamer) {
+            zombie.setCustomName(Component.literal("Крикун"));
+            zombie.setCustomNameVisible(true);
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (spitter) {
+            zombie.setCustomName(Component.literal("Плевальщик"));
+            zombie.setCustomNameVisible(true);
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SLIME_BALL));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         }
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
-        if (random.nextFloat() < babyChance && !leader && !heavy) {
+        if (random.nextFloat() < babyChance && !leader && !heavy && !screamer && !spitter) {
             zombie.setBaby(true);
         }
 
-        if (!leader && !bomber) {
+        if (!leader && !bomber && !screamer && !spitter) {
             equipRangedWeapon(zombie, night, random);
         }
     }

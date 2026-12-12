@@ -5,11 +5,11 @@ import net.minecraft.client.Minecraft;
 public final class HordeClientPacketHandler {
     public static void applySettings(boolean enabled, String difficulty, int sizeOverride,
                                      boolean blockBreaking, boolean blockBuilding,
-                                     boolean stoneBreach, boolean noise, int night) {
+                                     boolean stoneBreach, boolean noise, int night, int lastHordeSize) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof HordeControlScreen screen) {
+        if (minecraft.screen instanceof HordeHubScreen screen) {
             screen.updateSettings(enabled, difficulty, sizeOverride,
-                    blockBreaking, blockBuilding, stoneBreach, noise, night);
+                    blockBreaking, blockBuilding, stoneBreach, noise, night, lastHordeSize);
         }
     }
 
