@@ -64,13 +64,14 @@ public final class TaczMobWeaponLogic {
                     .invoke(gunItem, stack, id);
             gunApi.getMethod("setFireMode", ItemStack.class, fireModeApi)
                     .invoke(gunItem, stack, fireMode);
+            int clipSize = magazineSizeFor(gunId, magazineSize);
             gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class)
-                    .invoke(gunItem, stack, Math.max(1, magazineSize));
+                    .invoke(gunItem, stack, clipSize);
             gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class)
                     .invoke(gunItem, stack, true);
             // Dummy ammo also supports inventory-fed TaCZ weapons used by mobs.
             gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class)
-                    .invoke(gunItem, stack, Math.max(120, magazineSize * 3));
+                    .invoke(gunItem, stack, Math.max(120, clipSize * 3));
             gunApi.getMethod("setHeatAmount", ItemStack.class, float.class)
                     .invoke(gunItem, stack, 0.0F);
 
@@ -111,7 +112,12 @@ public final class TaczMobWeaponLogic {
         }
 
         LivingEntity target = zombie.getTarget();
-        if (target == null || !target.isAlive() || !zombie.hasLineOfSight(target)) {
+        if (target == null || !target.isAlive()) {
+            return true;
+        }
+        if (!zombie.hasLineOfSight(target)) {
+            // Keep advancing around cover until the gunner can see the target.
+            zombie.getNavigation().moveTo(target, 1.0D);
             return true;
         }
 
@@ -164,14 +170,10 @@ public final class TaczMobWeaponLogic {
             String resultName = result instanceof Enum<?> value ? value.name() : String.valueOf(result);
 
             if ("SUCCESS".equals(resultName)) {
+                // TaCZ itself enforces each weapon's RPM/cooldown. Poll once
+                // per tick so fast weapons (minigun/SMGs) keep their real cadence.
                 zombie.getPersistentData().putInt(FAILED_SHOTS_KEY, 0);
-                String gunId = zombie.getPersistentData().getString(GUN_ID_KEY);
-                int interval = gunId.equals("minigun") || gunId.equals("vector45")
-                        || gunId.equals("tec_9") ? 2
-                        : gunId.equals("m249") || gunId.equals("pkm") || gunId.equals("rpk") ? 3
-                        : gunId.equals("glock_17") || gunId.equals("m1911")
-                        || gunId.equals("p320") || gunId.equals("deagle") ? 8 : 4;
-                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + interval);
+                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 1L);
             } else if ("NO_AMMO".equals(resultName)) {
                 refillGun(zombie);
                 zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 12L);
@@ -189,8 +191,11 @@ public final class TaczMobWeaponLogic {
                 } else {
                     zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 4L);
                 }
+            } else if ("COOL_DOWN".equals(resultName)) {
+                // Retry on the next game tick; TaCZ decides when the next shot is valid.
+                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 1L);
             } else {
-                // TaCZ maintains the authoritative shoot cooldown and draw state.
+                // TaCZ maintains the authoritative draw/bolt state.
                 zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 2L);
             }
         } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
@@ -199,13 +204,32 @@ public final class TaczMobWeaponLogic {
         return true;
     }
 
+    private static int magazineSizeFor(String gunId, int fallback) {
+        return switch (gunId) {
+            case "glock_17", "m9a4" -> 17;
+            case "m1911", "deagle" -> 7;
+            case "p320" -> 12;
+            case "p90" -> 50;
+            case "hk_mp5a5" -> 30;
+            case "hk_mp7a1", "uzi", "tec_9" -> 20;
+            case "ak47", "m4a1", "ak12", "mk18" -> 30;
+            case "m249", "pkm" -> 75;
+            // The default pack does not specify a minigun clip count; 60 is a
+            // conservative, predictable magazine size for this NPC loadout.
+            case "minigun" -> 60;
+            default -> Math.max(1, fallback);
+        };
+    }
+
     private static void refillGun(Zombie zombie) throws ReflectiveOperationException {
         ItemStack stack = zombie.getMainHandItem();
         ClassLoader loader = stack.getItem().getClass().getClassLoader();
         Class<?> gunApi = Class.forName(GUN_API, false, loader);
         Object gun = stack.getItem();
-        gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class).invoke(gun, stack, 60);
-        gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class).invoke(gun, stack, 240);
+        int clipSize = magazineSizeFor(zombie.getPersistentData().getString(GUN_ID_KEY), 60);
+        gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class).invoke(gun, stack, clipSize);
+        gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class).invoke(gun, stack,
+                Math.max(120, clipSize * 3));
         gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class).invoke(gun, stack, true);
     }
 

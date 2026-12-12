@@ -618,7 +618,7 @@ public final class HordeManager {
             if (night >= 25 && loadout < 0.07F) {
                 gunId = "minigun";
                 automatic = true;
-                magazine = 120;
+                magazine = 60;
             } else if (night >= 21 && loadout < 0.19F) {
                 gunId = "pkm";
                 automatic = true;

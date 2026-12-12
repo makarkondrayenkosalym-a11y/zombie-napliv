@@ -24,3 +24,6 @@ CI can prove Java compilation, Forge reobfuscation and packaging; it cannot prov
 - [ ] Verify food items, including non-stackable mushroom stew, are granted without loss or negative balance.
 - [ ] Check Breachers, Tanks, Heavy zombies and Berserkers can break the whitelisted stone from night 15 (with faster pacing as levels rise); ordinary zombies wait until night 28; protected blocks cannot be targeted.
 - [ ] In TaCZ's absence, shop hides all TaCZ offers and Horde gunners use vanilla arrows instead.
+
+- [ ] Verify NPC clip sizes match the default TaCZ gun data (M1911/Deagle 7, P320 12, Glock/M9A4 17, P90 50, MP5 30, MP7/UZI/TEC-9 20, rifles 30, M249/PKM 75, minigun NPC clip 60).
+- [ ] Verify TaCZ's own RPM controls fire cadence; minigun/automatic SMGs should not be slowed by a mod-side interval.

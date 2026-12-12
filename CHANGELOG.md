@@ -1,6 +1,6 @@
 ## 0.2.9 follow-up — TaCZ gunner AI, stone breaching, food and heavy weapons
 
-- Added optional reflection-based TaCZ mob shooter integration. Horde gunners can draw and fire TaCZ's own server-authoritative kinetic bullets with pistols, SMGs, assault rifles, machine guns and rare miniguns. No hard TaCZ dependency was added; without TaCZ, armed mobs use vanilla bows/crossbows.
+- Added optional reflection-based TaCZ mob shooter integration. Horde gunners draw and fire TaCZ's own server-authoritative kinetic bullets with pistols, SMGs, assault rifles, machine guns and rare miniguns. TaCZ enforces each gun's configured RPM; NPC magazines are initialized/refilled using the matching default-pack capacity. No hard TaCZ dependency was added; without TaCZ, armed mobs use vanilla bows/crossbows.
 - Armed variants now appear progressively more often on later nights. Their ranged AI holds a firing lane, repositions when the target gets too close, and refills its internal magazine for sustained horde combat.
 - Advanced stone breaching is now role- and progression-gated: Breachers from night 15, Tanks/Heavy/Berserkers from night 15, and ordinary horde members from night 28. High-tier demolition roles break whitelisted stone more quickly and attempt it much more often.
 - Expanded the safe stone whitelist to stone, deepslate, tuff, granite, diorite, andesite, blackstone and their selected brick/polished forms. Ores, containers, obsidian and bedrock remain excluded.

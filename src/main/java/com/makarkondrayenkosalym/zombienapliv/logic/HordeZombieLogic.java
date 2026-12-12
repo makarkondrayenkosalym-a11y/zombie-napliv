@@ -554,13 +554,13 @@ public final class HordeZombieLogic {
         if (stone) {
             int night = zombie.getPersistentData().getInt(NIGHT_TAG);
             if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
-                requiredTicks = Math.max(100, 240 - Math.max(0, night - 15) * 4);
+                requiredTicks = Math.max(80, 160 - Math.max(0, night - 15) * 4);
             } else if (zombie.getPersistentData().getBoolean(TANK_TAG)
                     || zombie.getPersistentData().getBoolean(BERSERKER_TAG)
                     || zombie.getPersistentData().getBoolean(HEAVY_TAG)) {
-                requiredTicks = Math.max(140, 360 - Math.max(0, night - 20) * 5);
+                requiredTicks = Math.max(100, 220 - Math.max(0, night - 20) * 5);
             } else {
-                requiredTicks = Math.max(250, 620 - Math.max(0, night - 28) * 9);
+                requiredTicks = Math.max(180, 440 - Math.max(0, night - 28) * 9);
             }
         } else if (obstructionState.is(BlockTags.LOGS)) {
             requiredTicks = 100;
