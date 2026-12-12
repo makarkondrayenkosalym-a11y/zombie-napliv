@@ -22,6 +22,8 @@ public final class SupplyExchange {
     public static final int CATEGORY_TACZ_WEAPONS = 2;
     public static final int CATEGORY_TACZ_AMMO = 3;
     public static final int CATEGORY_TACZ_ATTACHMENTS = 4;
+    public static final int CATEGORY_FOOD = 5;
+    public static final int CATEGORY_TACZ_HEAVY = 6;
 
     public record Offer(int cost, Supplier<List<ItemStack>> rewards, String description) {
     }
@@ -69,6 +71,21 @@ public final class SupplyExchange {
             ), "1200 коинов → полный комплект алмазной брони")
     };
 
+    private static final Offer[] FOOD_OFFERS = new Offer[]{
+            single(35, () -> new ItemStack(Items.BREAD, 8), "35 коинов → 8 буханок хлеба"),
+            single(80, () -> new ItemStack(Items.COOKED_BEEF, 8), "80 коинов → 8 стейков"),
+            single(70, () -> new ItemStack(Items.COOKED_CHICKEN, 10), "70 коинов → 10 жареных куриц"),
+            single(65, () -> new ItemStack(Items.COOKED_PORKCHOP, 8), "65 коинов → 8 жареных свиных отбивных"),
+            single(55, () -> new ItemStack(Items.BAKED_POTATO, 12), "55 коинов → 12 печёных картофелин"),
+            single(35, () -> new ItemStack(Items.CARROT, 16), "35 коинов → 16 морковок"),
+            single(75, () -> new ItemStack(Items.COOKED_SALMON, 8), "75 коинов → 8 жареных лососей"),
+            single(85, () -> new ItemStack(Items.PUMPKIN_PIE, 5), "85 коинов → 5 тыквенных пирогов"),
+            single(95, () -> new ItemStack(Items.GOLDEN_CARROT, 5), "95 коинов → 5 золотых морковок"),
+            single(30, () -> new ItemStack(Items.HONEY_BOTTLE, 4), "30 коинов → 4 бутылочки мёда"),
+            single(40, () -> new ItemStack(Items.MUSHROOM_STEW), "40 коинов → грибной суп"),
+            single(150, () -> new ItemStack(Items.GOLDEN_APPLE, 1), "150 коинов → золотое яблоко")
+    };
+
     private static final Offer[] TACZ_WEAPON_OFFERS = new Offer[]{
             single(300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "300 коинов → пистолет M1911"),
             single(330, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "330 коинов → Glock 17"),
@@ -90,7 +107,15 @@ public final class SupplyExchange {
             single(1200, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mrad", 1), "1200 коинов → снайперская винтовка MRAD"),
             single(1400, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m95", 1), "1400 коинов → крупнокалиберная M95"),
             single(720, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "ak12", 1), "720 коинов → автомат АК-12"),
-            single(1650, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpg7", 1), "1650 коинов → РПГ-7")
+            single(850, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "fn_fal", 1), "850 коинов → FN FAL"),
+            single(640, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hk_mp7a1", 1), "640 коинов → HK MP7A1"),
+            single(900, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "scar_h", 1), "900 коинов → SCAR-H"),
+            single(670, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "vector45", 1), "670 коинов → KRISS Vector .45"),
+            single(410, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "uzi", 1), "410 коинов → UZI"),
+            single(430, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "tec_9", 1), "430 коинов → TEC-9"),
+            single(790, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "aug", 1), "790 коинов → AUG"),
+            single(820, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "mcx_spear_lt", 1), "820 коинов → MCX Spear"),
+            single(930, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "hcar", 1), "930 коинов → HCAR")
     };
 
     private static final Offer[] TACZ_AMMO_OFFERS = new Offer[]{
@@ -107,7 +132,20 @@ public final class SupplyExchange {
             single(180, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "50bmg", 12), "180 коинов → 12 патронов .50 BMG"),
             single(125, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "545x39", 30), "125 коинов → 30 патронов 5.45×39 мм"),
             single(160, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "57x28", 30), "160 коинов → 30 патронов 5.7×28 мм"),
+            single(170, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "46x30", 30), "170 коинов → 30 патронов 4.6×30 мм"),
+            single(150, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "308", 30), "150 коинов → 30 патронов .308 Winchester"),
+            single(300, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "40mm", 4), "300 коинов → 4 гранаты 40 мм"),
             single(450, () -> createTaczStack("ammo", "com.tacz.guns.api.item.IAmmo", "setAmmoId", "rpg_rocket", 3), "450 коинов → 3 ракеты для РПГ-7")
+    };
+
+    private static final Offer[] TACZ_HEAVY_OFFERS = new Offer[]{
+            single(2200, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "minigun", 1), "2200 коинов → миниган M134"),
+            single(1250, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m249", 1), "1250 коинов → пулемёт M249"),
+            single(1500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "pkm", 1), "1500 коинов → пулемёт ПКМ"),
+            single(1050, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpk", 1), "1050 коинов → ручной пулемёт РПК"),
+            single(1300, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "fn_evolys", 1), "1300 коинов → пулемёт FN Evolys"),
+            single(1650, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpg7", 1), "1650 коинов → РПГ-7"),
+            single(1150, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m320", 1), "1150 коинов → гранатомёт M320")
     };
 
     private static final Offer[] TACZ_ATTACHMENT_OFFERS = new Offer[]{
@@ -151,8 +189,7 @@ public final class SupplyExchange {
             player.sendSystemMessage(Component.literal("Неизвестный товар."));
             return;
         }
-        boolean taczCategory = category == CATEGORY_TACZ_WEAPONS
-                || category == CATEGORY_TACZ_AMMO || category == CATEGORY_TACZ_ATTACHMENTS;
+        boolean taczCategory = isTaczCategory(category);
         if (taczCategory && !isTaczAvailable()) {
             player.sendSystemMessage(Component.literal("TACZ не установлен на сервере. Обмен оружия недоступен."));
             return;
@@ -239,12 +276,21 @@ public final class SupplyExchange {
         }
     }
 
+    public static boolean isTaczCategory(int category) {
+        return category == CATEGORY_TACZ_WEAPONS
+                || category == CATEGORY_TACZ_AMMO
+                || category == CATEGORY_TACZ_ATTACHMENTS
+                || category == CATEGORY_TACZ_HEAVY;
+    }
+
     private static Offer[] getOffers(int category) {
         return switch (category) {
             case CATEGORY_ARMOR -> ARMOR_OFFERS;
+            case CATEGORY_FOOD -> FOOD_OFFERS;
             case CATEGORY_TACZ_WEAPONS -> TACZ_WEAPON_OFFERS;
             case CATEGORY_TACZ_AMMO -> TACZ_AMMO_OFFERS;
             case CATEGORY_TACZ_ATTACHMENTS -> TACZ_ATTACHMENT_OFFERS;
+            case CATEGORY_TACZ_HEAVY -> TACZ_HEAVY_OFFERS;
             case CATEGORY_EQUIPMENT -> EQUIPMENT_OFFERS;
             default -> new Offer[0];
         };

@@ -14,3 +14,13 @@
 - [ ] Test world is a copy, not the primary survival save.
 
 CI can prove Java compilation, Forge reobfuscation and packaging; it cannot prove the actual flight/combat feel or TACZ runtime content behavior.
+
+## Follow-up verification
+- [ ] Check actual TaCZ operator API reflection on server-side Zombies: `IGunOperator.fromLivingEntity`, `draw(Supplier)`, `shoot(Supplier,Supplier)`.
+- [ ] Ensure unsupported TaCZ API/version gracefully falls back to a crossbow and does not crash when TaCZ is absent.
+- [ ] Test semi-auto pistols and automatic SMGs/rifles/machine guns, target tracking, retreat distance, server-authoritative bullet hits, magazine reset and TaCZ draw/fire sync.
+- [ ] Verify minigun content ID `minigun`, PKM `pkm`, RPK `rpk`, M249 `m249`, FN Evolys `fn_evolys`, and M320 `m320`; check matching ammo IDs `308`, `46x30`, `40mm`.
+- [ ] Verify seven shop categories, including heavy weapons and the food tab, on a small and normal screen; test all pages and scrolling.
+- [ ] Verify food items, including non-stackable mushroom stew, are granted without loss or negative balance.
+- [ ] Check Breachers, Tanks, Heavy zombies and Berserkers can break the whitelisted stone from night 15 (with faster pacing as levels rise); ordinary zombies wait until night 28; protected blocks cannot be targeted.
+- [ ] In TaCZ's absence, shop hides all TaCZ offers and Horde gunners use vanilla arrows instead.

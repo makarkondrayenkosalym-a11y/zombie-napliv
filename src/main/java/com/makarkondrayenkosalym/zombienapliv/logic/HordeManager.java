@@ -600,9 +600,57 @@ public final class HordeManager {
             return;
         }
 
-        float rangedChance = Math.min(0.24F, 0.025F + (night - 3) * 0.014F);
+        // Armed enemies become more common as the siege escalates, but plenty
+        // of ordinary melee zombies remain in every wave.
+        float rangedChance = Math.min(0.46F, 0.07F + (night - 3) * 0.018F);
         if (random.nextFloat() >= rangedChance) {
             return;
+        }
+
+        // TaCZ is optional. When installed, use its real gun API and projectile
+        // entities; without it, preserve the old vanilla bow/crossbow behavior.
+        if (night >= 8 && random.nextFloat() < 0.70F) {
+            float loadout = random.nextFloat();
+            String gunId;
+            boolean automatic;
+            int magazine;
+
+            if (night >= 25 && loadout < 0.07F) {
+                gunId = "minigun";
+                automatic = true;
+                magazine = 120;
+            } else if (night >= 21 && loadout < 0.19F) {
+                gunId = "pkm";
+                automatic = true;
+                magazine = 75;
+            } else if (night >= 18 && loadout < 0.32F) {
+                gunId = "m249";
+                automatic = true;
+                magazine = 75;
+            } else if (night >= 15 && loadout < 0.54F) {
+                String[] submachineGuns = {"p90", "hk_mp5a5", "hk_mp7a1", "uzi", "tec_9"};
+                gunId = submachineGuns[random.nextInt(submachineGuns.length)];
+                automatic = true;
+                magazine = 40;
+            } else if (night >= 13 && loadout < 0.72F) {
+                String[] rifles = {"ak47", "m4a1", "ak12", "mk18"};
+                gunId = rifles[random.nextInt(rifles.length)];
+                automatic = true;
+                magazine = 30;
+            } else {
+                String[] pistols = {"glock_17", "m1911", "p320", "deagle", "m9a4"};
+                gunId = pistols[random.nextInt(pistols.length)];
+                automatic = false;
+                magazine = 15;
+            }
+
+            if (TaczMobWeaponLogic.equip(zombie, gunId, automatic, magazine)) {
+                if (!zombie.hasCustomName()) {
+                    zombie.setCustomName(Component.literal("Стрелок орды"));
+                    zombie.setCustomNameVisible(true);
+                }
+                return;
+            }
         }
 
         Item weapon = night >= 6 && random.nextFloat() < 0.40F ? Items.CROSSBOW : Items.BOW;

@@ -12,14 +12,14 @@ public final class HordeHubScreen extends Screen {
     private static final int PANEL_WIDTH = 460;
     private static final int PANEL_HEIGHT = 350;
     private static final int[] UNLOCK_LEVELS = {
-            1, 4, 5, 5, 6, 7, 8, 8, 9, 9,
+            1, 4, 5, 5, 6, 7, 8, 8, 8, 9, 9,
             10, 10, 11, 12, 12, 13, 14, 15, 16, 18
     };
     private static final String[] VARIANTS = {
             "Обычные зомби", "Громила", "Бегун", "Подрывник", "Прыгун",
-            "Крикун", "Морозник", "Проломщик", "Охотник", "Кислотник",
-            "Плевальщик", "Медик орды", "Щитоносец", "Вожак орды", "Поджигатель",
-            "Электрик", "Танк", "Теневой", "Летун-стрелок", "Берсерк"
+            "Крикун", "Морозник", "Проломщик", "Стрелки TaCZ", "Охотник",
+            "Кислотник", "Плевальщик", "Медик орды", "Щитоносец", "Вожак орды",
+            "Поджигатель", "Электрик", "Танк", "Теневой", "Летун-стрелок", "Берсерк"
     };
 
     private boolean settingsTab;
@@ -158,7 +158,7 @@ public final class HordeHubScreen extends Screen {
                 return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
             }
         }
-        return "Все 20 вариантов орды уже открыты.";
+        return "Все 21 вариант орды уже открыт.";
     }
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 
 public final class HordeControlScreen extends Screen {
     private static final int MAX_PANEL_WIDTH = 560;
-    private static final int MAX_PANEL_HEIGHT = 286;
+    private static final int MAX_PANEL_HEIGHT = 300;
     private static final int OFFERS_PER_PAGE = 5;
 
     private int category = SupplyExchange.CATEGORY_EQUIPMENT;
@@ -66,22 +66,27 @@ public final class HordeControlScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Броня"), button ->
                 setCategory(SupplyExchange.CATEGORY_ARMOR))
                 .bounds(tabX + tabWidth + tabGap, top + 26, tabWidth, 19).build());
-        addRenderableWidget(Button.builder(Component.literal("TACZ: оружие"), button ->
-                setCategory(SupplyExchange.CATEGORY_TACZ_WEAPONS))
+        addRenderableWidget(Button.builder(Component.literal("Еда"), button ->
+                setCategory(SupplyExchange.CATEGORY_FOOD))
                 .bounds(tabX + (tabWidth + tabGap) * 2, top + 26, tabWidth, 19).build());
 
+        addRenderableWidget(Button.builder(Component.literal("TACZ: оружие"), button ->
+                setCategory(SupplyExchange.CATEGORY_TACZ_WEAPONS))
+                .bounds(tabX, top + 48, tabWidth, 19).build());
         addRenderableWidget(Button.builder(Component.literal("TACZ: патроны"), button ->
                 setCategory(SupplyExchange.CATEGORY_TACZ_AMMO))
-                .bounds(tabX, top + 48, tabWidth, 19).build());
+                .bounds(tabX + tabWidth + tabGap, top + 48, tabWidth, 19).build());
         addRenderableWidget(Button.builder(Component.literal("TACZ: обвесы"), button ->
                 setCategory(SupplyExchange.CATEGORY_TACZ_ATTACHMENTS))
-                .bounds(tabX + tabWidth + tabGap, top + 48, tabWidth, 19).build());
-        addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
                 .bounds(tabX + (tabWidth + tabGap) * 2, top + 48, tabWidth, 19).build());
 
-        boolean taczCategory = category == SupplyExchange.CATEGORY_TACZ_WEAPONS
-                || category == SupplyExchange.CATEGORY_TACZ_AMMO
-                || category == SupplyExchange.CATEGORY_TACZ_ATTACHMENTS;
+        addRenderableWidget(Button.builder(Component.literal("TACZ: тяжёлое"), button ->
+                setCategory(SupplyExchange.CATEGORY_TACZ_HEAVY))
+                .bounds(tabX, top + 70, tabWidth, 19).build());
+        addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
+                .bounds(tabX + tabWidth + tabGap, top + 70, tabWidth, 19).build());
+
+        boolean taczCategory = SupplyExchange.isTaczCategory(category);
         if (taczCategory && !SupplyExchange.isTaczAvailable()) {
             return;
         }
@@ -90,7 +95,7 @@ public final class HordeControlScreen extends Screen {
         int end = Math.min(SupplyExchange.getOfferCount(category), start + OFFERS_PER_PAGE);
         for (int offer = start; offer < end; offer++) {
             final int offerId = offer;
-            int y = top + 76 + (offer - start) * 26;
+            int y = top + 106 + (offer - start) * 26;
             addRenderableWidget(Button.builder(Component.literal("Купить"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.TradeRequestC2S(category, offerId)))
                     .bounds(left + panelWidth - 108, y, 96, 20).build());
@@ -101,13 +106,13 @@ public final class HordeControlScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("← Назад"), button -> {
                 page--;
                 rebuildButtons();
-            }).bounds(centerX - 94, top + 207, 82, 20).build());
+            }).bounds(centerX - 94, top + 238, 82, 20).build());
         }
         if (page + 1 < pageCount()) {
             addRenderableWidget(Button.builder(Component.literal("Вперёд →"), button -> {
                 page++;
                 rebuildButtons();
-            }).bounds(centerX + 12, top + 207, 92, 20).build());
+            }).bounds(centerX + 12, top + 238, 92, 20).build());
         }
     }
 
@@ -141,11 +146,9 @@ public final class HordeControlScreen extends Screen {
                 width / 2, top + 9, 0xFFF2E5C8);
 
         graphics.drawString(font, "Баланс: " + coins + " коинов",
-                left + 18, top + 63, 0xFFFFD18A);
+                left + 18, top + 96, 0xFFFFD18A);
 
-        boolean taczCategory = category == SupplyExchange.CATEGORY_TACZ_WEAPONS
-                || category == SupplyExchange.CATEGORY_TACZ_AMMO
-                || category == SupplyExchange.CATEGORY_TACZ_ATTACHMENTS;
+        boolean taczCategory = SupplyExchange.isTaczCategory(category);
         if (taczCategory && !SupplyExchange.isTaczAvailable()) {
             graphics.drawCenteredString(font, "TACZ не найден", width / 2, top + 112, 0xFFFFB36B);
             graphics.drawCenteredString(font, "Установи TACZ 1.20.1 на клиент и сервер,",
@@ -161,12 +164,12 @@ public final class HordeControlScreen extends Screen {
                 int row = offer - start;
                 String description = SupplyExchange.getOfferDescription(category, offer);
                 String visibleText = font.plainSubstrByWidth(description, descriptionMaxWidth);
-                graphics.drawString(font, visibleText, left + 18, top + 82 + row * 26,
+                graphics.drawString(font, visibleText, left + 18, top + 112 + row * 26,
                         0xFFE2E5E8, false);
             }
             graphics.drawCenteredString(font,
                     "Страница " + (page + 1) + " / " + pageCount() + "  •  листай кнопками или колёсиком мыши",
-                    width / 2, top + 231, 0xFFFFD18A);
+                    width / 2, top + 260, 0xFFFFD18A);
         }
 
         graphics.drawString(font, "Оплата: коины за убийства. H — магазин; J — хаб.",

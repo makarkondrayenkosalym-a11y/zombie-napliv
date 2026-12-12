@@ -1,3 +1,15 @@
+## 0.2.9 follow-up — TaCZ gunner AI, stone breaching, food and heavy weapons
+
+- Added optional reflection-based TaCZ mob shooter integration. Horde gunners can draw and fire TaCZ's own server-authoritative kinetic bullets with pistols, SMGs, assault rifles, machine guns and rare miniguns. No hard TaCZ dependency was added; without TaCZ, armed mobs use vanilla bows/crossbows.
+- Armed variants now appear progressively more often on later nights. Their ranged AI holds a firing lane, repositions when the target gets too close, and refills its internal magazine for sustained horde combat.
+- Advanced stone breaching is now role- and progression-gated: Breachers from night 15, Tanks/Heavy/Berserkers from night 15, and ordinary horde members from night 28. High-tier demolition roles break whitelisted stone more quickly and attempt it much more often.
+- Expanded the safe stone whitelist to stone, deepslate, tuff, granite, diorite, andesite, blackstone and their selected brick/polished forms. Ores, containers, obsidian and bedrock remain excluded.
+- Added a dedicated Food shop tab with bread, meats, baked potatoes, carrots, salmon, pies, honey, stew and golden apples. Food is purchased with coins.
+- Added a dedicated Heavy TaCZ tab with minigun, M249, PKM, RPK, FN Evolys, M320 and RPG-7.
+- TaCZ armed gunners award +3 bonus coins on top of their normal horde-role bounty.
+- Added more standard weapons (FN FAL, HK MP7A1, SCAR-H, Vector .45, UZI, TEC-9, AUG, MCX Spear and HCAR) and ammunition packs for .308, 4.6×30 and 40 mm.
+- Fixed the coin-shop balance label being too close to the second tab row; reflowed the station to three tab rows to fit seven categories.
+
 ## 0.2.9 — Ten mutant horde roles and expanded TaCZ arsenal
 
 - Added ten roles while retaining the existing horde roles: Leaper, Frost, Acid, Medic, Shieldbearer, Pyro, Electric, Shadow, Flying Archer and Berserker.

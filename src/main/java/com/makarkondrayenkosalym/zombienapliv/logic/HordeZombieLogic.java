@@ -101,7 +101,10 @@ public final class HordeZombieLogic {
         tickBerserker(zombie, level);
         tickScreamer(zombie, level);
         performSpitterAttack(zombie, level);
-        performRangedAttack(zombie);
+        boolean taczGunner = TaczMobWeaponLogic.tick(zombie);
+        if (!taczGunner) {
+            performRangedAttack(zombie);
+        }
         if (zombie.tickCount % 10 == 0) {
             reactToNoise(zombie, level);
             coordinateNearbyZombies(zombie, level);
@@ -535,8 +538,13 @@ public final class HordeZombieLogic {
         }
 
         if (stone && !zombie.getPersistentData().getBoolean(STONE_SELECTED)) {
-            // Stone is intentionally a very rare breach option, and only from night 15.
-            if (level.random.nextInt(100) != 0) {
+            // High-tier breachers and armored brutes deliberately seek stone;
+            // other zombies need a very late night before trying it.
+            int chance = zombie.getPersistentData().getBoolean(BREACHER_TAG) ? 82
+                    : zombie.getPersistentData().getBoolean(TANK_TAG) ? 68
+                    : zombie.getPersistentData().getBoolean(BERSERKER_TAG) ? 62
+                    : zombie.getPersistentData().getBoolean(HEAVY_TAG) ? 55 : 22;
+            if (level.random.nextInt(100) >= chance) {
                 return;
             }
             zombie.getPersistentData().putBoolean(STONE_SELECTED, true);
@@ -544,7 +552,16 @@ public final class HordeZombieLogic {
 
         int requiredTicks;
         if (stone) {
-            requiredTicks = 650;
+            int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+            if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
+                requiredTicks = Math.max(100, 240 - Math.max(0, night - 15) * 4);
+            } else if (zombie.getPersistentData().getBoolean(TANK_TAG)
+                    || zombie.getPersistentData().getBoolean(BERSERKER_TAG)
+                    || zombie.getPersistentData().getBoolean(HEAVY_TAG)) {
+                requiredTicks = Math.max(140, 360 - Math.max(0, night - 20) * 5);
+            } else {
+                requiredTicks = Math.max(250, 620 - Math.max(0, night - 28) * 9);
+            }
         } else if (obstructionState.is(BlockTags.LOGS)) {
             requiredTicks = 100;
         } else if (obstructionState.is(BlockTags.PLANKS)) {
@@ -608,7 +625,14 @@ public final class HordeZombieLogic {
     }
 
     private static boolean isStoneTarget(BlockState state, Zombie zombie) {
-        if (zombie.getPersistentData().getInt(NIGHT_TAG) < 15
+        int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+        boolean specialist = zombie.getPersistentData().getBoolean(BREACHER_TAG)
+                || zombie.getPersistentData().getBoolean(HEAVY_TAG)
+                || zombie.getPersistentData().getBoolean(TANK_TAG)
+                || zombie.getPersistentData().getBoolean(BERSERKER_TAG);
+        // Skilled demolition variants start attacking stone at night 15.
+        // Ordinary horde members only gain this behavior at night 28+.
+        if ((!specialist && night < 28) || (specialist && night < 15)
                 || !com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_STONE_BREACH.get()) {
             return false;
         }
@@ -616,7 +640,30 @@ public final class HordeZombieLogic {
                 || !HordeSavedData.get(level.getServer().overworld()).isStoneBreachEnabled()) {
             return false;
         }
-        return state.is(Blocks.COBBLESTONE) || state.is(Blocks.STONE) || state.is(Blocks.COBBLED_DEEPSLATE);
+
+        // Safe stone whitelist: never includes ores, obsidian, containers or bedrock.
+        return state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.COBBLED_DEEPSLATE)
+                || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.GRANITE)
+                || state.is(Blocks.DIORITE)
+                || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.TUFF)
+                || state.is(Blocks.POLISHED_GRANITE)
+                || state.is(Blocks.POLISHED_DIORITE)
+                || state.is(Blocks.POLISHED_ANDESITE)
+                || state.is(Blocks.POLISHED_DEEPSLATE)
+                || state.is(Blocks.DEEPSLATE_BRICKS)
+                || state.is(Blocks.DEEPSLATE_TILES)
+                || state.is(Blocks.CRACKED_DEEPSLATE_BRICKS)
+                || state.is(Blocks.CRACKED_DEEPSLATE_TILES)
+                || state.is(Blocks.STONE_BRICKS)
+                || state.is(Blocks.CRACKED_STONE_BRICKS)
+                || state.is(Blocks.MOSSY_STONE_BRICKS)
+                || state.is(Blocks.BLACKSTONE)
+                || state.is(Blocks.POLISHED_BLACKSTONE)
+                || state.is(Blocks.POLISHED_BLACKSTONE_BRICKS);
     }
 
     private static void resetBreaking(Zombie zombie) {

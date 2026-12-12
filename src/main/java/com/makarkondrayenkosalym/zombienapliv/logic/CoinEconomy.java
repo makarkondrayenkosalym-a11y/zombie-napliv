@@ -100,6 +100,9 @@ public final class CoinEconomy {
                 || zombie.getPersistentData().getBoolean(HordeZombieLogic.BOMBER_TAG)) baseReward = 7;
         else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.RUNNER_TAG)) baseReward = 5;
         else baseReward = 3;
+        if (zombie.getPersistentData().getBoolean(TaczMobWeaponLogic.GUNNER_TAG)) {
+            baseReward += 3;
+        }
         return baseReward + nightBonus;
     }
 }

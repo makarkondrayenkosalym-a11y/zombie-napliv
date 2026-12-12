@@ -1,0 +1,218 @@
+package com.makarkondrayenkosalym.zombienapliv.logic;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.lang.reflect.Method;
+import java.util.function.Supplier;
+
+/**
+ * Optional TaCZ integration for horde gunners.
+ *
+ * The mod is intentionally linked through reflection so Zombie Napliv remains
+ * loadable when TaCZ is not installed. When present, TaCZ's own LivingEntity
+ * gun operator creates and synchronizes its real kinetic bullet entities.
+ */
+public final class TaczMobWeaponLogic {
+    public static final String GUNNER_TAG = "ZombieNaplivTaczGunner";
+    private static final String GUN_ID_KEY = "ZombieNaplivTaczGunId";
+    private static final String NEXT_SHOT_KEY = "ZombieNaplivTaczNextShot";
+    private static final String FAILED_SHOTS_KEY = "ZombieNaplivTaczFailedShots";
+
+    private static final String GUN_API = "com.tacz.guns.api.item.IGun";
+    private static final String OPERATOR_API = "com.tacz.guns.api.entity.IGunOperator";
+    private static final String FIRE_MODE_API = "com.tacz.guns.api.item.gun.FireMode";
+
+    private TaczMobWeaponLogic() {
+    }
+
+    /** Equips a fully initialized TaCZ gun and tells the TaCZ operator to draw it. */
+    public static boolean equip(Zombie zombie, String gunId, boolean automatic, int magazineSize) {
+        if (!ModList.get().isLoaded("tacz")) {
+            return false;
+        }
+
+        Item gunItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tacz", "modern_kinetic_gun"));
+        if (gunItem == null || gunItem == Items.AIR) {
+            return false;
+        }
+
+        try {
+            ClassLoader loader = gunItem.getClass().getClassLoader();
+            Class<?> gunApi = Class.forName(GUN_API, false, loader);
+            Class<?> fireModeApi = Class.forName(FIRE_MODE_API, false, loader);
+            Class<?> operatorApi = Class.forName(OPERATOR_API, false, loader);
+            if (!gunApi.isInstance(gunItem) || !operatorApi.isInstance(zombie)) {
+                return false;
+            }
+
+            ItemStack stack = new ItemStack(gunItem);
+            ResourceLocation id = new ResourceLocation("tacz", gunId);
+            Object fireMode = Enum.valueOf((Class<? extends Enum>) fireModeApi.asSubclass(Enum.class),
+                    automatic ? "AUTO" : "SEMI");
+
+            gunApi.getMethod("setGunId", ItemStack.class, ResourceLocation.class)
+                    .invoke(gunItem, stack, id);
+            gunApi.getMethod("setFireMode", ItemStack.class, fireModeApi)
+                    .invoke(gunItem, stack, fireMode);
+            gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class)
+                    .invoke(gunItem, stack, Math.max(1, magazineSize));
+            gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class)
+                    .invoke(gunItem, stack, true);
+            // Dummy ammo also supports inventory-fed TaCZ weapons used by mobs.
+            gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class)
+                    .invoke(gunItem, stack, Math.max(120, magazineSize * 3));
+            gunApi.getMethod("setHeatAmount", ItemStack.class, float.class)
+                    .invoke(gunItem, stack, 0.0F);
+
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, stack);
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            zombie.getPersistentData().putBoolean(GUNNER_TAG, true);
+            zombie.getPersistentData().putString(GUN_ID_KEY, gunId);
+            zombie.getPersistentData().putLong(NEXT_SHOT_KEY, 0L);
+            zombie.getPersistentData().putInt(FAILED_SHOTS_KEY, 0);
+
+            Object operator = operatorApi.getMethod("fromLivingEntity", LivingEntity.class)
+                    .invoke(null, zombie);
+            // draw() initializes TaCZ's per-living-entity shooter state and
+            // broadcasts the weapon draw to clients tracking this zombie.
+            operatorApi.getMethod("draw", Supplier.class)
+                    .invoke(operator, (Supplier<ItemStack>) zombie::getMainHandItem);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            zombie.getPersistentData().putBoolean(GUNNER_TAG, false);
+            return false;
+        }
+    }
+
+    /**
+     * Server-side fire loop. Returns true when the mob is a TaCZ gunner, even
+     * when it currently has no target, so the vanilla bow path is not invoked.
+     */
+    public static boolean tick(Zombie zombie) {
+        if (!zombie.getPersistentData().getBoolean(GUNNER_TAG)) {
+            return false;
+        }
+        if (zombie.level().isClientSide || !(zombie.level() instanceof ServerLevel level)) {
+            return true;
+        }
+        if (!ModList.get().isLoaded("tacz")) {
+            fallbackToCrossbow(zombie);
+            return false;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || !zombie.hasLineOfSight(target)) {
+            return true;
+        }
+
+        double distanceSqr = zombie.distanceToSqr(target);
+        if (distanceSqr > 576.0D) {
+            zombie.getNavigation().moveTo(target, 1.0D);
+            return true;
+        }
+
+        // Maintain a firing lane instead of endlessly trying to melee with a gun.
+        zombie.setSprinting(false);
+        zombie.getNavigation().stop();
+        if (distanceSqr < 25.0D) {
+            Vec3 away = zombie.position().subtract(target.position());
+            Vec3 horizontal = new Vec3(away.x, 0.0D, away.z);
+            if (horizontal.lengthSqr() > 0.001D) {
+                horizontal = horizontal.normalize().scale(0.28D);
+                zombie.setDeltaMovement(zombie.getDeltaMovement().x * 0.35D + horizontal.x,
+                        zombie.getDeltaMovement().y,
+                        zombie.getDeltaMovement().z * 0.35D + horizontal.z);
+            }
+        }
+
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        double horizontalDistance = Math.max(0.001D, Math.sqrt(dx * dx + dz * dz));
+        double dy = target.getY(target.getBbHeight() * 0.55D)
+                - (zombie.getY() + zombie.getBbHeight() * 0.70D);
+        float yaw = (float) (Math.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        float pitch = (float) (-Math.atan2(dy, horizontalDistance) * (180.0D / Math.PI));
+        zombie.setYRot(yaw);
+        zombie.setYHeadRot(yaw);
+        zombie.setYBodyRot(yaw);
+        zombie.setXRot(pitch);
+
+        long now = level.getGameTime();
+        long nextShot = zombie.getPersistentData().getLong(NEXT_SHOT_KEY);
+        if (now < nextShot) {
+            return true;
+        }
+
+        try {
+            ClassLoader loader = zombie.getMainHandItem().getItem().getClass().getClassLoader();
+            Class<?> operatorApi = Class.forName(OPERATOR_API, false, loader);
+            Object operator = operatorApi.getMethod("fromLivingEntity", LivingEntity.class)
+                    .invoke(null, zombie);
+            Method shoot = operatorApi.getMethod("shoot", Supplier.class, Supplier.class);
+            Object result = shoot.invoke(operator, (Supplier<Float>) zombie::getXRot,
+                    (Supplier<Float>) zombie::getYRot);
+            String resultName = result instanceof Enum<?> value ? value.name() : String.valueOf(result);
+
+            if ("SUCCESS".equals(resultName)) {
+                zombie.getPersistentData().putInt(FAILED_SHOTS_KEY, 0);
+                String gunId = zombie.getPersistentData().getString(GUN_ID_KEY);
+                int interval = gunId.equals("minigun") || gunId.equals("vector45")
+                        || gunId.equals("tec_9") ? 2
+                        : gunId.equals("m249") || gunId.equals("pkm") || gunId.equals("rpk") ? 3
+                        : gunId.equals("glock_17") || gunId.equals("m1911")
+                        || gunId.equals("p320") || gunId.equals("deagle") ? 8 : 4;
+                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + interval);
+            } else if ("NO_AMMO".equals(resultName)) {
+                refillGun(zombie);
+                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 12L);
+            } else if ("NEED_BOLT".equals(resultName)) {
+                operatorApi.getMethod("bolt").invoke(operator);
+                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 8L);
+            } else if ("UNKNOWN_FAIL".equals(resultName) || "NOT_DRAW".equals(resultName)
+                    || "NOT_GUN".equals(resultName) || "ID_NOT_EXIST".equals(resultName)) {
+                int failures = zombie.getPersistentData().getInt(FAILED_SHOTS_KEY) + 1;
+                zombie.getPersistentData().putInt(FAILED_SHOTS_KEY, failures);
+                if (failures >= 30) {
+                    // Unsupported content IDs or incompatible optional APIs should
+                    // never leave an enemy in an endless failed-shoot loop.
+                    fallbackToCrossbow(zombie);
+                } else {
+                    zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 4L);
+                }
+            } else {
+                // TaCZ maintains the authoritative shoot cooldown and draw state.
+                zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 2L);
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            fallbackToCrossbow(zombie);
+        }
+        return true;
+    }
+
+    private static void refillGun(Zombie zombie) throws ReflectiveOperationException {
+        ItemStack stack = zombie.getMainHandItem();
+        ClassLoader loader = stack.getItem().getClass().getClassLoader();
+        Class<?> gunApi = Class.forName(GUN_API, false, loader);
+        Object gun = stack.getItem();
+        gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class).invoke(gun, stack, 60);
+        gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class).invoke(gun, stack, 240);
+        gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class).invoke(gun, stack, true);
+    }
+
+    private static void fallbackToCrossbow(Zombie zombie) {
+        zombie.getPersistentData().putBoolean(GUNNER_TAG, false);
+        zombie.getPersistentData().remove(GUN_ID_KEY);
+        zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+        zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+}
