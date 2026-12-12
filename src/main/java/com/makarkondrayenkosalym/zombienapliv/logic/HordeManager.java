@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -30,6 +29,13 @@ import net.minecraft.util.RandomSource;
 
 public final class HordeManager {
     private static final int CLUSTER_DISTANCE = 96;
+    private static final long SPAWN_RETRY_TICKS = 100L;
+
+    // Retry state is intentionally runtime-only. If the server restarts during
+    // a failed attempt, the next tick simply tries again.
+    private long retryWorldDay = Long.MIN_VALUE;
+    private long nextAttemptGameTime;
+    private long notifiedFailureDay = Long.MIN_VALUE;
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
@@ -53,31 +59,63 @@ public final class HordeManager {
             return;
         }
 
+        // Do not consume a night while hordes are disabled. Enabling them later
+        // during the same night should still allow the wave to arrive.
         if (!data.isEnabled() || !HordeConfig.ENABLED.get()) {
-            data.setLastTriggeredDay(worldDay);
             return;
         }
 
-        if (!overworld.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-            data.setLastTriggeredDay(worldDay);
-            return;
-        }
-
-        // Do not consume the night's wave while the server is empty.
-        // If a player joins later that night, the horde can still arrive.
+        // Hordes are explicit mod-controlled entities, not natural mob spawns.
+        // They must still work when the vanilla doMobSpawning gamerule is false.
         if (overworld.players().isEmpty()) {
             return;
         }
 
-        data.setLastTriggeredDay(worldDay);
-        int night = data.advanceNight();
-        int powerLevel = data.getEffectivePowerLevel();
+        if (retryWorldDay != worldDay) {
+            retryWorldDay = worldDay;
+            nextAttemptGameTime = 0L;
+        }
+
+        long gameTime = overworld.getGameTime();
+        if (gameTime < nextAttemptGameTime) {
+            return;
+        }
+
+        // Calculate the upcoming night without advancing progression until at
+        // least one horde zombie has actually been added to the world.
+        int night = data.getCurrentNight() + 1;
+        int powerLevel = data.getPowerOverride() > 0
+                ? data.getPowerOverride()
+                : Math.min(100, Math.max(1, night));
         int size = calculateHordeSize(data, powerLevel);
-        spawnForOnlinePlayers(overworld, night, powerLevel, size);
+        int spawned = spawnForOnlinePlayers(overworld, night, powerLevel, size);
+
+        if (spawned <= 0) {
+            // A village may be surrounded by water, cliffs, buildings or other
+            // unsuitable terrain. Retry every five seconds instead of silently
+            // consuming the entire night on one failed placement attempt.
+            nextAttemptGameTime = gameTime + SPAWN_RETRY_TICKS;
+            if (notifiedFailureDay != worldDay) {
+                Component warning = Component.literal(
+                        "[Zombie Napliv] Орда задерживается: не нашлось безопасных мест для появления. " +
+                        "Мод попробует снова через несколько секунд."
+                );
+                for (ServerPlayer player : overworld.players()) {
+                    player.sendSystemMessage(warning);
+                }
+                notifiedFailureDay = worldDay;
+            }
+            return;
+        }
+
+        data.setCurrentNight(night);
+        data.setLastHordeSize(spawned);
+        data.setLastTriggeredDay(worldDay);
     }
 
-    private static void spawnForOnlinePlayers(ServerLevel level, int night, int powerLevel, int size) {
+    private static int spawnForOnlinePlayers(ServerLevel level, int night, int powerLevel, int size) {
         List<Vec3> usedCenters = new ArrayList<>();
+        int totalSpawned = 0;
         for (ServerPlayer player : level.players()) {
             Vec3 center = findVillageCenter(level, player);
             boolean alreadyCovered = usedCenters.stream()
@@ -88,7 +126,14 @@ public final class HordeManager {
 
             usedCenters.add(center);
             int spawned = spawnHorde(level, center, powerLevel, size);
-            HordeSavedData.get(level.getServer().overworld()).setLastHordeSize(spawned);
+
+            // If the village center has no usable terrain (for example, it is
+            // boxed in by buildings), make a second attempt around the player.
+            if (spawned == 0 && center.distanceToSqr(player.position()) > 4.0D) {
+                spawned = spawnHorde(level, player.position(), powerLevel, size);
+            }
+            totalSpawned += spawned;
+
             if (spawned > 0) {
                 String alert = powerLevel >= 15
                         ? "ОСАДА! К деревне идёт усиленная орда!"
@@ -106,6 +151,7 @@ public final class HordeManager {
                 }
             }
         }
+        return totalSpawned;
     }
 
     public static int spawnForPlayer(ServerPlayer player) {
@@ -192,7 +238,7 @@ public final class HordeManager {
         int minRadius = Math.min(HordeConfig.MIN_SPAWN_RADIUS.get(), HordeConfig.MAX_SPAWN_RADIUS.get());
         int maxRadius = Math.max(HordeConfig.MIN_SPAWN_RADIUS.get(), HordeConfig.MAX_SPAWN_RADIUS.get());
 
-        for (int attempt = 0; attempt < 36; attempt++) {
+        for (int attempt = 0; attempt < 72; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0D;
             int radius = minRadius + random.nextInt(Math.max(1, maxRadius - minRadius + 1));
             int x = (int) Math.floor(center.x + Math.cos(angle) * radius);

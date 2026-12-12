@@ -5,9 +5,19 @@
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id: zombie_napliv
 - Active branch: feature/zombie-horde-foundation. Keep main unchanged.
-- Development version: 0.2.5.
+- Development version: 0.2.6.
 - Starting head for 0.2.5: 11286778ebbdf2d4277c2e77f6ca950fb7a96acc (0.2.4, CI #33 passed).
 - Main feature commit: 77b220c890177142636dd4d986461e8e3e801d9a. UI scaling fix: 5875122c96ee0d90ba731c72a27721eeef3843fb.
+
+## 0.2.6 changes
+- Fixed silent loss of the night wave: the night is now marked as triggered and progression advances only after at least one horde zombie is successfully spawned.
+- Failed placement retries every 100 game ticks (5 seconds), with one warning per night rather than silently giving up.
+- If the nearest villager/village center cannot provide a spawn point, a second attempt is made around the player.
+- Increased spawn-position search attempts from 36 to 72 per zombie.
+- Removed the vanilla doMobSpawning gamerule check because horde entities are spawned directly by the mod, not by natural spawning.
+- If hordes are disabled, the night's trigger remains available so enabling the mod during that same night still works.
+- /horde status now shows lastSpawn and doMobSpawning for diagnostics.
+- Version: 0.2.6. CI and in-game testing pending.
 
 ## 0.2.5 changes
 - Added new registered item zombie_napliv:club. It is a wooden SwordItem using Tiers.WOOD with attack damage argument 1 (2.0 final damage points) and vanilla wooden sword model.
@@ -35,6 +45,12 @@
 9. Verify inadequate flesh and invalid TACZ item IDs do not consume rotten flesh.
 10. Check all menu categories and the last page at GUI scales 2, 3 and 4.
 11. Test multiplayer and co-existence with TACZ and Village Reputation in a copied world.
+
+## 0.2.6 verification
+- Source changes are on branch fix/0.2.6-horde-night-spawn.
+- CI and artifact generation are pending.
+- Required in-game test: start or load an active night near a village with the vanilla doMobSpawning gamerule both true and false; verify the horde arrives, and confirm the warning/retry path by testing a location with no safe spawn surfaces.
+- If /horde status is available, check lastSpawn and doMobSpawning.
 
 ## Latest fully verified artifact
 - 0.2.5 JAR from Actions run #35 / run ID 48991903343; artifact ID 16624395972.

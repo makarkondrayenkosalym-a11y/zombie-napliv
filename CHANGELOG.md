@@ -1,5 +1,18 @@
 # Development log
 
+## 0.2.6 — Reliable night horde spawning
+
+- Fixed the night trigger consuming the entire night before checking whether any zombies actually spawned. Progression and the day trigger are now committed only after at least one horde zombie successfully enters the world.
+- Failed spawn placement retries every five seconds instead of silently leaving the village without a horde.
+- Added a second placement attempt around the player when the nearest villager/village center has no usable terrain.
+- Increased candidate spawn-position checks per zombie from 36 to 72.
+- Removed the vanilla `doMobSpawning` gamerule gate: this mod's horde is explicitly spawned by the mod and now works even when natural mob spawning is disabled.
+- Disabling hordes no longer consumes that night's trigger; enabling them later in the same night can still start the wave.
+- `/horde status` now shows the last spawned horde count and the vanilla mob-spawning gamerule for diagnosis.
+- Version: 0.2.6. CI and in-game validation pending.
+
+# Development log
+
 ## 0.2.5 — Club weapon, armor shop and paginated supply menus
 
 - Added a craft-free club item rendered with the vanilla wooden sword model and named "Дубинка".

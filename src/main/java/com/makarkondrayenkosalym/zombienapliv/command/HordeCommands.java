@@ -34,6 +34,8 @@ public final class HordeCommands {
                                                     + " | building=" + data.isBlockBuildingEnabled()
                                                     + " | stone=" + data.isStoneBreachEnabled()
                                                     + " | noise=" + data.isNoiseEnabled()
+                                                    + " | lastSpawn=" + data.getLastHordeSize()
+                                                    + " | doMobSpawning=" + context.getSource().getLevel().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
                                     ), false);
                                     return 1;
                                 }))
