@@ -52,6 +52,7 @@ public final class HordeCommands {
                                 .executes(context -> {
                                     HordeSavedData data = getData(context.getSource().getLevel());
                                     data.resetProgress();
+                                    data.setLastTriggeredDay(context.getSource().getLevel().getDayTime() / 24000L);
                                     context.getSource().sendSuccess(() -> Component.literal(
                                             "Horde progression reset. Automatic spawning remains enabled."
                                     ), true);

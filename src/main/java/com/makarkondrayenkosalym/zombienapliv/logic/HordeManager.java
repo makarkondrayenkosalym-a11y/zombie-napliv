@@ -52,7 +52,7 @@ public final class HordeManager {
         }
 
         data.setLastTriggeredDay(worldDay);
-        if (!data.isEnabled()) {
+        if (!data.isEnabled() || !HordeConfig.ENABLED.get()) {
             return;
         }
 
