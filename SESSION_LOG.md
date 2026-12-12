@@ -22,7 +22,7 @@
 - Runner, Breacher and Heavy zombies display names above their heads.
 - Horde Leaders rally horde allies over 18 blocks, share target and apply a short Speed I aura to nearby horde members. Stronger existing speed effects are left alone.
 - Mod version set to 0.2.1.
-- CI #22 must validate new code.
+- CI #22 validates the first 0.2.1 source; CI #23 must validate the safe aura-refresh follow-up.
 
 ## 0.2.0 features already verified by CI #21
 - Key H opens supply station. Survival and Creative users can exchange rotten flesh; key is remappable.

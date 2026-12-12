@@ -6,9 +6,9 @@
 - Assault warnings become more urgent from night 15 onward.
 - Runner, Breacher and Heavy variants now display recognizable names above their heads.
 - Horde Leaders rally nearby horde members, share their target over an 18-block radius and refresh a short Speed I aura on nearby allies.
-- Stronger existing Speed effects are not overwritten by the leader aura.
+- Leader aura only grants Speed I when an ally has no active speed effect; existing potion or other speed effects are not shortened or replaced.
 - Mod version bumped to 0.2.1.
-- This patch is pending CI #22.
+- CI #22 checks the first 0.2.1 source; the safe aura-refresh follow-up will be checked by CI #23.
 
 ## 0.2.0 — Supply station, creative admin panel and elite horde roles
 

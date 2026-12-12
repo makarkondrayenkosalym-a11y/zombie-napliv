@@ -164,11 +164,8 @@ public final class HordeZombieLogic {
             if (leader) {
                 long now = level.getGameTime();
                 long nextBuff = ally.getPersistentData().getLong("ZombieNaplivLeaderBuffNext");
-                if (now >= nextBuff) {
-                    MobEffectInstance speed = ally.getEffect(MobEffects.MOVEMENT_SPEED);
-                    if (speed == null || (speed.getAmplifier() == 0 && speed.getDuration() < 15)) {
-                        ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0));
-                    }
+                if (now >= nextBuff && ally.getEffect(MobEffects.MOVEMENT_SPEED) == null) {
+                    ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0));
                     ally.getPersistentData().putLong("ZombieNaplivLeaderBuffNext", now + 30L);
                 }
             }
