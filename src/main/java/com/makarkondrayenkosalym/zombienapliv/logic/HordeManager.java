@@ -204,9 +204,9 @@ public final class HordeManager {
         int night = Math.max(1, data.getCurrentNight());
         int powerLevel = data.getEffectivePowerLevel();
         int size = calculateHordeSize(data, powerLevel);
-        int spawned = spawnHorde(level, findVillageCenter(level, player), powerLevel, size);
-        data.setLastHordeSize(spawned);
-        return spawned;
+        // Manual test spawns must not overwrite the saved automatic-wave
+        // result; the night migration uses that value to detect old failed waves.
+        return spawnHorde(level, findVillageCenter(level, player), powerLevel, size);
     }
 
     private static int calculateHordeSize(HordeSavedData data, int powerLevel) {
