@@ -5,6 +5,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -31,6 +32,10 @@ public final class ModItems {
     public static final RegistryObject<Item> STEEL_SWORD =
             ITEMS.register("steel_sword", () -> new SwordItem(STEEL_TIER, 3, -2.4F, new Item.Properties()));
 
+    // A deliberately weak wooden sword with a separate wide-area sweep handler.
+    public static final RegistryObject<Item> CLUB =
+            ITEMS.register("club", () -> new SwordItem(Tiers.WOOD, 1, -2.4F, new Item.Properties()));
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener(ModItems::addCreative);
@@ -41,6 +46,7 @@ public final class ModItems {
             event.accept(STEEL_INGOT);
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(STEEL_SWORD);
+            event.accept(CLUB);
         }
     }
 
