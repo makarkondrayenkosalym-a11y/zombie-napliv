@@ -10,7 +10,9 @@
 - Added /horde power <1-100|auto> and included the strength override in /horde status.
 - The setting is stored in world SavedData, synchronized to the Hub, and validated server-side (Creative mode plus operator/singleplayer-owner permission).
 - Protocol version bumped to 3; both sides should use the same mod build.
-- Mod version: 0.2.4. CI and in-game validation pending.
+- CI #32 / run 48990550286 passed: compilation, Forge reobfuscation and JAR upload succeeded.
+- Artifact ID 16624220001; JAR size 74,180 bytes; SHA-256 b2988b2e3b2bc10d9c5bb0bf6dbe7e73d3fb801491a4ee7b199fb338de8c6793.
+- Mod version: 0.2.4. In-game validation pending.
 
 ## 0.2.3 — Horde Hub, specialist zombies and optional TACZ shop
 

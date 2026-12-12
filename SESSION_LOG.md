@@ -7,6 +7,7 @@
 - Active branch: feature/zombie-horde-foundation. Keep main unchanged.
 - Current development version: 0.2.4.
 - Starting branch head: dbf739472ee10c4146b53be32d64052e9fb71528.
+- Feature commit: 9bec41b2651c72b9d4d658ee3443bd9b077fc5e3; follow-up hardening commit: 5df8355ce22b5a6506f10aff3f140f5319c28538.
 - 0.2.4 purpose: independent manual Horde Strength level. Actual progression night is unchanged; 1..100 override controls horde count formula, zombie stats, specialist spawn thresholds and unlocks. 0 means Auto.
 
 ## 0.2.4 implementation
@@ -41,11 +42,11 @@
 9. Confirm multiplayer client/server protocol 3 mismatch is handled as expected; both participants should use the same build.
 10. Check Hub EditBox and Apply/Auto row at GUI scales 2, 3 and 4.
 
-## Latest fully verified artifact before 0.2.4
-- 0.2.3 JAR from Actions run #30 / run ID 48988687514; artifact ID 16622663505.
-- File: zombie_napliv-0.2.3.jar; 71,669 bytes.
-- SHA-256: 7fda1bf0403adf0e27453016bb955cebaf03adfb10355da6c32ebf8ea33a1991.
-- CI #30 passed compilation, Forge reobfuscation and artifact upload. No in-game testing was confirmed.
+## Latest fully verified artifact
+- 0.2.4 JAR from Actions run #32 / run ID 48990550286; artifact ID 16624220001.
+- File: zombie_napliv-0.2.4.jar; 74,180 bytes.
+- SHA-256: b2988b2e3b2bc10d9c5bb0bf6dbe7e73d3fb801491a4ee7b199fb338de8c6793.
+- CI #32 passed compilation, Forge reobfuscation and artifact upload; downloaded ZIP passed integrity test; JAR extracted and checked. No in-game testing was confirmed.
 
 ## Known earlier CI history
 - 0.2.2 CI #27 failed due SoundEvents.NOTE_BLOCK_HAT passed as Holder<SoundEvent>; corrected in 0.2.3.
