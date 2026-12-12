@@ -9,7 +9,7 @@
 - All items registered through the existing `ModItems` DeferredRegister, added to creative tabs, Equipment shop and crafting recipes. Russian and English names included.
 - Network protocol remains 5; no new packets, custom entities, mixins or external dependencies.
 - No changes were made to horde spawning, progression, boss logic or existing coin persistence.
-- Current build/runtime checks are pending. CI can confirm compilation/reobfuscation and JAR packaging, not in-game balance, shield blocking feel, medkit use, or item rendering.
+- **Build status: SUCCESS** on code commit `3e2622649e53b87b35504638a367e083c68ef8bd`. GitHub Actions push run #83 (`49018245361`) and pull-request run #84 (`49018249170`) both completed successfully: Java 17, Gradle build, reobfuscation and JAR artifact upload. Artifact ID `16635767178`; JAR SHA-256 `68d4fc692318a358483c35dc8405e8847b8ba4bdcc6dedde4d677565ab3e81d2`. Runtime checks (actual in-game behavior and rendering) are still pending.
 
 ## Required verification
 - [ ] Java 17 / Forge 47.2.0 clean build + reobfuscation + JAR artifact on latest branch head.
