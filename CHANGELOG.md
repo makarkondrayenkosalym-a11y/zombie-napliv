@@ -10,7 +10,8 @@
 - Creative-mode players can open the Hub settings tab; the server still checks Creative mode plus operator/singleplayer-owner permission before applying settings.
 - Added optional TACZ trading: M1911, Glock 17, P320, Desert Eagle, MP5A5, AK-47, M4A1, AA-12 and eight ammunition types. TACZ is not a required dependency; items are resolved at runtime via the tacz item registry and API.
 - TACZ offers use IDs from its default 1.20.1 gun pack. Custom packs may use different IDs and are not automatically catalogued.
-- Mod version: 0.2.3. CI build and in-game validation pending.
+- CI #28 exposed two integration mistakes in the first 0.2.3 commit (missing specialist tag constants in the final logic file and the NOTE_BLOCK_HAT holder conversion not included). Both are corrected in the follow-up commit; latest CI run pending.
+- Mod version: 0.2.3. In-game validation pending.
 
 ## 0.2.2 — TNT bomber and expanded supply station
 

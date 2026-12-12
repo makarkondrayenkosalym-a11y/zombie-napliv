@@ -16,6 +16,9 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -42,6 +45,8 @@ public final class HordeZombieLogic {
     public static final String RUNNER_TAG = "ZombieNaplivRunner";
     public static final String BREACHER_TAG = "ZombieNaplivBreacher";
     public static final String BOMBER_TAG = "ZombieNaplivBomber";
+    public static final String SCREAMER_TAG = "ZombieNaplivScreamer";
+    public static final String SPITTER_TAG = "ZombieNaplivSpitter";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
@@ -50,6 +55,8 @@ public final class HordeZombieLogic {
     private static final String BUILD_COOLDOWN = "ZombieNaplivBuildCooldown";
     private static final String RANGED_COOLDOWN = "ZombieNaplivRangedCooldown";
     private static final String BOMBER_FUSE = "ZombieNaplivBomberFuse";
+    private static final String SCREAMER_COOLDOWN = "ZombieNaplivScreamerCooldown";
+    private static final String SPITTER_COOLDOWN = "ZombieNaplivSpitterCooldown";
 
 
     @SubscribeEvent
@@ -67,6 +74,8 @@ public final class HordeZombieLogic {
         if (tickBomber(zombie, level)) {
             return;
         }
+        tickScreamer(zombie, level);
+        performSpitterAttack(zombie, level);
         performRangedAttack(zombie);
         if (zombie.tickCount % 10 == 0) {
             reactToNoise(zombie, level);
@@ -103,7 +112,7 @@ public final class HordeZombieLogic {
         fuse--;
         zombie.getPersistentData().putInt(BOMBER_FUSE, fuse);
         if (fuse % 10 == 0 || fuse <= 5) {
-            zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.NOTE_BLOCK_HAT,
+            zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(),
                     SoundSource.HOSTILE, 0.8F, 1.5F + (50 - fuse) * 0.012F);
         }
         level.sendParticles(ParticleTypes.FLAME, zombie.getX(), zombie.getY() + 1.0D, zombie.getZ(),
@@ -117,6 +126,65 @@ public final class HordeZombieLogic {
             zombie.discard();
         }
         return true;
+    }
+
+    private static void tickScreamer(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(SCREAMER_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(SCREAMER_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(SCREAMER_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 784.0D
+                || !zombie.hasLineOfSight(target)) {
+            zombie.getPersistentData().putInt(SCREAMER_COOLDOWN, 30);
+            return;
+        }
+
+        zombie.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.8F, 0.55F);
+        level.sendParticles(ParticleTypes.ANGRY_VILLAGER, zombie.getX(), zombie.getY() + 1.6D,
+                zombie.getZ(), 12, 0.55D, 0.45D, 0.55D, 0.02D);
+        for (Zombie ally : level.getEntitiesOfClass(Zombie.class,
+                zombie.getBoundingBox().inflate(28.0D, 8.0D, 28.0D),
+                other -> other != zombie && other.isAlive()
+                        && other.getPersistentData().getBoolean(HORDE_TAG))) {
+            ally.setTarget(target);
+            if (ally.getEffect(MobEffects.MOVEMENT_SPEED) == null) {
+                ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 0));
+            }
+        }
+        zombie.getPersistentData().putInt(SCREAMER_COOLDOWN, 240);
+    }
+
+    private static void performSpitterAttack(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(SPITTER_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(SPITTER_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(SPITTER_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive()) return;
+        double distance = zombie.distanceToSqr(target);
+        if (distance < 36.0D || distance > 400.0D || !zombie.hasLineOfSight(target)) return;
+
+        ItemStack poisonArrow = PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW), Potions.POISON);
+        Arrow arrow = new Arrow(level, zombie);
+        arrow.setEffectsFromItem(poisonArrow);
+        arrow.setBaseDamage(1.0D);
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double dy = target.getY(0.3333333333333333D) - arrow.getY() + horizontal * 0.12D;
+        arrow.shoot(dx, dy, dz, 1.35F, 5.0F);
+        level.addFreshEntity(arrow);
+        level.sendParticles(ParticleTypes.SPIT, zombie.getX(), zombie.getY() + 1.1D, zombie.getZ(),
+                5, 0.18D, 0.18D, 0.18D, 0.03D);
+        zombie.playSound(SoundEvents.ZOMBIE_AMBIENT, 0.85F, 1.35F);
+        zombie.getPersistentData().putInt(SPITTER_COOLDOWN, 110);
     }
 
     private static void performRangedAttack(Zombie zombie) {

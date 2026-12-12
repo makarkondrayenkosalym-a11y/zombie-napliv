@@ -8,6 +8,7 @@
 - Development version: 0.2.3.
 - Previous head: ad89aaf35734a0f5a1f5982b9d79d68da3c10e39 (0.2.2; CI #27 failed).
 - Current update adds compiler fix, Screamer and Spitter roles, separate Shop and Horde Hub keys/screens, horde status sync, and optional TACZ exchange.
+- First 0.2.3 commit f65be73b0e3e8cbb5090d2f5fc5543d6ca1a7899 failed CI #28 due tags missing from HordeZombieLogic and NOTE_BLOCK_HAT still passed as Holder; fixed in the follow-up logic blob, awaiting new CI.
 
 ## Known CI issue fixed in 0.2.3 source
 - CI #27 / run 48985030730 failed in :compileJava.
