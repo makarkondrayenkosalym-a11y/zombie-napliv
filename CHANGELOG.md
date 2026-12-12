@@ -9,7 +9,11 @@
 - All shop categories are paginated with five offers per page. Pages can be changed with previous/next buttons or the mouse wheel.
 - Purchase logic now supports multiple reward stacks for armor sets; if inventory is full, remaining items drop at the player's feet. Rotten flesh is only charged after every item in the requested reward has been resolved.
 - Shop categories: Equipment, Armor, TACZ Weapons, TACZ Ammo. TACZ remains optional.
-- Mod version: 0.2.5. CI and in-game validation pending.
+- Supply screen now adapts to the available GUI width/height, centers the four category tabs and shortens long offer descriptions to fit instead of overflowing.
+- CI #35 / run 48991903343 passed: compile, Forge reobfuscation and JAR upload all succeeded.
+- Artifact ID 16624395972; JAR size 80,269 bytes; SHA-256 c4e57809a983edd7edf0741b11c2285d2e87603555b932fc0d2b8353dba7e0c1.
+- ZIP and JAR integrity checks passed; the expected club/combat and shop screen classes/resources are present.
+- Mod version: 0.2.5. In-game combat/menu validation pending.
 
 ## 0.2.4 — Manual horde strength level
 

@@ -7,6 +7,7 @@
 - Active branch: feature/zombie-horde-foundation. Keep main unchanged.
 - Development version: 0.2.5.
 - Starting head for 0.2.5: 11286778ebbdf2d4277c2e77f6ca950fb7a96acc (0.2.4, CI #33 passed).
+- Main feature commit: 77b220c890177142636dd4d986461e8e3e801d9a. UI scaling fix: 5875122c96ee0d90ba731c72a27721eeef3843fb.
 
 ## 0.2.5 changes
 - Added new registered item zombie_napliv:club. It is a wooden SwordItem using Tiers.WOOD with attack damage argument 1 (2.0 final damage points) and vanilla wooden sword model.
@@ -15,6 +16,7 @@
 - ClubCombatHandler listens to server-side LivingHurtEvent, only when direct damage source is a ServerPlayer melee hit with the Club in main hand.
 - Club sweep radius: 4.5 blocks. Secondary targets are hostile Enemy entities only (not players, villagers or passive mobs), excluding primary target and requiring line of sight. Secondary damage 1.0 with light knockback. ThreadLocal guard prevents recursive sweeps.
 - Shop now has distinct categories: Equipment, Armor, TACZ Weapons, TACZ Ammo.
+- Supply screen adapts to available GUI width and height; category tabs are centered; descriptions are shortened to the available row width; page navigation stays accessible.
 - Armor offers: full leather set for 40 flesh; full chainmail set 100; full iron set 180; full diamond set 440.
 - Every shop category is paginated, five offers per page. Previous/Next buttons and mouse wheel navigation.
 - SupplyExchange offer result changed from single ItemStack to List<ItemStack> to allow armor bundles. If the inventory is full, leftovers drop at player's feet. Validate all rewards exist before charging rotten flesh.
@@ -34,13 +36,16 @@
 10. Check all menu categories and the last page at GUI scales 2, 3 and 4.
 11. Test multiplayer and co-existence with TACZ and Village Reputation in a copied world.
 
-## Latest fully verified artifact before 0.2.5
-- 0.2.4 JAR from Actions run #33 / run ID 48990903876; artifact ID 16623872347.
-- Size 74,180 bytes; 0.2.4 archive and jar checked. CI #31/#32/#33 passed.
-- No in-game testing was confirmed.
+## Latest fully verified artifact
+- 0.2.5 JAR from Actions run #35 / run ID 48991903343; artifact ID 16624395972.
+- File: zombie_napliv-0.2.5.jar; 80,269 bytes.
+- SHA-256: c4e57809a983edd7edf0741b11c2285d2e87603555b932fc0d2b8353dba7e0c1.
+- CI #34 passed the main feature commit; CI #35 passed the final UI-scaled source commit. The downloaded ZIP and JAR both passed integrity tests. ClubCombatHandler.class, club item model, ru_ru language file, and HordeControlScreen.class were verified inside the JAR.
+- No in-game combat or GUI playtest has been confirmed.
 
 ## Build
 - Java 17 / Gradle 8.8.
 - Command: gradle --no-daemon clean build.
 - Expected output: build/libs/zombie_napliv-0.2.5.jar.
+- Latest source commit: 5875122c96ee0d90ba731c72a27721eeef3843fb; CI #35 passed.
 - Active branch only: feature/zombie-horde-foundation. Never push to main.
