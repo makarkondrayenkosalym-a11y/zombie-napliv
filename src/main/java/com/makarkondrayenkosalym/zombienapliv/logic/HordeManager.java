@@ -193,19 +193,19 @@ public final class HordeManager {
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
-            double nightSpeed = 0.23D + Math.min(0.13D, Math.max(0, night - 1) * 0.007D);
+            double nightSpeed = 0.23D + Math.min(0.17D, Math.max(0, night - 1) * 0.006D);
             speed.setBaseValue(nightSpeed * difficultySpeed);
         }
 
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
-            double nightDamage = 3.0D + Math.min(3.0D, Math.max(0, night - 1) * 0.18D);
+            double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
             damage.setBaseValue(nightDamage * difficultyDamage);
         }
 
         boolean heavy = night >= 4 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.008F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
-        double maxHealth = heavy ? 40.0D : 20.0D + Math.min(10.0D, night * 0.55D);
+        double maxHealth = heavy ? 40.0D : 20.0D + Math.min(15.0D, night * 0.60D);
 
         if (difficulty.equals("hard")) {
             maxHealth *= 1.12D;
@@ -250,7 +250,7 @@ public final class HordeManager {
             armor = new Item[]{Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET};
         }
 
-        int pieces = night >= 10 ? (random.nextFloat() < 0.72F ? 4 : 2 + random.nextInt(2))
+        int pieces = night == 2 ? 1 : night >= 10 ? (random.nextFloat() < 0.72F ? 4 : 2 + random.nextInt(2))
                 : 1 + random.nextInt(Math.min(3, 1 + night / 2));
         boolean[] selected = new boolean[4];
         for (int i = 0; i < pieces; i++) {

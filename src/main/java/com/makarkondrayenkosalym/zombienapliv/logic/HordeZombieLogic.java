@@ -6,10 +6,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -19,10 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 public final class HordeZombieLogic {
     public static final String HORDE_TAG = "ZombieNaplivHorde";
@@ -33,9 +32,9 @@ public final class HordeZombieLogic {
     private static final String STONE_SELECTED = "ZombieNaplivStoneSelected";
     private static final String BUILD_COUNT = "ZombieNaplivBuildCount";
     private static final String BUILD_COOLDOWN = "ZombieNaplivBuildCooldown";
+    private static final String RANGED_COOLDOWN = "ZombieNaplivRangedCooldown";
     private static final String START_Y = "ZombieNaplivStartY";
 
-    private static final Set<UUID> RANGED_GOALS_ADDED = new HashSet<>();
 
     @SubscribeEvent
     public void onLivingTick(LivingEvent.LivingTickEvent event) {
@@ -53,7 +52,7 @@ public final class HordeZombieLogic {
             zombie.getPersistentData().putInt(START_Y, zombie.blockPosition().getY());
         }
 
-        ensureRangedGoal(zombie);
+        performRangedAttack(zombie);
         if (zombie.tickCount % 10 == 0) {
             reactToNoise(zombie, level);
             coordinateNearbyZombies(zombie, level);
@@ -63,11 +62,41 @@ public final class HordeZombieLogic {
         tryBuildUpward(zombie, level);
     }
 
-    private static void ensureRangedGoal(Zombie zombie) {
-        boolean hasBow = zombie.getMainHandItem().is(Items.BOW) || zombie.getMainHandItem().is(Items.CROSSBOW);
-        if (hasBow && RANGED_GOALS_ADDED.add(zombie.getUUID())) {
-            zombie.goalSelector.addGoal(1, new HordeRangedAttackGoal(zombie));
+    private static void performRangedAttack(Zombie zombie) {
+        boolean crossbow = zombie.getMainHandItem().is(Items.CROSSBOW);
+        if (!crossbow && !zombie.getMainHandItem().is(Items.BOW)) {
+            return;
         }
+
+        int cooldown = zombie.getPersistentData().getInt(RANGED_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(RANGED_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+
+        double distance = zombie.distanceToSqr(target);
+        if (distance < 16.0D || distance > 576.0D || !zombie.hasLineOfSight(target)) {
+            return;
+        }
+
+        zombie.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        Arrow arrow = new Arrow(zombie.level(), zombie);
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double dy = target.getY(0.3333333333333333D) - arrow.getY() + horizontal * 0.20D;
+        int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+        arrow.setBaseDamage(crossbow ? 3.0D + night * 0.08D : 2.0D + night * 0.06D);
+        arrow.shoot(dx, dy, dz, crossbow ? 1.85F : 1.55F, crossbow ? 2.0F : 4.5F);
+        zombie.level().addFreshEntity(arrow);
+        zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.ARROW_SHOOT,
+                SoundSource.HOSTILE, 0.85F, crossbow ? 0.85F : 1.05F);
+        zombie.getPersistentData().putInt(RANGED_COOLDOWN, crossbow ? 54 : 38);
     }
 
     private static void reactToNoise(Zombie zombie, ServerLevel level) {
