@@ -312,6 +312,7 @@ public final class HordeManager {
         double difficultySpeed = difficulty.equals("hard") ? 1.10D : difficulty.equals("easy") ? 0.92D : 1.0D;
         double difficultyDamage = difficulty.equals("hard") ? 1.20D : difficulty.equals("easy") ? 0.85D : 1.0D;
 
+        // Existing variants keep their established chances and unlock nights.
         boolean leader = night >= 12 && random.nextFloat() < Math.min(0.045F, 0.010F + (night - 12) * 0.0025F);
         boolean tank = !leader && night >= 14
                 && random.nextFloat() < Math.min(0.12F, 0.018F + (night - 14) * 0.0015F);
@@ -327,43 +328,82 @@ public final class HordeManager {
                 && random.nextFloat() < Math.min(0.10F, 0.018F + night * 0.003F);
         boolean screamer = !leader && !tank && !hunter && !heavy && !runner && !breacher && !bomber && night >= 7
                 && random.nextFloat() < Math.min(0.09F, 0.020F + night * 0.0025F);
-        boolean spitter = !leader && !tank && !hunter && !heavy && !runner && !breacher && !bomber && !screamer && night >= 10
-                && random.nextFloat() < Math.min(0.085F, 0.018F + night * 0.002F);
+        boolean spitter = !leader && !tank && !hunter && !heavy && !runner && !breacher && !bomber && !screamer
+                && night >= 10 && random.nextFloat() < Math.min(0.085F, 0.018F + night * 0.002F);
+
+        // Ten new special roles are selected only after the established roles.
+        // This keeps the old variants' appearance rates intact and leaves normal
+        // zombies in the mix even on late nights.
+        boolean oldSpecial = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter;
+        boolean leaper = !oldSpecial && night >= 6 && random.nextFloat() < 0.055F;
+        boolean frost = !oldSpecial && !leaper && night >= 8 && random.nextFloat() < 0.055F;
+        boolean acid = !oldSpecial && !leaper && !frost && night >= 9 && random.nextFloat() < 0.055F;
+        boolean medic = !oldSpecial && !leaper && !frost && !acid && night >= 10 && random.nextFloat() < 0.05F;
+        boolean shield = !oldSpecial && !leaper && !frost && !acid && !medic && night >= 11
+                && random.nextFloat() < 0.05F;
+        boolean pyro = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && night >= 12
+                && random.nextFloat() < 0.05F;
+        boolean electric = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro
+                && night >= 13 && random.nextFloat() < 0.05F;
+        boolean shadow = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && night >= 15 && random.nextFloat() < 0.045F;
+        boolean flyer = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && !shadow && night >= 16 && random.nextFloat() < 0.05F;
+        boolean berserker = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && !shadow && !flyer && night >= 18 && random.nextFloat() < 0.05F;
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.TANK_TAG, tank);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.HUNTER_TAG, hunter);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.HEAVY_TAG, heavy);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.RUNNER_TAG, runner);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BREACHER_TAG, breacher);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BOMBER_TAG, bomber);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.SCREAMER_TAG, screamer);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.SPITTER_TAG, spitter);
-        zombie.getPersistentData().putBoolean(HordeZombieLogic.HUNTER_TAG, hunter);
-        zombie.getPersistentData().putBoolean(HordeZombieLogic.TANK_TAG, tank);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.LEAPER_TAG, leaper);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.FROST_TAG, frost);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.ACID_TAG, acid);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.MEDIC_TAG, medic);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.SHIELD_TAG, shield);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.PYRO_TAG, pyro);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.ELECTRIC_TAG, electric);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.SHADOW_TAG, shadow);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.FLYER_TAG, flyer);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.BERSERKER_TAG, berserker);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             double nightSpeed = 0.23D + Math.min(0.17D, Math.max(0, night - 1) * 0.006D);
-            double roleSpeed = runner ? 1.42D : hunter ? 1.55D : bomber ? 1.16D : screamer ? 0.88D
-                    : spitter ? 0.92D : tank ? 0.58D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
+            double roleSpeed = runner ? 1.42D : hunter ? 1.55D : shadow ? 1.42D
+                    : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
+                    : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
+                    : tank ? 0.58D : heavy ? 0.78D : medic ? 0.92D : frost ? 0.90D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
         AttributeInstance followRange = zombie.getAttribute(Attributes.FOLLOW_RANGE);
         if (followRange != null) {
-            followRange.setBaseValue(leader ? 64.0D : 36.0D + Math.min(40.0D, night * 2.0D));
+            followRange.setBaseValue(leader ? 64.0D : flyer ? 56.0D : shadow ? 48.0D
+                    : 36.0D + Math.min(40.0D, night * 2.0D));
         }
 
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
-            double roleDamage = leader ? 1.45D : tank ? 1.65D : hunter ? 1.38D : heavy ? 1.18D : breacher ? 1.12D
+            double roleDamage = leader ? 1.45D : tank ? 1.65D : berserker ? 1.60D
+                    : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
+                    : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
-        double maxHealth = leader ? 64.0D : tank ? 88.0D : heavy ? 40.0D : hunter ? 32.0D
-                : runner ? 18.0D : bomber ? 26.0D : screamer ? 32.0D : spitter ? 25.0D
+        double maxHealth = leader ? 64.0D : tank ? 88.0D : shield ? 52.0D : berserker ? 46.0D
+                : heavy ? 40.0D : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
+                : medic ? 30.0D : acid ? 30.0D : leaper ? 30.0D : flyer ? 26.0D
+                : pyro ? 28.0D : shadow ? 26.0D : runner ? 18.0D : bomber ? 26.0D
+                : screamer ? 32.0D : spitter ? 25.0D
                 : 20.0D + Math.min(15.0D, night * 0.60D);
         if (difficulty.equals("hard")) {
             maxHealth *= 1.12D;
@@ -372,6 +412,8 @@ public final class HordeManager {
         }
         maxHealth = leader ? Math.min(84.0D, maxHealth)
                 : tank ? Math.min(96.0D, maxHealth)
+                : shield ? Math.min(60.0D, maxHealth)
+                : berserker ? Math.min(54.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
@@ -380,57 +422,112 @@ public final class HordeManager {
             zombie.setHealth((float) maxHealth);
         }
 
+        if (flyer) {
+            zombie.setNoGravity(true);
+        }
+
         if (leader) {
             zombie.setCustomName(Component.literal("Вожак орды"));
             zombie.setCustomNameVisible(true);
             equipLeaderArmor(zombie, night);
         } else if (tank) {
-            equipTankArmor(zombie, night);
-        } else if (!runner && !bomber && !screamer && !spitter) {
-            equipArmor(zombie, night, elite, random);
-        }
-
-        // Make special enemies recognizable without adding custom textures.
-        if (tank) {
             zombie.setCustomName(Component.literal("Танк"));
             zombie.setCustomNameVisible(true);
+            equipTankArmor(zombie, night);
+        } else if (shield) {
+            zombie.setCustomName(Component.literal("Щитоносец"));
+            zombie.setCustomNameVisible(true);
+            equipShieldArmor(zombie);
         } else if (hunter) {
             zombie.setCustomName(Component.literal("Охотник"));
             zombie.setCustomNameVisible(true);
-        } else if (runner) {
-            zombie.setCustomName(Component.literal("Бегун"));
-            zombie.setCustomNameVisible(true);
-        } else if (breacher) {
-            zombie.setCustomName(Component.literal("Проломщик"));
-            zombie.setCustomNameVisible(true);
-        } else if (heavy) {
-            zombie.setCustomName(Component.literal("Громила"));
-            zombie.setCustomNameVisible(true);
-        } else if (bomber) {
-            zombie.setCustomName(Component.literal("Подрывник"));
-            zombie.setCustomNameVisible(true);
+            equipArmor(zombie, night, elite, random);
+        } else {
+            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer) {
+                equipArmor(zombie, night, elite, random);
+            }
+            if (heavy) {
+                zombie.setCustomName(Component.literal("Громила"));
+            } else if (runner) {
+                zombie.setCustomName(Component.literal("Бегун"));
+            } else if (breacher) {
+                zombie.setCustomName(Component.literal("Проломщик"));
+            } else if (bomber) {
+                zombie.setCustomName(Component.literal("Подрывник"));
+            } else if (screamer) {
+                zombie.setCustomName(Component.literal("Крикун"));
+            } else if (spitter) {
+                zombie.setCustomName(Component.literal("Плевальщик"));
+            } else if (leaper) {
+                zombie.setCustomName(Component.literal("Прыгун"));
+            } else if (frost) {
+                zombie.setCustomName(Component.literal("Морозник"));
+            } else if (acid) {
+                zombie.setCustomName(Component.literal("Кислотник"));
+            } else if (medic) {
+                zombie.setCustomName(Component.literal("Медик орды"));
+            } else if (pyro) {
+                zombie.setCustomName(Component.literal("Поджигатель"));
+            } else if (electric) {
+                zombie.setCustomName(Component.literal("Электрик"));
+            } else if (shadow) {
+                zombie.setCustomName(Component.literal("Теневой"));
+            } else if (flyer) {
+                zombie.setCustomName(Component.literal("Летун-стрелок"));
+            } else if (berserker) {
+                zombie.setCustomName(Component.literal("Берсерк"));
+            }
+            if (heavy || runner || breacher || bomber || screamer || spitter
+                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker) {
+                zombie.setCustomNameVisible(true);
+            }
+        }
+
+        if (bomber) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TNT));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         } else if (screamer) {
-            zombie.setCustomName(Component.literal("Крикун"));
-            zombie.setCustomNameVisible(true);
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
-        } else if (spitter) {
-            zombie.setCustomName(Component.literal("Плевальщик"));
-            zombie.setCustomNameVisible(true);
+        } else if (spitter || acid) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SLIME_BALL));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (flyer || pyro) {
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (medic) {
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GHAST_TEAR));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        }
+
+        AttributeInstance armor = zombie.getAttribute(Attributes.ARMOR);
+        AttributeInstance toughness = zombie.getAttribute(Attributes.ARMOR_TOUGHNESS);
+        if (shield) {
+            if (armor != null) armor.setBaseValue(12.0D);
+            if (toughness != null) toughness.setBaseValue(3.0D);
+            zombie.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            zombie.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
         }
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
-        if (random.nextFloat() < babyChance && !leader && !tank && !hunter && !heavy && !screamer && !spitter) {
+        boolean special = leader || tank || hunter || heavy || bomber || screamer || spitter
+                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker;
+        if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
         }
 
-        if (!leader && !tank && !bomber && !screamer && !spitter) {
+        if (!leader && !tank && !bomber && !screamer && !spitter && !flyer && !pyro) {
             equipRangedWeapon(zombie, night, random);
+        }
+    }
+
+    private static void equipShieldArmor(Zombie zombie) {
+        Item[] armor = {Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.CHAINMAIL_CHESTPLATE, Items.IRON_HELMET};
+        EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+        for (int i = 0; i < slots.length; i++) {
+            zombie.setItemSlot(slots[i], new ItemStack(armor[i]));
+            zombie.setDropChance(slots[i], 0.0F);
         }
     }
 

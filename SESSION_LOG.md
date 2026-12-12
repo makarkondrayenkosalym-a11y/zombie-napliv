@@ -1,3 +1,22 @@
+# Session handoff — Zombie Napliv (0.2.9 in progress)
+
+## Current 0.2.9 work
+- Base: 0.2.8 branch head `9e7121f4c616aff2b38501c74ed20e5c3a647635`; source 0.2.8 CI run #49 passed.
+- Branch: `feature/0.2.9-mutant-horde-expansion`. Keep `main` unchanged. The 0.2.8 PR #1 remains the base; open a separate PR targeting `feature/0.2.8-coins-special-zombies`.
+- Version target: 0.2.9; network protocol remains 4 because no packets were added or reordered.
+- Added ten roles: Leaper, Frost, Acid, Medic, Shieldbearer, Pyro, Electric, Shadow, Flying Archer and Berserker. Their role tags, spawn selection, names, attributes, abilities, coin rewards and Horde Hub unlock entries must remain consistent.
+- Flying Archer uses a vanilla Zombie with no gravity, server-driven hover movement and a bow. No new entity registration, custom renderer or mixin.
+- Added 10 TaCZ default-pack firearms: `mk18`, `m249`, `p90`, `m870`, `spas_12`, `svd`, `mrad`, `m95`, `ak12`, `rpg7`; ammo: `545x39`, `57x28`, `rpg_rocket`. IDs verified against the TaCZ 1.20.1 default pack files.
+- Price additions: MK18 670, M249 1250, P90 620, M870 450, SPAS-12 760, SVD 780, MRAD 1200, M95 1400, AK-12 720, RPG-7 1650. New ammo packs 125, 160, 450 respectively.
+- Audit fixes: duplicate ItemStack import removed; coin balance copied consistently on player clone; player-owned projectile kills are credited to their owner.
+- Build/run and in-game tests pending. Must verify compile, reobfuscation, artifact upload, flyer movement/shooting, all ten ability triggers, kill bounties, full shop pagination, TACZ content IDs and no regression to nightly waves/reinforcements.
+- Do not merge to main. Do not claim runtime validation from CI alone.
+
+## 0.2.8 verification
+- Actions run #49 for commit `9e7121f4c616aff2b38501c74ed20e5c3a647635` passed.
+- PR #1: `feature/0.2.8-coins-special-zombies` into `feature/0.2.7-nightly-reinforcements-tacz-shop`; open as the baseline for this update.
+- In-game testing was not completed.
+
 # Session handoff — Zombie Napliv (0.2.8 in progress)
 
 ## Current 0.2.8 work

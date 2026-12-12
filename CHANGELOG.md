@@ -1,3 +1,15 @@
+## 0.2.9 — Ten mutant horde roles and expanded TaCZ arsenal
+
+- Added ten roles while retaining the existing horde roles: Leaper, Frost, Acid, Medic, Shieldbearer, Pyro, Electric, Shadow, Flying Archer and Berserker.
+- Added real role abilities: controlled gap-closing leap; slowness on Frost melee hits; acid poison/weakness pulse; Medic healing aura; Shieldbearer damage reduction and shield equipment; flaming Pyro arrows; Electric weakness/slow pulse; timed Shadow invisibility; Flying Archer hover movement and bow attacks; Berserker low-health speed/strength rage.
+- New roles unlock progressively from strength 6 through 18. Their selection is performed after the existing role rolls so the previous special variants keep their established selection probabilities.
+- Added role-specific coin rewards. Ordinary mob/zombie rewards remain unchanged.
+- Added ten TaCZ default-pack firearms to the purchase catalogue: MK18, M249, P90, M870, SPAS-12, SVD, MRAD, M95, AK-12 and RPG-7.
+- Added matching 5.45×39, 5.7×28 and RPG rocket ammunition bundles. Each gun and ammo content ID was checked against the TaCZ 1.20.1 default pack.
+- The Horde Hub now lists all 20 progression entries in a two-column layout.
+- Code review cleanup: removed a duplicate import, copied the coin balance consistently on player clone, and made player-owned projectile kills resolve to their owner for coin rewards.
+- CI and in-game validation pending.
+
 ## 0.2.8 — Personal coin economy and expanded horde roles
 
 - Added a persistent per-player coin balance. Coins survive death and are stored in player data.
