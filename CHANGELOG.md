@@ -3,14 +3,14 @@
 ## 0.2.6 — Reliable night horde spawning
 
 - Fixed the night trigger consuming the entire night before checking whether any zombies actually spawned. Progression and the day trigger are now committed only after at least one horde zombie successfully enters the world.
+- Added compatibility recovery for existing 0.2.5 worlds: if the current night was already marked consumed but the saved last horde size is zero, 0.2.6 re-arms the current night and retries immediately.
 - Failed spawn placement retries every five seconds instead of silently leaving the village without a horde.
 - Added a second placement attempt around the player when the nearest villager/village center has no usable terrain.
 - Increased candidate spawn-position checks per zombie from 36 to 72.
 - Removed the vanilla `doMobSpawning` gamerule gate: this mod's horde is explicitly spawned by the mod and now works even when natural mob spawning is disabled.
 - Disabling hordes no longer consumes that night's trigger; enabling them later in the same night can still start the wave.
 - `/horde status` now shows the last spawned horde count and the vanilla mob-spawning gamerule for diagnosis.
-- CI #38 / run 49000097267 passed: Gradle build, Forge reobfuscation and artifact upload succeeded.
-- Artifact ID 16627752575; JAR 80,899 bytes; SHA-256 99ae56c33e9be27964a78b342e17537d123dd31395abf7b8696f26e869b8eb08. ZIP and JAR integrity checks passed; updated horde classes are present.
+- Initial build CI #38 passed; the final compatibility recovery change has been pushed and is awaiting its own CI run.
 - In-game validation pending.
 
 # Development log

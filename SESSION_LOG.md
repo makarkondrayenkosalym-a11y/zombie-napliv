@@ -11,13 +11,14 @@
 
 ## 0.2.6 changes
 - Fixed silent loss of the night wave: the night is now marked as triggered and progression advances only after at least one horde zombie is successfully spawned.
+- Added save migration/recovery for worlds opened with 0.2.5: when the current day was marked triggered but the stored last horde size is zero and progression had already advanced, 0.2.6 re-arms that same night instead of forcing the player to wait for tomorrow.
 - Failed placement retries every 100 game ticks (5 seconds), with one warning per night rather than silently giving up.
 - If the nearest villager/village center cannot provide a spawn point, a second attempt is made around the player.
 - Increased spawn-position search attempts from 36 to 72 per zombie.
 - Removed the vanilla doMobSpawning gamerule check because horde entities are spawned directly by the mod, not by natural spawning.
 - If hordes are disabled, the night's trigger remains available so enabling the mod during that same night still works.
 - /horde status now shows lastSpawn and doMobSpawning for diagnostics.
-- CI run #38 / run ID 49000097267 passed: Gradle build, Forge reobfuscation and JAR upload all succeeded. Artifact ID 16627752575; JAR size 80,899 bytes; SHA-256 99ae56c33e9be27964a78b342e17537d123dd31395abf7b8696f26e869b8eb08. ZIP and JAR integrity checks passed; HordeManager.class and HordeCommands.class are present. In-game verification still pending.
+- Initial CI run #38 / run ID 49000097267 passed. A final same-night save-recovery compatibility change was added afterward; CI for that final commit is pending. In-game verification still pending.
 
 ## 0.2.5 changes
 - Added new registered item zombie_napliv:club. It is a wooden SwordItem using Tiers.WOOD with attack damage argument 1 (2.0 final damage points) and vanilla wooden sword model.

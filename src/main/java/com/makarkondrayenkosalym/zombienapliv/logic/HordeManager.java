@@ -56,7 +56,15 @@ public final class HordeManager {
 
         HordeSavedData data = HordeSavedData.get(overworld);
         if (data.getLastTriggeredDay() == worldDay) {
-            return;
+            // Compatibility recovery for worlds opened with 0.2.5: that build
+            // marked the night as consumed even when zero zombies spawned.
+            // A positive progression night plus zero last spawn identifies
+            // that failed wave; allow 0.2.6 to retry it once.
+            if (data.getLastHordeSize() <= 0 && data.getCurrentNight() > 0) {
+                data.setLastTriggeredDay(worldDay - 1L);
+            } else {
+                return;
+            }
         }
 
         // Do not consume a night while hordes are disabled. Enabling them later
