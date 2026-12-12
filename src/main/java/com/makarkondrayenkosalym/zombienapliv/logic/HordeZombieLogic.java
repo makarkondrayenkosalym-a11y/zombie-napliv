@@ -1,7 +1,10 @@
 package com.makarkondrayenkosalym.zombienapliv.logic;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -160,35 +163,8 @@ public final class HordeZombieLogic {
             return;
         }
 
-        double dx = target.getX() - zombie.getX();
-        double dz = target.getZ() - zombie.getZ();
-        Direction direction = Direction.getNearest(dx, 0.0D, dz);
-        BlockPos front = zombie.blockPosition().relative(direction);
-        BlockPos obstruction = null;
-        BlockState obstructionState = level.getBlockState(front);
-
-        if (isWoodTarget(obstructionState)) {
-            obstruction = front;
-        } else {
-            BlockPos head = front.above();
-            BlockState headState = level.getBlockState(head);
-            if (isWoodTarget(headState)) {
-                obstruction = head;
-                obstructionState = headState;
-            } else {
-                BlockPos upper = front.above(2);
-                BlockState upperState = level.getBlockState(upper);
-                if (isWoodTarget(upperState)) {
-                    obstruction = upper;
-                    obstructionState = upperState;
-                } else if (isStoneTarget(headState, zombie)) {
-                    obstruction = head;
-                    obstructionState = headState;
-                } else if (isStoneTarget(obstructionState, zombie)) {
-                    obstruction = front;
-                }
-            }
-        }
+        BlockPos obstruction = findBreachableObstruction(zombie, level, target);
+        BlockState obstructionState = obstruction == null ? level.getBlockState(zombie.blockPosition()) : level.getBlockState(obstruction);
 
         if (obstruction == null || level.getBlockEntity(obstruction) != null) {
             resetBreaking(zombie);
@@ -228,6 +204,37 @@ public final class HordeZombieLogic {
             level.destroyBlock(obstruction, true, zombie);
             resetBreaking(zombie);
         }
+    }
+
+    /**
+     * Finds the first allowed obstruction on several body-height rays toward
+     * the actual target. This works for diagonal approaches and avoids chewing
+     * a random adjacent block merely because the target is diagonally offset.
+     */
+    private static BlockPos findBreachableObstruction(Zombie zombie, ServerLevel level, LivingEntity target) {
+        double[] rayHeights = {0.55D, 0.95D, 1.35D};
+        for (double height : rayHeights) {
+            Vec3 start = zombie.position().add(0.0D, height, 0.0D);
+            Vec3 end = target.position().add(0.0D, Math.min(height, target.getBbHeight() * 0.75D), 0.0D);
+            BlockHitResult hit = level.clip(new ClipContext(
+                    start,
+                    end,
+                    ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE,
+                    zombie
+            ));
+
+            if (hit.getType() != HitResult.Type.BLOCK) {
+                continue;
+            }
+
+            BlockPos hitPos = hit.getBlockPos();
+            BlockState hitState = level.getBlockState(hitPos);
+            if (isWoodTarget(hitState) || isStoneTarget(hitState, zombie)) {
+                return hitPos;
+            }
+        }
+        return null;
     }
 
     private static boolean isWoodTarget(BlockState state) {
