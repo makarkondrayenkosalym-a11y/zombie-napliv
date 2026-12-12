@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.GameRules;
+import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -31,6 +32,10 @@ import java.util.List;
 public final class HordeZombieLogic {
     public static final String HORDE_TAG = "ZombieNaplivHorde";
     public static final String NIGHT_TAG = "ZombieNaplivNight";
+    public static final String LEADER_TAG = "ZombieNaplivLeader";
+    public static final String HEAVY_TAG = "ZombieNaplivHeavy";
+    public static final String RUNNER_TAG = "ZombieNaplivRunner";
+    public static final String BREACHER_TAG = "ZombieNaplivBreacher";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
@@ -140,9 +145,10 @@ public final class HordeZombieLogic {
             return;
         }
 
+        double commandRadius = zombie.getPersistentData().getBoolean(LEADER_TAG) ? 18.0D : 10.0D;
         for (Zombie ally : level.getEntitiesOfClass(
                 Zombie.class,
-                zombie.getBoundingBox().inflate(10.0D, 5.0D, 10.0D),
+                zombie.getBoundingBox().inflate(commandRadius, 5.0D, commandRadius),
                 other -> other != zombie && other.isAlive()
                         && other.getPersistentData().getBoolean(HORDE_TAG)
         )) {
@@ -154,6 +160,7 @@ public final class HordeZombieLogic {
 
     private static void tryBreakBlock(Zombie zombie, ServerLevel level) {
         if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BREAKING.get()
+                || !HordeSavedData.get(level.getServer().overworld()).isBlockBreakingEnabled()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
@@ -178,6 +185,10 @@ public final class HordeZombieLogic {
             zombie.getPersistentData().putLong(BREAK_TARGET, packed);
             zombie.getPersistentData().putInt(BREAK_PROGRESS, 0);
             zombie.getPersistentData().putBoolean(STONE_SELECTED, false);
+        }
+
+        if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
+            requiredTicks = Math.max(35, (int) (requiredTicks * 0.55D));
         }
 
         if (stone && !zombie.getPersistentData().getBoolean(STONE_SELECTED)) {
@@ -252,6 +263,10 @@ public final class HordeZombieLogic {
                 || !com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_STONE_BREACH.get()) {
             return false;
         }
+        if (!(zombie.level() instanceof ServerLevel level)
+                || !HordeSavedData.get(level.getServer().overworld()).isStoneBreachEnabled()) {
+            return false;
+        }
         return state.is(Blocks.COBBLESTONE) || state.is(Blocks.STONE) || state.is(Blocks.COBBLED_DEEPSLATE);
     }
 
@@ -263,6 +278,7 @@ public final class HordeZombieLogic {
 
     private static void tryBuildUpward(Zombie zombie, ServerLevel level) {
         if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BUILDING.get()
+                || !HordeSavedData.get(level.getServer().overworld()).isBlockBuildingEnabled()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }

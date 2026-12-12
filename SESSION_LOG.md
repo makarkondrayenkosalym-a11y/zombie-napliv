@@ -4,43 +4,54 @@
 - Repository: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id `zombie_napliv`
-- Active branch `feature/zombie-horde-foundation`; keep `main` unchanged.
-- Mod version `0.1.4`.
-- Current parent branch head before import-fix commit: `531f880b226e6fc618eefa93317aa728991c32fa`.
+- Active branch `feature/zombie-horde-foundation`
+- Keep `main` unchanged.
+- Development version 0.2.0 (new source changes pending CI).
+- Last verified release 0.1.4, commit `e13cb6ce7ceacc477f21778fc257060ada0b5d05`, CI #17 passed.
 
-## Verified builds
-- CI #11 success: dusk trigger and dirt building; artifact ID `16614903652`; SHA-256 `b8ddbf24516c7ce149a7593fb82d9167d38a8a9cdc6fffdc0c2a86e265c551fd`.
-- CI #12 success: sound-awareness commit `44a9eeaf6d4eb502cd82e7a11002a64df453d816`.
-- CI #13 success: villager target priority commit `fc447982e5874fdc926f85793967bccf64149e07`; artifact ID `16616736011`.
-- CI #14 success: mobGriefing and heavy HP cap commit `acd659805dfeb7ad19e79607e50a981fac7a1fd7`; artifact ID `16615364880`.
-- CI #15 failed: `HordeZombieLogic.java:290` cannot resolve `Direction`; the import had been removed although dirt-building still uses Direction.
-- CI #16 was running on versioned ray-trace source and is expected to encounter the same missing import; check final result.
-- Follow-up commit restores `import net.minecraft.core.Direction;`; CI #17 must confirm full build.
+## Latest fully verified artifact
+- Artifact ID `16616224682`; name `zombie-napliv-forge-1.20.1`.
+- JAR `zombie_napliv-0.1.4.jar`, 32,784 bytes.
+- SHA-256 `e50954614f82c7b861ee42f79cacb5a4bb7bc8d514dee01186b369d237c604f2`.
+- This is not the 0.2.0 build.
 
-## Implemented gameplay
-- Automatic horde at dusk (12000 ticks) in ServerTick START phase; prevents sleep skip.
-- 10 zombies night 1, +3 per night, cap 60.
-- Progressive speed, follow range, attack damage and HP.
-- Baby zombies, armor tiers, rare diamond gear, heavy zombies capped at 40 HP, bow/crossbow zombies.
-- Noise: walk radius 9/20 ticks, sprint 18/36, sneak 4.5/12, damage 26/50, player projectile 30/55; stationary players silent; max 256 events; clear on server stop.
-- Nearby villagers prioritized as siege target unless recent player noise pulls zombies to player.
-- Nearby horde zombies share target.
-- Wood whitelist and rare stone/cobblestone/cobbled deepslate breach from night 15.
-- Dirt build cap: night 3 one block; night 7 two; night 10 three; night 15 four.
-- Block breaking and dirt building respect vanilla `mobGriefing`.
-- Ray-traced obstruction selection across three body heights handles diagonal approaches; latest patch needed import fix.
-- No direct dependency on Village Reputation; vanilla Zombie/Villager only.
-- Commands permission 2: `/horde status`, `start`, `stop`, `reset`, `night <n>`, `size <n|auto>`, `difficulty <easy|normal|hard>`, `spawn`.
+## 0.2.0 features added
+- Supply station GUI on key H. Key mapping configurable through Controls.
+- Exchange offers (server-side): 24 rotten flesh -> steel ingot; 48 -> iron sword; 64 -> crossbow; 72 -> steel sword; 96 -> 4 steel ingots.
+- Custom steel ingot and steel sword; recipe is 2 steel ingots + stick.
+- Settings tab visible only in Creative mode.
+- Server checks Creative + permission level 2 before accepting changes.
+- Settings persisted in world SavedData and synchronized server-to-client: horde enabled, difficulty, fixed/auto size, wood breaking, dirt building, stone breach, noise awareness.
+- Runner zombies: fast, low health, no armor.
+- Breacher zombies: later-game variant that attacks approved blocks faster.
+- Horde Leaders: rare from night 12, armored, 64 HP baseline (up to 72 on Hard), wider target-sharing radius.
+- Removed unused duplicate `HordeRangedAttackGoal.java`; actual ranged fire remains in HordeZombieLogic.
+- New item assets reuse vanilla iron ingot/sword models and textures.
 
-## Remaining quality work
-1. Confirm CI #16 and #17; repair further compile errors if any.
-2. Download latest successful 0.1.4 artifact.
-3. Validate path breaking, dirt building, ranged aiming, spawn positions and server performance in-game.
-4. Test SavedData across restart, LAN/dedicated multiplayer, and Village Reputation coexistence in a copied world.
-5. Improve coordinated breach point / flanking after ray-trace behavior is tested.
+## Files added/changed
+- New: `item/ModItems.java`, `trade/SupplyExchange.java`, `network/HordeNetwork.java`.
+- New client: `HordeKeyMappings`, `HordeClientModEvents`, `HordeClientForgeEvents`, `HordeControlScreen`, `HordeClientPacketHandler`.
+- New resources: steel item models, en_us/ru_ru names, steel sword recipe.
+- Updated: `ZombieNapliv.java`, `HordeSavedData.java`, `HordeManager.java`, `HordeZombieLogic.java`, `HordeNoiseTracker.java`, README/changelog/session log/gradle.properties.
+- Delete unused `logic/HordeRangedAttackGoal.java`.
+
+## Prior errors and stable state
+- CI #15 and #16 failed: missing `Direction` import after ray-trace rewrite.
+- Fixed in commit `e13cb6ce7ceacc477f21778fc257060ada0b5d05`; CI #17 passed for all of 0.1.4.
+- Older CI #1–#3 failed on Heightmap import, already fixed.
+
+## Next tasks
+1. Inspect latest CI for the new 0.2.0 branch head and correct compile errors.
+2. Ensure network packet classes and client-only classes load safely on a dedicated server.
+3. Check creative tab event, DeferredRegister and item resources.
+4. Verify exchange removes exact flesh count, gives exact reward and cannot be spammed.
+5. Verify H opens GUI; survival shows exchange only; Creative shows settings; server requires operator permission 2 for config changes.
+6. Verify all GUI settings persist and affect horde behavior.
+7. Test Runner/Breacher/Leader rates and balance.
+8. Test LAN/dedicated multiplayer and coexistence with Village Reputation in a copied world.
 
 ## Build
-- Java 17, Gradle 8.8.
+- Java 17 / Gradle 8.8.
 - `gradle --no-daemon clean build`.
-- Expected JAR: `build/libs/zombie_napliv-0.1.4.jar`.
-- Workflow `.github/workflows/build.yml`.
+- Expected output `build/libs/zombie_napliv-0.2.0.jar`.
+- GitHub Actions `.github/workflows/build.yml`.

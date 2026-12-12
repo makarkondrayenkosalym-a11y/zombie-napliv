@@ -2,65 +2,65 @@
 
 **Minecraft Forge 1.20.1 · Forge 47.2.0 · Java 17**
 
-A cooperative zombie-siege survival mod. The horde escalates night by night, tracks player activity, attacks villages, and gradually learns to breach wooden defenses and build short dirt climbs.
+A cooperative zombie-siege survival mod. The horde grows night by night, reacts to player activity, attacks villages, breaks selected wooden defenses and builds limited dirt climbs.
 
 ## Compatibility
 
-- No dependency on Village Reputation or on any other content mod.
-- Uses vanilla Zombie entities, vanilla equipment, vanilla arrows, and server-side Forge events.
-- Horde behavior is applied only to zombies spawned by Zombie Napliv. Ordinary zombies from other mods are not rewritten.
-- No mixins, coremods, entity replacement, or changes to villager classes.
-- Designed for dedicated servers and LAN multiplayer. Install the same mod version on the server and connecting clients.
+- No dependency on Village Reputation or other content mods.
+- Uses vanilla Zombie entities, vanilla equipment/projectiles and Forge networking.
+- Horde behavior applies only to zombies spawned by Zombie Napliv.
+- No mixins, coremods, entity replacement or villager-class modifications.
+- Install the same mod version on the server and every connecting client.
 
-## Current gameplay
+## Gameplay
 
-- The first night begins the saved horde progression automatically.
-- Default horde: 10 zombies on night 1, +3 per night, maximum 60.
-- Zombies gain movement speed, follow range, attack damage, and health gradually.
-- Baby zombies, armor variants, heavy zombies (up to 40 HP), bow users, and crossbow users appear increasingly often.
-- Iron equipment becomes common in later nights; diamond-equipped elites are rare.
-- Ranged zombies fire real vanilla arrows.
-- Horde zombies can react to footsteps, sprinting, sneaking, player-caused damage, and player-owned projectiles. Sneaking is quieter than walking or sprinting.
-- Nearby horde zombies can share targets and focus on the same threat.
-- Zombies can break a small whitelist of wooden blocks. They do not mine containers, machines, or arbitrary building blocks.
-- From night 15, a very rare stone-breach attempt is allowed. Stone takes much longer than wood.
-- From night 3, zombies can build a limited dirt pillar while jumping into a blocked route. The height limit increases over time.
-- Horde state (night, enabled state, difficulty, and size override) is stored in world SavedData.
+- Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
+- Zombies gain speed, follow range, damage and health over time.
+- Variants include babies, armored zombies, rare diamond elites, heavy zombies (up to 40 HP), fast Runners, faster-breaching Breachers and rare armored Horde Leaders.
+- Bow and crossbow zombies fire vanilla arrows.
+- Zombies react to walking, sprinting, sneaking, combat and player projectiles.
+- Nearby horde members share targets; leaders rally from a wider radius.
+- Zombies attack villagers as the default siege objective unless a recent player noise draws them away.
+- Approved wooden blocks can be breached; very rare stone breaching begins at night 15.
+- Limited dirt pillars help zombies climb blocked routes from night 3 onward.
+- Block breaking and construction obey the vanilla `mobGriefing` gamerule.
+
+## Supply station and controls
+
+Press **H** by default to open the field supply station. Change the key in Options → Controls → Zombie Napliv.
+
+Exchange rotten flesh on the server for:
+- 24 flesh → 1 Steel Ingot
+- 48 flesh → Iron Sword
+- 64 flesh → Crossbow
+- 72 flesh → Steel Sword
+- 96 flesh → 4 Steel Ingots
+
+Steel Sword can also be crafted from 2 Steel Ingots and a stick.
+
+In Creative mode, operators can open the Settings tab to change horde activation, difficulty, size, wood breaking, stone breaching, dirt building and noise reaction. Settings are saved in the world and synchronized by the server.
 
 ## Commands
 
-Commands require permission level 2 (operator / cheats):
-
-| Command | Effect |
-|---|---|
-| `/horde status` | Show progression and current settings |
-| `/horde start` | Enable automatic nightly hordes |
-| `/horde stop` | Disable automatic nightly hordes |
-| `/horde reset` | Reset night progression |
-| `/horde night <number>` | Set the current progression night |
-| `/horde size <number>` | Set a fixed horde size (1–100) |
-| `/horde size auto` | Return to automatic scaling |
-| `/horde difficulty <easy|normal|hard>` | Change the horde strength multiplier |
-| `/horde spawn` | Spawn a test horde near the command sender |
-
-## Configuration
-
-After the first launch, edit `config/zombie_napliv-common.toml`.
-
-Important settings include automatic progression, base horde size, growth per night, maximum horde size, spawn distance, block breaking, stone breaching, block building, and noise reactions.
+Requires permission level 2:
+- `/horde status`
+- `/horde start`
+- `/horde stop`
+- `/horde reset`
+- `/horde night <number>`
+- `/horde size <number|auto>`
+- `/horde difficulty <easy|normal|hard>`
+- `/horde spawn`
 
 ## Build
 
-Requires Java 17 and Gradle 8.8.
-
+Java 17 and Gradle 8.8:
 ```bash
 gradle --no-daemon clean build
 ```
 
-The distributable mod is produced in `build/libs/zombie_napliv-0.1.4.jar`.
+JAR output: `build/libs/zombie_napliv-0.2.0.jar`.
 
-GitHub Actions builds the project on pushes and pull requests and publishes the compiled JAR as a workflow artifact.
+## Testing notes
 
-## Compatibility and safety notes
-
-Block destruction is intentionally allow-listed and can be disabled. Chests, barrels, furnaces, machines, command blocks, portals, bedrock, obsidian, and arbitrary modded blocks are not valid targets. Building uses a small number of dirt blocks and is height-limited. Test in a copy of the world before using the mod in a long-running survival save.
+CI proves compilation and reobfuscation only. Test in a copy of the world first, especially exchange transactions, client/server GUI behavior, horde spawning, block damage and coexistence with Village Reputation.

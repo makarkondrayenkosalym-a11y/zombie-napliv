@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -192,34 +193,45 @@ public final class HordeManager {
         double difficultySpeed = difficulty.equals("hard") ? 1.10D : difficulty.equals("easy") ? 0.92D : 1.0D;
         double difficultyDamage = difficulty.equals("hard") ? 1.20D : difficulty.equals("easy") ? 0.85D : 1.0D;
 
+        boolean leader = night >= 12 && random.nextFloat() < Math.min(0.045F, 0.010F + (night - 12) * 0.0025F);
+        boolean heavy = !leader && night >= 4 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.008F);
+        boolean runner = !leader && !heavy && night >= 5 && random.nextFloat() < Math.min(0.20F, 0.045F + night * 0.004F);
+        boolean breacher = !leader && !heavy && !runner && night >= 8
+                && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.004F);
+        boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
+
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.HEAVY_TAG, heavy);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.RUNNER_TAG, runner);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.BREACHER_TAG, breacher);
+
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             double nightSpeed = 0.23D + Math.min(0.17D, Math.max(0, night - 1) * 0.006D);
-            speed.setBaseValue(nightSpeed * difficultySpeed);
+            double roleSpeed = runner ? 1.42D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
+            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
         AttributeInstance followRange = zombie.getAttribute(Attributes.FOLLOW_RANGE);
         if (followRange != null) {
-            followRange.setBaseValue(36.0D + Math.min(40.0D, night * 2.0D));
+            followRange.setBaseValue(leader ? 64.0D : 36.0D + Math.min(40.0D, night * 2.0D));
         }
 
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
-            damage.setBaseValue(nightDamage * difficultyDamage);
+            double roleDamage = leader ? 1.45D : heavy ? 1.18D : breacher ? 1.12D : 1.0D;
+            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
-        boolean heavy = night >= 4 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.008F);
-        boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
-        double maxHealth = heavy ? 40.0D : 20.0D + Math.min(15.0D, night * 0.60D);
-
+        double maxHealth = leader ? 64.0D : heavy ? 40.0D : runner ? 18.0D
+                : 20.0D + Math.min(15.0D, night * 0.60D);
         if (difficulty.equals("hard")) {
             maxHealth *= 1.12D;
         } else if (difficulty.equals("easy")) {
             maxHealth *= 0.90D;
         }
-        // Keep the advertised heavy-zombie ceiling stable across difficulty modes.
-        maxHealth = Math.min(40.0D, maxHealth);
+        maxHealth = leader ? Math.min(72.0D, maxHealth) : Math.min(40.0D, maxHealth);
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
@@ -227,13 +239,34 @@ public final class HordeManager {
             zombie.setHealth((float) maxHealth);
         }
 
-        float babyChance = Math.min(0.16F, 0.045F + night * 0.006F);
-        if (random.nextFloat() < babyChance) {
+        if (leader) {
+            zombie.setCustomName(Component.literal("Вожак орды"));
+            zombie.setCustomNameVisible(true);
+            equipLeaderArmor(zombie, night);
+        } else if (!runner) {
+            equipArmor(zombie, night, elite, random);
+        }
+
+        float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
+                : Math.min(0.16F, 0.045F + night * 0.006F);
+        if (random.nextFloat() < babyChance && !leader && !heavy) {
             zombie.setBaby(true);
         }
 
-        equipArmor(zombie, night, elite, random);
-        equipRangedWeapon(zombie, night, random);
+        if (!leader) {
+            equipRangedWeapon(zombie, night, random);
+        }
+    }
+
+    private static void equipLeaderArmor(Zombie zombie, int night) {
+        Item[] armor = night >= 20
+                ? new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET}
+                : new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
+        EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+        for (int i = 0; i < slots.length; i++) {
+            zombie.setItemSlot(slots[i], new ItemStack(armor[i]));
+            zombie.setDropChance(slots[i], 0.0F);
+        }
     }
 
     private static void equipArmor(Zombie zombie, int night, boolean elite, RandomSource random) {

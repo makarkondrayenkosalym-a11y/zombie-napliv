@@ -6,19 +6,18 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 public final class HordeSavedData extends SavedData {
     private static final String DATA_NAME = "zombie_napliv_horde";
-
     private int currentNight;
     private long lastTriggeredDay = -1L;
     private boolean enabled = true;
     private int sizeOverride;
     private String difficulty = "normal";
+    private boolean blockBreakingEnabled = true;
+    private boolean stoneBreachEnabled = true;
+    private boolean blockBuildingEnabled = true;
+    private boolean noiseEnabled = true;
 
     public static HordeSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                HordeSavedData::load,
-                HordeSavedData::new,
-                DATA_NAME
-        );
+        return level.getDataStorage().computeIfAbsent(HordeSavedData::load, HordeSavedData::new, DATA_NAME);
     }
 
     public static HordeSavedData load(CompoundTag tag) {
@@ -26,11 +25,15 @@ public final class HordeSavedData extends SavedData {
         data.currentNight = Math.max(0, tag.getInt("CurrentNight"));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
-        data.sizeOverride = Math.max(0, tag.getInt("SizeOverride"));
+        data.sizeOverride = Math.max(0, Math.min(100, tag.getInt("SizeOverride")));
         String savedDifficulty = tag.getString("Difficulty");
         if (savedDifficulty.equals("easy") || savedDifficulty.equals("normal") || savedDifficulty.equals("hard")) {
             data.difficulty = savedDifficulty;
         }
+        data.blockBreakingEnabled = !tag.contains("BlockBreakingEnabled") || tag.getBoolean("BlockBreakingEnabled");
+        data.stoneBreachEnabled = !tag.contains("StoneBreachEnabled") || tag.getBoolean("StoneBreachEnabled");
+        data.blockBuildingEnabled = !tag.contains("BlockBuildingEnabled") || tag.getBoolean("BlockBuildingEnabled");
+        data.noiseEnabled = !tag.contains("NoiseEnabled") || tag.getBoolean("NoiseEnabled");
         return data;
     }
 
@@ -41,61 +44,43 @@ public final class HordeSavedData extends SavedData {
         tag.putBoolean("Enabled", enabled);
         tag.putInt("SizeOverride", sizeOverride);
         tag.putString("Difficulty", difficulty);
+        tag.putBoolean("BlockBreakingEnabled", blockBreakingEnabled);
+        tag.putBoolean("StoneBreachEnabled", stoneBreachEnabled);
+        tag.putBoolean("BlockBuildingEnabled", blockBuildingEnabled);
+        tag.putBoolean("NoiseEnabled", noiseEnabled);
         return tag;
     }
 
-    public int getCurrentNight() {
-        return currentNight;
-    }
-
-    public void setCurrentNight(int currentNight) {
-        this.currentNight = Math.max(0, currentNight);
+    public int getCurrentNight() { return currentNight; }
+    public void setCurrentNight(int value) { currentNight = Math.max(0, value); setDirty(); }
+    public int advanceNight() { currentNight++; setDirty(); return currentNight; }
+    public long getLastTriggeredDay() { return lastTriggeredDay; }
+    public void setLastTriggeredDay(long value) { lastTriggeredDay = value; setDirty(); }
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean value) { enabled = value; setDirty(); }
+    public void toggleEnabled() { setEnabled(!enabled); }
+    public int getSizeOverride() { return sizeOverride; }
+    public void setSizeOverride(int value) { sizeOverride = Math.max(0, Math.min(100, value)); setDirty(); }
+    public void cycleSizeOverride() {
+        sizeOverride = switch (sizeOverride) { case 0 -> 20; case 20 -> 40; case 40 -> 60; default -> 0; };
         setDirty();
     }
-
-    public int advanceNight() {
-        currentNight++;
-        setDirty();
-        return currentNight;
+    public String getDifficulty() { return difficulty; }
+    public void setDifficulty(String value) {
+        if (value.equals("easy") || value.equals("normal") || value.equals("hard")) { difficulty = value; setDirty(); }
     }
-
-    public long getLastTriggeredDay() {
-        return lastTriggeredDay;
-    }
-
-    public void setLastTriggeredDay(long lastTriggeredDay) {
-        this.lastTriggeredDay = lastTriggeredDay;
+    public void cycleDifficulty() {
+        difficulty = switch (difficulty) { case "easy" -> "normal"; case "normal" -> "hard"; default -> "easy"; };
         setDirty();
     }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-        setDirty();
-    }
-
-    public int getSizeOverride() {
-        return sizeOverride;
-    }
-
-    public void setSizeOverride(int sizeOverride) {
-        this.sizeOverride = Math.max(0, sizeOverride);
-        setDirty();
-    }
-
-    public String getDifficulty() {
-        return difficulty;
-    }
-
-    public void setDifficulty(String difficulty) {
-        if (difficulty.equals("easy") || difficulty.equals("normal") || difficulty.equals("hard")) {
-            this.difficulty = difficulty;
-            setDirty();
-        }
-    }
+    public boolean isBlockBreakingEnabled() { return blockBreakingEnabled; }
+    public void toggleBlockBreaking() { blockBreakingEnabled = !blockBreakingEnabled; setDirty(); }
+    public boolean isStoneBreachEnabled() { return stoneBreachEnabled; }
+    public void toggleStoneBreach() { stoneBreachEnabled = !stoneBreachEnabled; setDirty(); }
+    public boolean isBlockBuildingEnabled() { return blockBuildingEnabled; }
+    public void toggleBlockBuilding() { blockBuildingEnabled = !blockBuildingEnabled; setDirty(); }
+    public boolean isNoiseEnabled() { return noiseEnabled; }
+    public void toggleNoise() { noiseEnabled = !noiseEnabled; setDirty(); }
 
     public void resetProgress() {
         currentNight = 0;

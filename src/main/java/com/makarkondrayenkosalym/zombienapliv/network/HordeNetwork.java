@@ -1,0 +1,170 @@
+package com.makarkondrayenkosalym.zombienapliv.network;
+
+import com.makarkondrayenkosalym.zombienapliv.ZombieNapliv;
+import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
+import com.makarkondrayenkosalym.zombienapliv.trade.SupplyExchange;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.function.Supplier;
+
+public final class HordeNetwork {
+    private static final String PROTOCOL = "1";
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(ZombieNapliv.MOD_ID, "main"),
+            () -> PROTOCOL,
+            PROTOCOL::equals,
+            PROTOCOL::equals
+    );
+
+    public static void register() {
+        int id = 0;
+        CHANNEL.registerMessage(id++, TradeRequestC2S.class, TradeRequestC2S::encode, TradeRequestC2S::decode, TradeRequestC2S::handle);
+        CHANNEL.registerMessage(id++, SettingsRequestC2S.class, SettingsRequestC2S::encode, SettingsRequestC2S::decode, SettingsRequestC2S::handle);
+        CHANNEL.registerMessage(id++, SettingsUpdateC2S.class, SettingsUpdateC2S::encode, SettingsUpdateC2S::decode, SettingsUpdateC2S::handle);
+        CHANNEL.registerMessage(id++, SettingsSyncS2C.class, SettingsSyncS2C::encode, SettingsSyncS2C::decode, SettingsSyncS2C::handle);
+    }
+
+    public static void syncSettings(ServerPlayer player) {
+        HordeSavedData data = HordeSavedData.get(player.serverLevel().getServer().overworld());
+        SettingsSyncS2C packet = new SettingsSyncS2C(
+                data.isEnabled(), data.getDifficulty(), data.getSizeOverride(),
+                data.isBlockBreakingEnabled(), data.isBlockBuildingEnabled(),
+                data.isStoneBreachEnabled(), data.isNoiseEnabled(), data.getCurrentNight()
+        );
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static final class TradeRequestC2S {
+        private final int offerId;
+        public TradeRequestC2S(int offerId) { this.offerId = offerId; }
+        public void encode(FriendlyByteBuf buf) { buf.writeVarInt(offerId); }
+        public static TradeRequestC2S decode(FriendlyByteBuf buf) { return new TradeRequestC2S(buf.readVarInt()); }
+        public static void handle(TradeRequestC2S message, Supplier<NetworkEvent.Context> context) {
+            NetworkEvent.Context ctx = context.get();
+            ctx.enqueueWork(() -> {
+                ServerPlayer sender = ctx.getSender();
+                if (sender != null) {
+                    SupplyExchange.execute(sender, message.offerId);
+                }
+            });
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    public static final class SettingsRequestC2S {
+        public void encode(FriendlyByteBuf buf) { }
+        public static SettingsRequestC2S decode(FriendlyByteBuf buf) { return new SettingsRequestC2S(); }
+        public static void handle(SettingsRequestC2S message, Supplier<NetworkEvent.Context> context) {
+            NetworkEvent.Context ctx = context.get();
+            ctx.enqueueWork(() -> {
+                ServerPlayer sender = ctx.getSender();
+                if (sender != null) {
+                    syncSettings(sender);
+                }
+            });
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    public static final class SettingsUpdateC2S {
+        private final int action;
+        public SettingsUpdateC2S(int action) { this.action = action; }
+        public void encode(FriendlyByteBuf buf) { buf.writeVarInt(action); }
+        public static SettingsUpdateC2S decode(FriendlyByteBuf buf) { return new SettingsUpdateC2S(buf.readVarInt()); }
+        public static void handle(SettingsUpdateC2S message, Supplier<NetworkEvent.Context> context) {
+            NetworkEvent.Context ctx = context.get();
+            ctx.enqueueWork(() -> {
+                ServerPlayer sender = ctx.getSender();
+                if (sender == null) {
+                    return;
+                }
+                if (!sender.getAbilities().instabuild || !sender.hasPermissions(2)) {
+                    sender.sendSystemMessage(Component.literal("Настройки доступны только администратору в творческом режиме."));
+                    return;
+                }
+
+                HordeSavedData data = HordeSavedData.get(sender.serverLevel().getServer().overworld());
+                switch (message.action) {
+                    case 0 -> data.toggleEnabled();
+                    case 1 -> data.cycleDifficulty();
+                    case 2 -> data.cycleSizeOverride();
+                    case 3 -> data.toggleBlockBreaking();
+                    case 4 -> data.toggleBlockBuilding();
+                    case 5 -> data.toggleStoneBreach();
+                    case 6 -> data.toggleNoise();
+                    default -> {
+                        sender.sendSystemMessage(Component.literal("Неизвестная настройка."));
+                        return;
+                    }
+                }
+                syncSettings(sender);
+                sender.sendSystemMessage(Component.literal("Настройки орды сохранены в мире."));
+            });
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    public static final class SettingsSyncS2C {
+        private final boolean enabled;
+        private final String difficulty;
+        private final int sizeOverride;
+        private final boolean blockBreaking;
+        private final boolean blockBuilding;
+        private final boolean stoneBreach;
+        private final boolean noise;
+        private final int night;
+
+        public SettingsSyncS2C(boolean enabled, String difficulty, int sizeOverride,
+                               boolean blockBreaking, boolean blockBuilding,
+                               boolean stoneBreach, boolean noise, int night) {
+            this.enabled = enabled;
+            this.difficulty = difficulty;
+            this.sizeOverride = sizeOverride;
+            this.blockBreaking = blockBreaking;
+            this.blockBuilding = blockBuilding;
+            this.stoneBreach = stoneBreach;
+            this.noise = noise;
+            this.night = night;
+        }
+
+        public void encode(FriendlyByteBuf buf) {
+            buf.writeBoolean(enabled);
+            buf.writeUtf(difficulty, 16);
+            buf.writeVarInt(sizeOverride);
+            buf.writeBoolean(blockBreaking);
+            buf.writeBoolean(blockBuilding);
+            buf.writeBoolean(stoneBreach);
+            buf.writeBoolean(noise);
+            buf.writeVarInt(night);
+        }
+
+        public static SettingsSyncS2C decode(FriendlyByteBuf buf) {
+            return new SettingsSyncS2C(buf.readBoolean(), buf.readUtf(16), buf.readVarInt(),
+                    buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
+                    buf.readBoolean(), buf.readVarInt());
+        }
+
+        public static void handle(SettingsSyncS2C message, Supplier<NetworkEvent.Context> context) {
+            NetworkEvent.Context ctx = context.get();
+            ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> com.makarkondrayenkosalym.zombienapliv.client.HordeClientPacketHandler.applySettings(
+                            message.enabled, message.difficulty, message.sizeOverride,
+                            message.blockBreaking, message.blockBuilding, message.stoneBreach,
+                            message.noise, message.night
+                    )));
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    private HordeNetwork() {
+    }
+}

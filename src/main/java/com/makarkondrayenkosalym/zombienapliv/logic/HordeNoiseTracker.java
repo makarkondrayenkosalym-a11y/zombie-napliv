@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.zombienapliv.logic;
 
 import com.makarkondrayenkosalym.zombienapliv.config.HordeConfig;
+import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -30,12 +31,12 @@ public final class HordeNoiseTracker {
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !HordeConfig.REACT_TO_NOISE.get()) {
+        if (event.phase != TickEvent.Phase.END) {
             return;
         }
 
-        if (!(event.player instanceof ServerPlayer player) || player.tickCount % 10 != 0
-                || !player.onGround()) {
+        if (!(event.player instanceof ServerPlayer player) || !noiseEnabled(player.serverLevel())
+                || player.tickCount % 10 != 0 || !player.onGround()) {
             return;
         }
 
@@ -57,19 +58,15 @@ public final class HordeNoiseTracker {
 
     @SubscribeEvent
     public void onPlayerDamage(LivingHurtEvent event) {
-        if (!HordeConfig.REACT_TO_NOISE.get()) {
-            return;
-        }
-
         Entity attacker = event.getSource().getEntity();
-        if (attacker instanceof ServerPlayer player) {
+        if (attacker instanceof ServerPlayer player && noiseEnabled(player.serverLevel())) {
             record(player, 26.0D, 50L);
         }
     }
 
     @SubscribeEvent
     public void onProjectileSpawn(EntityJoinLevelEvent event) {
-        if (!HordeConfig.REACT_TO_NOISE.get() || !(event.getLevel() instanceof ServerLevel)) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !noiseEnabled(level)) {
             return;
         }
 
@@ -86,6 +83,11 @@ public final class HordeNoiseTracker {
         }
     }
 
+    private static boolean noiseEnabled(ServerLevel level) {
+        return HordeConfig.REACT_TO_NOISE.get()
+                && HordeSavedData.get(level.getServer().overworld()).isNoiseEnabled();
+    }
+
     private static void record(ServerPlayer player, double radius, long duration) {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
@@ -99,7 +101,7 @@ public final class HordeNoiseTracker {
     }
 
     public static ServerPlayer findHeardPlayer(ServerLevel level, Vec3 listenerPosition) {
-        if (!HordeConfig.REACT_TO_NOISE.get()) {
+        if (!noiseEnabled(level)) {
             return null;
         }
 
