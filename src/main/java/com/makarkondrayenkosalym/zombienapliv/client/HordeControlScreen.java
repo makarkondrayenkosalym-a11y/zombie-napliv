@@ -125,7 +125,7 @@ public final class HordeControlScreen extends Screen {
             graphics.drawString(this.font, "Ночь прогресса: " + (settingsLoaded ? currentNight : "..."),
                     left + 18, top + 50, 0xFFDDDDDD, false);
             graphics.drawString(this.font, settingsLoaded
-                            ? "Настройки сохраняются в этом мире. Нужны права оператора."
+                            ? "Доступно владельцу одиночного мира или оператору сервера."
                             : "Получаем настройки с сервера...",
                     left + 18, top + PANEL_HEIGHT - 15, 0xFFB0B7C0, false);
         } else {

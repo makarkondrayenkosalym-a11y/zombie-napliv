@@ -87,8 +87,13 @@ public final class HordeNetwork {
                 if (sender == null) {
                     return;
                 }
-                if (!sender.getAbilities().instabuild || !sender.hasPermissions(2)) {
-                    sender.sendSystemMessage(Component.literal("Настройки доступны только администратору в творческом режиме."));
+                boolean creative = sender.getAbilities().instabuild;
+                boolean operator = sender.hasPermissions(2);
+                boolean singleplayerOwner = sender.getServer().isSingleplayerOwner(sender.getGameProfile());
+                if (!creative || (!operator && !singleplayerOwner)) {
+                    sender.sendSystemMessage(Component.literal(
+                            "Настройки доступны владельцу одиночного мира или оператору сервера в творческом режиме."
+                    ));
                     return;
                 }
 
