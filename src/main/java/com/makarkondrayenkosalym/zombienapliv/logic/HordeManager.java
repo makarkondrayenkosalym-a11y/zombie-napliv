@@ -32,7 +32,7 @@ public final class HordeManager {
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
+        if (event.phase != TickEvent.Phase.START) {
             return;
         }
 
@@ -42,8 +42,8 @@ public final class HordeManager {
         long worldDay = dayTime / 24000L;
         long timeOfDay = Math.floorMod(dayTime, 24000L);
 
-        // Trigger as soon as vanilla allows sleeping, so an early bedtime cannot skip the horde.
-        if (timeOfDay < 12542L || timeOfDay >= 23000L) {
+        // Start at dusk on the server's START phase, before players can skip the night by sleeping.
+        if (timeOfDay < 12000L || timeOfDay >= 23000L) {
             return;
         }
 
