@@ -4,10 +4,21 @@
 - Repository: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id: zombie_napliv
-- Stable baseline branch: feature/zombie-horde-foundation. Active fix branch: fix/0.2.6-horde-night-spawn. Keep main unchanged.
-- Development version: 0.2.6.
+- Stable baseline branch: feature/zombie-horde-foundation. Previous fix branch: fix/0.2.6-horde-night-spawn. Active feature branch: feature/0.2.7-nightly-reinforcements-tacz-shop. Keep main unchanged.
+- Development version: 0.2.7.
 - Starting head for 0.2.5: 11286778ebbdf2d4277c2e77f6ca950fb7a96acc (0.2.4, CI #33 passed).
 - Main feature commit: 77b220c890177142636dd4d986461e8e3e801d9a. UI scaling fix: 5875122c96ee0d90ba731c72a27721eeef3843fb.
+
+## 0.2.7 changes
+- Server night logic is now a two-phase event: the first horde is spawned once per night, followed by reinforcements every 1,500 game ticks (75 seconds) until dawn.
+- Each reinforcement wave is 25% of calculated horde size, clamped to 3–10 zombies for each player cluster; nearby players share a cluster.
+- Reinforcement timestamp is stored in SavedData and survives a server restart. Legacy 0.2.6 worlds initialize the timestamp on first load so they do not get an immediate duplicate wave after updating.
+- Failed reinforcement waves retry every 5 seconds and do not advance the saved success timestamp until at least one zombie appears.
+- Existing compatibility recovery for 0.2.5 worlds with a consumed zero-spawn night is retained.
+- TACZ prices lowered; added M700, AWM (ai_awp), M107, their matching ammo (.30-06, .338, .50 BMG), and the dedicated inexpensive attachments category (sights/scopes, suppressors, extended magazines).
+- TACZ attachment item stacks use the actual tacz:attachment registry item and IAttachment.setAttachmentId via reflection, keeping TACZ optional.
+- Shop has five categories in a two-row compact layout; five-offer pagination and mouse wheel paging retained.
+- CI and artifact generation pending. In-game validation pending.
 
 ## 0.2.6 changes
 - Fixed silent loss of the night wave: the night is now marked as triggered and progression advances only after at least one horde zombie is successfully spawned.
@@ -46,6 +57,10 @@
 9. Verify inadequate flesh and invalid TACZ item IDs do not consume rotten flesh.
 10. Check all menu categories and the last page at GUI scales 2, 3 and 4.
 11. Test multiplayer and co-existence with TACZ and Village Reputation in a copied world.
+
+## 0.2.7 verification
+- Build CI and artifact generation pending.
+- Required in-game tests: observe initial wave plus repeated reinforcements across a full night; verify no reinforcements after dawn or after sleeping; restart mid-night and confirm timer resumes without an immediate duplicate wave; verify separate players/clusters; test TACZ M700/AWM/M107 ammo compatibility and attachment refit UI.
 
 ## 0.2.6 verification
 - Source changes are on branch fix/0.2.6-horde-night-spawn.

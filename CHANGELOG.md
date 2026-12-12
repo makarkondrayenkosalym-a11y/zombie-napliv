@@ -1,5 +1,21 @@
 # Development log
 
+## 0.2.7 — Night-long horde reinforcements and expanded TACZ exchange
+
+- Reworked the server night loop into two phases: one full initial horde per active night, then recurring reinforcement groups until dawn.
+- Reinforcement groups arrive every 1,500 game ticks (75 seconds). Each group is 25% of the calculated horde size, bounded to 3–10 zombies per player cluster. Multiple nearby players share one horde cluster; separated groups can each receive a wave.
+- Reinforcement timing is saved in world SavedData and survives a server restart. Legacy 0.2.6 saves initialize the timer safely on first load.
+- Failed reinforcement spawn placement does not advance the successful-wave timestamp; the manager retries placement every five seconds.
+- Kept the 0.2.6 compatibility recovery for already-consumed nights with zero spawned zombies, as well as retry-on-failed initial spawn and the independent doMobSpawning behavior.
+- TACZ weapon prices reduced around 20–30%; existing ammo bundles are cheaper too.
+- Added three default-pack sniper rifles: M700, AWM (ai_awp), and M107.
+- Added dedicated TACZ ammo offers for .338 Lapua, .30-06, and .50 BMG for the new sniper rifles.
+- Added a TACZ Attachments shop tab with inexpensive optics, red dots, suppressors, and extended magazines. Items are delivered as actual TaCZ attachment stacks and can be installed with TaCZ's refit interface.
+- Expanded the shop to five categories using two compact tab rows; existing pagination and mouse-wheel navigation are retained.
+- TaCZ content IDs and item/API contracts were checked against the public 1.20.1 default-pack source. Custom gun packs can still have different IDs.
+- Mod version: 0.2.7. CI and in-game validation pending.
+
+
 ## 0.2.6 — Reliable night horde spawning
 
 - Fixed the night trigger consuming the entire night before checking whether any zombies actually spawned. Progression and the day trigger are now committed only after at least one horde zombie successfully enters the world.

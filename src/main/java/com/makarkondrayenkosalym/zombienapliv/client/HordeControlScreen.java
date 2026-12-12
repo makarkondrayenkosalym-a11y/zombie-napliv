@@ -50,40 +50,32 @@ public final class HordeControlScreen extends Screen {
         int left = (width - panelWidth) / 2;
         int top = (height - panelHeight()) / 2;
 
-        int[] tabWidths = {92, 58, 96, 110, 68};
-        String[] tabLabels = {"Снаряжение", "Броня", "TACZ: оружие", "TACZ: патроны", "Закрыть"};
-        int totalTabsWidth = 0;
-        for (int tabWidth : tabWidths) {
-            totalTabsWidth += tabWidth;
-        }
-        totalTabsWidth += 4 * (tabWidths.length - 1);
-        int tabX = left + (panelWidth - totalTabsWidth) / 2;
+        int tabGap = 4;
+        int tabWidth = (panelWidth - 24 - tabGap * 2) / 3;
+        int tabX = left + 12;
 
-        addRenderableWidget(Button.builder(Component.literal(tabLabels[0]), button ->
+        addRenderableWidget(Button.builder(Component.literal("Снаряжение"), button ->
                 setCategory(SupplyExchange.CATEGORY_EQUIPMENT))
-                .bounds(tabX, top + 29, tabWidths[0], 20).build());
-        tabX += tabWidths[0] + 4;
-
-        addRenderableWidget(Button.builder(Component.literal(tabLabels[1]), button ->
+                .bounds(tabX, top + 26, tabWidth, 19).build());
+        addRenderableWidget(Button.builder(Component.literal("Броня"), button ->
                 setCategory(SupplyExchange.CATEGORY_ARMOR))
-                .bounds(tabX, top + 29, tabWidths[1], 20).build());
-        tabX += tabWidths[1] + 4;
-
-        addRenderableWidget(Button.builder(Component.literal(tabLabels[2]), button ->
+                .bounds(tabX + tabWidth + tabGap, top + 26, tabWidth, 19).build());
+        addRenderableWidget(Button.builder(Component.literal("TACZ: оружие"), button ->
                 setCategory(SupplyExchange.CATEGORY_TACZ_WEAPONS))
-                .bounds(tabX, top + 29, tabWidths[2], 20).build());
-        tabX += tabWidths[2] + 4;
+                .bounds(tabX + (tabWidth + tabGap) * 2, top + 26, tabWidth, 19).build());
 
-        addRenderableWidget(Button.builder(Component.literal(tabLabels[3]), button ->
+        addRenderableWidget(Button.builder(Component.literal("TACZ: патроны"), button ->
                 setCategory(SupplyExchange.CATEGORY_TACZ_AMMO))
-                .bounds(tabX, top + 29, tabWidths[3], 20).build());
-        tabX += tabWidths[3] + 4;
-
-        addRenderableWidget(Button.builder(Component.literal(tabLabels[4]), button -> onClose())
-                .bounds(tabX, top + 29, tabWidths[4], 20).build());
+                .bounds(tabX, top + 48, tabWidth, 19).build());
+        addRenderableWidget(Button.builder(Component.literal("TACZ: обвесы"), button ->
+                setCategory(SupplyExchange.CATEGORY_TACZ_ATTACHMENTS))
+                .bounds(tabX + tabWidth + tabGap, top + 48, tabWidth, 19).build());
+        addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
+                .bounds(tabX + (tabWidth + tabGap) * 2, top + 48, tabWidth, 19).build());
 
         boolean taczCategory = category == SupplyExchange.CATEGORY_TACZ_WEAPONS
-                || category == SupplyExchange.CATEGORY_TACZ_AMMO;
+                || category == SupplyExchange.CATEGORY_TACZ_AMMO
+                || category == SupplyExchange.CATEGORY_TACZ_ATTACHMENTS;
         if (taczCategory && !SupplyExchange.isTaczAvailable()) {
             return;
         }
@@ -92,10 +84,10 @@ public final class HordeControlScreen extends Screen {
         int end = Math.min(SupplyExchange.getOfferCount(category), start + OFFERS_PER_PAGE);
         for (int offer = start; offer < end; offer++) {
             final int offerId = offer;
-            int y = top + 59 + (offer - start) * 28;
+            int y = top + 76 + (offer - start) * 26;
             addRenderableWidget(Button.builder(Component.literal("Купить"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.TradeRequestC2S(category, offerId)))
-                    .bounds(left + panelWidth - 108, y, 96, 22).build());
+                    .bounds(left + panelWidth - 108, y, 96, 20).build());
         }
 
         int centerX = left + panelWidth / 2;
@@ -143,7 +135,8 @@ public final class HordeControlScreen extends Screen {
                 width / 2, top + 9, 0xFFF2E5C8);
 
         boolean taczCategory = category == SupplyExchange.CATEGORY_TACZ_WEAPONS
-                || category == SupplyExchange.CATEGORY_TACZ_AMMO;
+                || category == SupplyExchange.CATEGORY_TACZ_AMMO
+                || category == SupplyExchange.CATEGORY_TACZ_ATTACHMENTS;
         if (taczCategory && !SupplyExchange.isTaczAvailable()) {
             graphics.drawCenteredString(font, "TACZ не найден", width / 2, top + 112, 0xFFFFB36B);
             graphics.drawCenteredString(font, "Установи TACZ 1.20.1 на клиент и сервер,",
@@ -159,7 +152,7 @@ public final class HordeControlScreen extends Screen {
                 int row = offer - start;
                 String description = SupplyExchange.getOfferDescription(category, offer);
                 String visibleText = font.plainSubstrByWidth(description, descriptionMaxWidth);
-                graphics.drawString(font, visibleText, left + 18, top + 65 + row * 28,
+                graphics.drawString(font, visibleText, left + 18, top + 82 + row * 26,
                         0xFFE2E5E8, false);
             }
             graphics.drawCenteredString(font,

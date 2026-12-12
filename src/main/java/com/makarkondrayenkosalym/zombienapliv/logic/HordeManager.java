@@ -30,6 +30,10 @@ import net.minecraft.util.RandomSource;
 public final class HordeManager {
     private static final int CLUSTER_DISTANCE = 96;
     private static final long SPAWN_RETRY_TICKS = 100L;
+    private static final long REINFORCEMENT_INTERVAL_TICKS = 1500L; // 75 seconds
+    private static final double REINFORCEMENT_RATIO = 0.25D;
+    private static final int MIN_REINFORCEMENT_SIZE = 3;
+    private static final int MAX_REINFORCEMENT_SIZE = 10;
 
     // Retry state is intentionally runtime-only. If the server restarts during
     // a failed attempt, the next tick simply tries again.
@@ -49,34 +53,23 @@ public final class HordeManager {
         long worldDay = dayTime / 24000L;
         long timeOfDay = Math.floorMod(dayTime, 24000L);
 
-        // Start at dusk on the server's START phase, before players can skip the night by sleeping.
+        // The horde window runs from dusk until dawn. Sleeping through the night
+        // naturally skips the remaining waves.
         if (timeOfDay < 12000L || timeOfDay >= 23000L) {
             return;
         }
 
         HordeSavedData data = HordeSavedData.get(overworld);
-        if (data.getLastTriggeredDay() == worldDay) {
-            // Compatibility recovery for worlds opened with 0.2.5: that build
-            // marked the night as consumed even when zero zombies spawned.
-            // A positive progression night plus zero last spawn identifies
-            // that failed wave; allow 0.2.6 to retry it once.
-            if (data.getLastHordeSize() <= 0 && data.getCurrentNight() > 0) {
-                data.setLastTriggeredDay(worldDay - 1L);
-            } else {
-                return;
-            }
-        }
-
-        // Do not consume a night while hordes are disabled. Enabling them later
-        // during the same night should still allow the wave to arrive.
-        if (!data.isEnabled() || !HordeConfig.ENABLED.get()) {
+        if (!data.isEnabled() || !HordeConfig.ENABLED.get() || overworld.players().isEmpty()) {
             return;
         }
 
-        // Hordes are explicit mod-controlled entities, not natural mob spawns.
-        // They must still work when the vanilla doMobSpawning gamerule is false.
-        if (overworld.players().isEmpty()) {
-            return;
+        // Compatibility recovery for old 0.2.5 worlds that recorded a night as
+        // triggered even though the failed spawn count was zero.
+        if (data.getLastTriggeredDay() == worldDay
+                && data.getLastHordeSize() <= 0
+                && data.getCurrentNight() > 0) {
+            data.setLastTriggeredDay(worldDay - 1L);
         }
 
         if (retryWorldDay != worldDay) {
@@ -85,43 +78,84 @@ public final class HordeManager {
         }
 
         long gameTime = overworld.getGameTime();
-        if (gameTime < nextAttemptGameTime) {
-            return;
-        }
 
-        // Calculate the upcoming night without advancing progression until at
-        // least one horde zombie has actually been added to the world.
-        int night = data.getCurrentNight() + 1;
-        int powerLevel = data.getPowerOverride() > 0
-                ? data.getPowerOverride()
-                : Math.min(100, Math.max(1, night));
-        int size = calculateHordeSize(data, powerLevel);
-        int spawned = spawnForOnlinePlayers(overworld, night, powerLevel, size);
-
-        if (spawned <= 0) {
-            // A village may be surrounded by water, cliffs, buildings or other
-            // unsuitable terrain. Retry every five seconds instead of silently
-            // consuming the entire night on one failed placement attempt.
-            nextAttemptGameTime = gameTime + SPAWN_RETRY_TICKS;
-            if (notifiedFailureDay != worldDay) {
-                Component warning = Component.literal(
-                        "[Zombie Napliv] Орда задерживается: не нашлось безопасных мест для появления. " +
-                        "Мод попробует снова через несколько секунд."
-                );
-                for (ServerPlayer player : overworld.players()) {
-                    player.sendSystemMessage(warning);
-                }
-                notifiedFailureDay = worldDay;
+        // Phase 1: guarantee one initial horde for every active night.
+        if (data.getLastTriggeredDay() != worldDay) {
+            if (gameTime < nextAttemptGameTime) {
+                return;
             }
+
+            // Do not advance progression until at least one horde zombie has
+            // actually been added to the world.
+            int night = data.getCurrentNight() + 1;
+            int powerLevel = data.getPowerOverride() > 0
+                    ? data.getPowerOverride()
+                    : Math.min(100, Math.max(1, night));
+            int size = calculateHordeSize(data, powerLevel);
+            int spawned = spawnForOnlinePlayers(overworld, night, powerLevel, size, false);
+
+            if (spawned <= 0) {
+                // Retry a failed initial wave every five seconds. This avoids
+                // consuming the night because of unsuitable terrain.
+                nextAttemptGameTime = gameTime + SPAWN_RETRY_TICKS;
+                if (notifiedFailureDay != worldDay) {
+                    Component warning = Component.literal(
+                            "[Zombie Napliv] Орда задерживается: не нашлось безопасных мест для появления. " +
+                            "Мод попробует снова через несколько секунд."
+                    );
+                    for (ServerPlayer player : overworld.players()) {
+                        player.sendSystemMessage(warning);
+                    }
+                    notifiedFailureDay = worldDay;
+                }
+                return;
+            }
+
+            data.setCurrentNight(night);
+            data.setLastHordeSize(spawned);
+            data.setLastTriggeredDay(worldDay);
+            data.setLastReinforcementGameTime(gameTime);
+            nextAttemptGameTime = 0L;
             return;
         }
 
-        data.setCurrentNight(night);
-        data.setLastHordeSize(spawned);
-        data.setLastTriggeredDay(worldDay);
+        // Old saves from 0.2.6 have no reinforcement timestamp. Initialize it
+        // on first load, so upgrading mid-night does not instantly dump a wave.
+        if (!data.hasLastReinforcementTimestamp()) {
+            data.setLastReinforcementGameTime(gameTime);
+            return;
+        }
+
+        // Phase 2: keep sending smaller reinforcement groups for the whole
+        // night, with a paced interval so the server is not flooded every tick.
+        if (gameTime - data.getLastReinforcementGameTime() < REINFORCEMENT_INTERVAL_TICKS
+                || gameTime < nextAttemptGameTime) {
+            return;
+        }
+
+        int night = Math.max(1, data.getCurrentNight());
+        int powerLevel = data.getEffectivePowerLevel();
+        int fullHordeSize = calculateHordeSize(data, powerLevel);
+        int reinforcementSize = calculateReinforcementSize(fullHordeSize);
+        int spawned = spawnForOnlinePlayers(overworld, night, powerLevel, reinforcementSize, true);
+
+        if (spawned > 0) {
+            data.setLastReinforcementGameTime(gameTime);
+            nextAttemptGameTime = 0L;
+        } else {
+            // Keep retrying failed reinforcement placement every five seconds;
+            // the successful-wave timestamp is not advanced until mobs spawn.
+            nextAttemptGameTime = gameTime + SPAWN_RETRY_TICKS;
+        }
     }
 
-    private static int spawnForOnlinePlayers(ServerLevel level, int night, int powerLevel, int size) {
+    private static int calculateReinforcementSize(int fullHordeSize) {
+        int scaled = (int) Math.ceil(fullHordeSize * REINFORCEMENT_RATIO);
+        return Math.max(MIN_REINFORCEMENT_SIZE, Math.min(MAX_REINFORCEMENT_SIZE, scaled));
+    }
+
+    private static int spawnForOnlinePlayers(ServerLevel level, int night, int powerLevel,
+                                             int size, boolean reinforcement) {
         List<Vec3> usedCenters = new ArrayList<>();
         int totalSpawned = 0;
         for (ServerPlayer player : level.players()) {
@@ -143,11 +177,13 @@ public final class HordeManager {
             totalSpawned += spawned;
 
             if (spawned > 0) {
-                String alert = powerLevel >= 15
-                        ? "ОСАДА! К деревне идёт усиленная орда!"
-                        : powerLevel >= 8
-                        ? "Внимание! К деревне приближается большая орда."
-                        : "К деревне приближается орда зомби.";
+                String alert = reinforcement
+                        ? "Подкрепление орды прибыло к деревне!"
+                        : powerLevel >= 15
+                            ? "ОСАДА! К деревне идёт усиленная орда!"
+                            : powerLevel >= 8
+                                ? "Внимание! К деревне приближается большая орда."
+                                : "К деревне приближается орда зомби.";
                 Component warning = Component.literal(
                         "[Zombie Napliv] " + alert + " Ночь мира " + night
                                 + ", сила орды " + powerLevel + ", замечено зомби: " + spawned + "."

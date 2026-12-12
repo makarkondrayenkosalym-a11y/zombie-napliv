@@ -11,6 +11,8 @@ public final class HordeSavedData extends SavedData {
     // 0 = automatic progression; 1..100 = manually selected horde strength level.
     private int powerOverride;
     private long lastTriggeredDay = -1L;
+    // Persisted game-time of the last successful reinforcement wave; -1 means legacy/uninitialized.
+    private long lastReinforcementGameTime = -1L;
     private boolean enabled = true;
     private int sizeOverride;
     private String difficulty = "normal";
@@ -29,6 +31,8 @@ public final class HordeSavedData extends SavedData {
         data.lastHordeSize = Math.max(0, tag.getInt("LastHordeSize"));
         data.powerOverride = Math.max(0, Math.min(100, tag.getInt("PowerOverride")));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
+        data.lastReinforcementGameTime = tag.contains("LastReinforcementGameTime")
+                ? Math.max(-1L, tag.getLong("LastReinforcementGameTime")) : -1L;
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         data.sizeOverride = Math.max(0, Math.min(100, tag.getInt("SizeOverride")));
         String savedDifficulty = tag.getString("Difficulty");
@@ -48,6 +52,7 @@ public final class HordeSavedData extends SavedData {
         tag.putInt("LastHordeSize", lastHordeSize);
         tag.putInt("PowerOverride", powerOverride);
         tag.putLong("LastTriggeredDay", lastTriggeredDay);
+        tag.putLong("LastReinforcementGameTime", lastReinforcementGameTime);
         tag.putBoolean("Enabled", enabled);
         tag.putInt("SizeOverride", sizeOverride);
         tag.putString("Difficulty", difficulty);
@@ -76,6 +81,9 @@ public final class HordeSavedData extends SavedData {
     }
     public int advanceNight() { currentNight++; setDirty(); return currentNight; }
     public long getLastTriggeredDay() { return lastTriggeredDay; }
+    public long getLastReinforcementGameTime() { return lastReinforcementGameTime; }
+    public boolean hasLastReinforcementTimestamp() { return lastReinforcementGameTime >= 0L; }
+    public void setLastReinforcementGameTime(long value) { lastReinforcementGameTime = Math.max(-1L, value); setDirty(); }
     public void setLastTriggeredDay(long value) { lastTriggeredDay = value; setDirty(); }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean value) { enabled = value; setDirty(); }
@@ -107,6 +115,7 @@ public final class HordeSavedData extends SavedData {
         currentNight = 0;
         lastHordeSize = 0;
         lastTriggeredDay = -1L;
+        lastReinforcementGameTime = -1L;
         sizeOverride = 0;
         powerOverride = 0;
         difficulty = "normal";

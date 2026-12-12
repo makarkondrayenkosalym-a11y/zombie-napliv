@@ -35,6 +35,7 @@ public final class HordeCommands {
                                                     + " | stone=" + data.isStoneBreachEnabled()
                                                     + " | noise=" + data.isNoiseEnabled()
                                                     + " | lastSpawn=" + data.getLastHordeSize()
+                                                    + " | reinforcementTick=" + data.getLastReinforcementGameTime()
                                                     + " | doMobSpawning=" + context.getSource().getLevel().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
                                     ), false);
                                     return 1;
