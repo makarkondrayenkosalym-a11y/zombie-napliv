@@ -4,13 +4,14 @@ import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class HordeHubScreen extends Screen {
     private static final int PANEL_WIDTH = 460;
     private static final int PANEL_HEIGHT = 300;
-    private static final int[] UNLOCK_NIGHTS = {1, 4, 5, 5, 7, 8, 10, 12};
+    private static final int[] UNLOCK_LEVELS = {1, 4, 5, 5, 7, 8, 10, 12};
     private static final String[] VARIANTS = {
             "Обычные зомби", "Громила", "Бегун", "Подрывник",
             "Крикун", "Проломщик", "Плевальщик", "Вожак орды"
@@ -27,6 +28,9 @@ public final class HordeHubScreen extends Screen {
     private boolean noise = true;
     private int currentNight;
     private int lastHordeSize;
+    private int powerOverride;
+    private int effectivePowerLevel = 1;
+    private EditBox powerInput;
 
     public HordeHubScreen() {
         super(Component.literal("Zombie Napliv — Horde Hub"));
@@ -34,7 +38,8 @@ public final class HordeHubScreen extends Screen {
 
     public void updateSettings(boolean enabled, String difficulty, int sizeOverride,
                                boolean blockBreaking, boolean blockBuilding,
-                               boolean stoneBreach, boolean noise, int night, int lastHordeSize) {
+                               boolean stoneBreach, boolean noise, int night, int lastHordeSize,
+                               int powerOverride, int effectivePowerLevel) {
         settingsLoaded = true;
         hordeEnabled = enabled;
         this.difficulty = difficulty;
@@ -45,19 +50,27 @@ public final class HordeHubScreen extends Screen {
         this.noise = noise;
         currentNight = night;
         this.lastHordeSize = lastHordeSize;
+        this.powerOverride = powerOverride;
+        this.effectivePowerLevel = Math.max(1, effectivePowerLevel);
         rebuildButtons();
     }
 
-    @Override protected void init() { rebuildButtons(); }
+    @Override
+    protected void init() {
+        rebuildButtons();
+    }
 
     private void rebuildButtons() {
         clearWidgets();
+        powerInput = null;
+
         int left = (width - PANEL_WIDTH) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
         addRenderableWidget(Button.builder(Component.literal("Сводка орды"), button -> {
             settingsTab = false;
             rebuildButtons();
         }).bounds(left + 14, top + 29, 120, 20).build());
+
         if (canSeeSettings()) {
             addRenderableWidget(Button.builder(Component.literal("Настройки"), button -> {
                 settingsTab = true;
@@ -66,6 +79,7 @@ public final class HordeHubScreen extends Screen {
         } else {
             settingsTab = false;
         }
+
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
                 .bounds(left + PANEL_WIDTH - 84, top + 29, 70, 20).build());
 
@@ -73,7 +87,7 @@ public final class HordeHubScreen extends Screen {
             String[] labels = {
                     "Орда: " + (hordeEnabled ? "ВКЛЮЧЕНА" : "ВЫКЛЮЧЕНА"),
                     "Сложность: " + difficultyName(),
-                    "Размер: " + (sizeOverride == 0 ? "АВТО" : sizeOverride + " зомби"),
+                    "Фикс. число зомби: " + (sizeOverride == 0 ? "АВТО" : sizeOverride),
                     "Разрушение дерева: " + yesNo(blockBreaking),
                     "Земляные подъёмы: " + yesNo(blockBuilding),
                     "Пролом камня: " + yesNo(stoneBreach),
@@ -83,8 +97,38 @@ public final class HordeHubScreen extends Screen {
                 final int action = i;
                 addRenderableWidget(Button.builder(Component.literal(labels[i]), button ->
                                 HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(action)))
-                        .bounds(left + 55, top + 61 + i * 25, 350, 21).build());
+                        .bounds(left + 55, top + 60 + i * 23, 350, 20).build());
             }
+
+            powerInput = new EditBox(font, left + 164, top + 229, 52, 20,
+                    Component.literal("Уровень силы"));
+            powerInput.setMaxLength(3);
+            powerInput.setFilter(value -> value.isEmpty()
+                    || value.chars().allMatch(Character::isDigit));
+            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : effectivePowerLevel));
+            addRenderableWidget(powerInput);
+
+            addRenderableWidget(Button.builder(Component.literal("Применить"), button -> applyPowerLevel())
+                    .bounds(left + 222, top + 229, 82, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Авто"), button ->
+                            HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(8)))
+                    .bounds(left + 310, top + 229, 70, 20).build());
+        }
+    }
+
+    private void applyPowerLevel() {
+        if (powerInput == null) {
+            return;
+        }
+        try {
+            int value = Integer.parseInt(powerInput.getValue());
+            if (value >= 1 && value <= 100) {
+                HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(7, value));
+            } else {
+                powerInput.setValue("1-100");
+            }
+        } catch (NumberFormatException exception) {
+            powerInput.setValue("1-100");
         }
     }
 
@@ -92,6 +136,7 @@ public final class HordeHubScreen extends Screen {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null && minecraft.player.getAbilities().instabuild;
     }
+
     private String difficultyName() {
         return switch (difficulty) {
             case "easy" -> "ЛЁГКАЯ";
@@ -99,12 +144,15 @@ public final class HordeHubScreen extends Screen {
             default -> "НОРМАЛЬНАЯ";
         };
     }
-    private static String yesNo(boolean value) { return value ? "ДА" : "НЕТ"; }
+
+    private static String yesNo(boolean value) {
+        return value ? "ДА" : "НЕТ";
+    }
 
     private String nextUnlockText() {
-        for (int i = 0; i < UNLOCK_NIGHTS.length; i++) {
-            if (currentNight < UNLOCK_NIGHTS[i]) {
-                return "Следующее открытие: " + VARIANTS[i] + " — ночь " + UNLOCK_NIGHTS[i] + ".";
+        for (int i = 0; i < UNLOCK_LEVELS.length; i++) {
+            if (effectivePowerLevel < UNLOCK_LEVELS[i]) {
+                return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
             }
         }
         return "Все основные варианты орды уже открыты.";
@@ -115,41 +163,67 @@ public final class HordeHubScreen extends Screen {
         renderBackground(graphics);
         int left = (width - PANEL_WIDTH) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
+
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE8101722);
         graphics.fill(left, top, left + PANEL_WIDTH, top + 3, 0xFFB88A42);
         graphics.renderOutline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF6B7785);
-        graphics.drawCenteredString(font, "ZOMBIE NAPLIV — ЦЕНТР УПРАВЛЕНИЯ ОРДОЙ", width / 2, top + 9, 0xFFF2E5C8);
+        graphics.drawCenteredString(font, "ZOMBIE NAPLIV — ЦЕНТР УПРАВЛЕНИЯ ОРДОЙ",
+                width / 2, top + 9, 0xFFF2E5C8);
 
         if (settingsTab && canSeeSettings()) {
+            graphics.drawString(font, "Сила орды: " + (powerOverride == 0
+                            ? effectivePowerLevel + " (АВТО)"
+                            : powerOverride + " (РУЧНАЯ)"),
+                    left + 18, top + 218, 0xFFFFD18A, false);
+            graphics.drawString(font, "Введите уровень 1–100. «Авто» — сила растёт каждую ночь.",
+                    left + 18, top + 254, 0xFFB0B7C0, false);
             graphics.drawCenteredString(font, settingsLoaded
                     ? "Настройки сохраняются в данных текущего мира."
-                    : "Получаем настройки с сервера...", width / 2, top + 264, 0xFFB0B7C0);
+                    : "Получаем настройки с сервера...", width / 2, top + 274, 0xFFB0B7C0);
         } else {
-            graphics.drawString(font, "Ночь прогресса: " + (settingsLoaded ? currentNight : "..."),
+            graphics.drawString(font, "Ночь мира: " + (settingsLoaded ? currentNight : "..."),
                     left + 18, top + 56, 0xFFF2E5C8, false);
             graphics.drawString(font, "Зомби в последней атаке: " + (settingsLoaded ? lastHordeSize : "..."),
                     left + 235, top + 56, 0xFFE2E5E8, false);
             graphics.drawString(font, "Орда: " + (hordeEnabled ? "активна" : "отключена")
                             + "   Сложность: " + difficultyName(),
                     left + 18, top + 78, 0xFFBFC8D2, false);
-            graphics.drawString(font, "РАЗБЛОКИРОВАННЫЕ ВИДЫ ЗОМБИ", left + 18, top + 101, 0xFFFFD18A, false);
+            graphics.drawString(font, "Сила волны: " + (settingsLoaded
+                            ? effectivePowerLevel + (powerOverride == 0 ? " (авто)" : " (ручная)")
+                            : "..."),
+                    left + 18, top + 100, 0xFFFFD18A, false);
+            graphics.drawString(font, "РАЗБЛОКИРОВАННЫЕ ВИДЫ ЗОМБИ",
+                    left + 18, top + 122, 0xFFFFD18A, false);
+
             for (int i = 0; i < VARIANTS.length; i++) {
-                boolean unlocked = settingsLoaded && currentNight >= UNLOCK_NIGHTS[i];
+                boolean unlocked = settingsLoaded && effectivePowerLevel >= UNLOCK_LEVELS[i];
                 String state = unlocked ? "[+] " : "[-] ";
-                String label = state + VARIANTS[i] + " — " + (unlocked ? "доступен" : "ночь " + UNLOCK_NIGHTS[i]);
+                String label = state + VARIANTS[i] + " — "
+                        + (unlocked ? "доступен" : "сила " + UNLOCK_LEVELS[i]);
                 int row = i < 4 ? i : i - 4;
                 int x = i < 4 ? left + 18 : left + 238;
-                int y = top + 126 + row * 25;
-                graphics.drawString(font, label, x, y, unlocked ? 0xFF91D49A : 0xFF929BA5, false);
+                int y = top + 147 + row * 25;
+                graphics.drawString(font, label, x, y,
+                        unlocked ? 0xFF91D49A : 0xFF929BA5, false);
             }
-            graphics.drawString(font, settingsLoaded ? nextUnlockText() : "План открытий загрузится после ответа сервера.",
-                    left + 18, top + 245, 0xFFFFD18A, false);
-            graphics.drawString(font, "Сила и численность орды растут с каждой ночью.",
-                    left + 18, top + 266, 0xFFB0B7C0, false);
+
+            graphics.drawString(font, settingsLoaded ? nextUnlockText()
+                            : "План открытий загрузится после ответа сервера.",
+                    left + 18, top + 249, 0xFFFFD18A, false);
+            graphics.drawString(font, "Сила и численность орды зависят от уровня волны.",
+                    left + 18, top + 270, 0xFFB0B7C0, false);
         }
+
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
-    @Override public void onClose() { Minecraft.getInstance().setScreen(null); }
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void onClose() {
+        Minecraft.getInstance().setScreen(null);
+    }
 }

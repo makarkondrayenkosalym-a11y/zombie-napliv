@@ -8,6 +8,8 @@ public final class HordeSavedData extends SavedData {
     private static final String DATA_NAME = "zombie_napliv_horde";
     private int currentNight;
     private int lastHordeSize;
+    // 0 = automatic progression; 1..100 = manually selected horde strength level.
+    private int powerOverride;
     private long lastTriggeredDay = -1L;
     private boolean enabled = true;
     private int sizeOverride;
@@ -25,6 +27,7 @@ public final class HordeSavedData extends SavedData {
         HordeSavedData data = new HordeSavedData();
         data.currentNight = Math.max(0, tag.getInt("CurrentNight"));
         data.lastHordeSize = Math.max(0, tag.getInt("LastHordeSize"));
+        data.powerOverride = Math.max(0, Math.min(100, tag.getInt("PowerOverride")));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         data.sizeOverride = Math.max(0, Math.min(100, tag.getInt("SizeOverride")));
@@ -43,6 +46,7 @@ public final class HordeSavedData extends SavedData {
     public CompoundTag save(CompoundTag tag) {
         tag.putInt("CurrentNight", currentNight);
         tag.putInt("LastHordeSize", lastHordeSize);
+        tag.putInt("PowerOverride", powerOverride);
         tag.putLong("LastTriggeredDay", lastTriggeredDay);
         tag.putBoolean("Enabled", enabled);
         tag.putInt("SizeOverride", sizeOverride);
@@ -58,6 +62,18 @@ public final class HordeSavedData extends SavedData {
     public void setCurrentNight(int value) { currentNight = Math.max(0, value); setDirty(); }
     public int getLastHordeSize() { return lastHordeSize; }
     public void setLastHordeSize(int value) { lastHordeSize = Math.max(0, Math.min(100, value)); setDirty(); }
+    public int getPowerOverride() { return powerOverride; }
+    public int getEffectivePowerLevel() {
+        return powerOverride > 0 ? powerOverride : Math.max(1, currentNight);
+    }
+    public void setPowerOverride(int value) {
+        powerOverride = Math.max(0, Math.min(100, value));
+        setDirty();
+    }
+    public void resetPowerOverride() {
+        powerOverride = 0;
+        setDirty();
+    }
     public int advanceNight() { currentNight++; setDirty(); return currentNight; }
     public long getLastTriggeredDay() { return lastTriggeredDay; }
     public void setLastTriggeredDay(long value) { lastTriggeredDay = value; setDirty(); }
@@ -92,6 +108,7 @@ public final class HordeSavedData extends SavedData {
         lastHordeSize = 0;
         lastTriggeredDay = -1L;
         sizeOverride = 0;
+        powerOverride = 0;
         difficulty = "normal";
         setDirty();
     }

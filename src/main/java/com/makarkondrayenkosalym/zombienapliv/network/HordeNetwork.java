@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public final class HordeNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZombieNapliv.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -39,7 +39,8 @@ public final class HordeNetwork {
                 data.isEnabled(), data.getDifficulty(), data.getSizeOverride(),
                 data.isBlockBreakingEnabled(), data.isBlockBuildingEnabled(),
                 data.isStoneBreachEnabled(), data.isNoiseEnabled(),
-                data.getCurrentNight(), data.getLastHordeSize()
+                data.getCurrentNight(), data.getLastHordeSize(),
+                data.getPowerOverride(), data.getEffectivePowerLevel()
         );
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
@@ -87,9 +88,25 @@ public final class HordeNetwork {
 
     public static final class SettingsUpdateC2S {
         private final int action;
-        public SettingsUpdateC2S(int action) { this.action = action; }
-        public void encode(FriendlyByteBuf buf) { buf.writeVarInt(action); }
-        public static SettingsUpdateC2S decode(FriendlyByteBuf buf) { return new SettingsUpdateC2S(buf.readVarInt()); }
+        private final int value;
+
+        public SettingsUpdateC2S(int action) {
+            this(action, 0);
+        }
+
+        public SettingsUpdateC2S(int action, int value) {
+            this.action = action;
+            this.value = value;
+        }
+
+        public void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(action);
+            buf.writeVarInt(value);
+        }
+
+        public static SettingsUpdateC2S decode(FriendlyByteBuf buf) {
+            return new SettingsUpdateC2S(buf.readVarInt(), buf.readVarInt());
+        }
         public static void handle(SettingsUpdateC2S message, Supplier<NetworkEvent.Context> context) {
             NetworkEvent.Context ctx = context.get();
             ctx.enqueueWork(() -> {
@@ -116,13 +133,27 @@ public final class HordeNetwork {
                     case 4 -> data.toggleBlockBuilding();
                     case 5 -> data.toggleStoneBreach();
                     case 6 -> data.toggleNoise();
+                    case 7 -> {
+                        if (message.value < 1 || message.value > 100) {
+                            sender.sendSystemMessage(Component.literal("Сила орды должна быть от 1 до 100."));
+                            return;
+                        }
+                        data.setPowerOverride(message.value);
+                    }
+                    case 8 -> data.resetPowerOverride();
                     default -> {
                         sender.sendSystemMessage(Component.literal("Неизвестная настройка."));
                         return;
                     }
                 }
                 syncSettings(sender);
-                sender.sendSystemMessage(Component.literal("Настройки орды сохранены в мире."));
+                if (message.action == 7) {
+                    sender.sendSystemMessage(Component.literal("Сила орды установлена на уровень " + data.getPowerOverride() + "."));
+                } else if (message.action == 8) {
+                    sender.sendSystemMessage(Component.literal("Сила орды снова меняется автоматически по ночам."));
+                } else {
+                    sender.sendSystemMessage(Component.literal("Настройки орды сохранены в мире."));
+                }
             });
             ctx.setPacketHandled(true);
         }
@@ -138,10 +169,13 @@ public final class HordeNetwork {
         private final boolean noise;
         private final int night;
         private final int lastHordeSize;
+        private final int powerOverride;
+        private final int effectivePowerLevel;
 
         public SettingsSyncS2C(boolean enabled, String difficulty, int sizeOverride,
                                boolean blockBreaking, boolean blockBuilding,
-                               boolean stoneBreach, boolean noise, int night, int lastHordeSize) {
+                               boolean stoneBreach, boolean noise, int night, int lastHordeSize,
+                               int powerOverride, int effectivePowerLevel) {
             this.enabled = enabled;
             this.difficulty = difficulty;
             this.sizeOverride = sizeOverride;
@@ -151,6 +185,8 @@ public final class HordeNetwork {
             this.noise = noise;
             this.night = night;
             this.lastHordeSize = lastHordeSize;
+            this.powerOverride = powerOverride;
+            this.effectivePowerLevel = effectivePowerLevel;
         }
 
         public void encode(FriendlyByteBuf buf) {
@@ -163,12 +199,15 @@ public final class HordeNetwork {
             buf.writeBoolean(noise);
             buf.writeVarInt(night);
             buf.writeVarInt(lastHordeSize);
+            buf.writeVarInt(powerOverride);
+            buf.writeVarInt(effectivePowerLevel);
         }
 
         public static SettingsSyncS2C decode(FriendlyByteBuf buf) {
             return new SettingsSyncS2C(buf.readBoolean(), buf.readUtf(16), buf.readVarInt(),
                     buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-                    buf.readBoolean(), buf.readVarInt(), buf.readVarInt());
+                    buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt(), buf.readVarInt());
         }
 
         public static void handle(SettingsSyncS2C message, Supplier<NetworkEvent.Context> context) {
@@ -177,7 +216,8 @@ public final class HordeNetwork {
                     () -> () -> com.makarkondrayenkosalym.zombienapliv.client.HordeClientPacketHandler.applySettings(
                             message.enabled, message.difficulty, message.sizeOverride,
                             message.blockBreaking, message.blockBuilding, message.stoneBreach,
-                            message.noise, message.night, message.lastHordeSize
+                            message.noise, message.night, message.lastHordeSize,
+                            message.powerOverride, message.effectivePowerLevel
                     )));
             ctx.setPacketHandled(true);
         }

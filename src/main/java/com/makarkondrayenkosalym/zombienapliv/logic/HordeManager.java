@@ -71,11 +71,12 @@ public final class HordeManager {
 
         data.setLastTriggeredDay(worldDay);
         int night = data.advanceNight();
-        int size = calculateHordeSize(data, night);
-        spawnForOnlinePlayers(overworld, night, size);
+        int powerLevel = data.getEffectivePowerLevel();
+        int size = calculateHordeSize(data, powerLevel);
+        spawnForOnlinePlayers(overworld, night, powerLevel, size);
     }
 
-    private static void spawnForOnlinePlayers(ServerLevel level, int night, int size) {
+    private static void spawnForOnlinePlayers(ServerLevel level, int night, int powerLevel, int size) {
         List<Vec3> usedCenters = new ArrayList<>();
         for (ServerPlayer player : level.players()) {
             Vec3 center = findVillageCenter(level, player);
@@ -86,16 +87,17 @@ public final class HordeManager {
             }
 
             usedCenters.add(center);
-            int spawned = spawnHorde(level, center, night, size);
+            int spawned = spawnHorde(level, center, powerLevel, size);
             HordeSavedData.get(level.getServer().overworld()).setLastHordeSize(spawned);
             if (spawned > 0) {
-                String alert = night >= 15
+                String alert = powerLevel >= 15
                         ? "ОСАДА! К деревне идёт усиленная орда!"
-                        : night >= 8
+                        : powerLevel >= 8
                         ? "Внимание! К деревне приближается большая орда."
                         : "К деревне приближается орда зомби.";
                 Component warning = Component.literal(
-                        "[Zombie Napliv] " + alert + " Ночь " + night + ", замечено зомби: " + spawned + "."
+                        "[Zombie Napliv] " + alert + " Ночь мира " + night
+                                + ", сила орды " + powerLevel + ", замечено зомби: " + spawned + "."
                 );
                 for (ServerPlayer nearby : level.players()) {
                     if (nearby.distanceToSqr(center.x, center.y, center.z) <= 128.0D * 128.0D) {
@@ -110,19 +112,20 @@ public final class HordeManager {
         ServerLevel level = player.serverLevel();
         HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
         int night = Math.max(1, data.getCurrentNight());
-        int size = calculateHordeSize(data, night);
-        int spawned = spawnHorde(level, findVillageCenter(level, player), night, size);
+        int powerLevel = data.getEffectivePowerLevel();
+        int size = calculateHordeSize(data, powerLevel);
+        int spawned = spawnHorde(level, findVillageCenter(level, player), powerLevel, size);
         data.setLastHordeSize(spawned);
         return spawned;
     }
 
-    private static int calculateHordeSize(HordeSavedData data, int night) {
+    private static int calculateHordeSize(HordeSavedData data, int powerLevel) {
         if (data.getSizeOverride() > 0) {
             return data.getSizeOverride();
         }
 
         int normal = HordeConfig.BASE_HORDE_SIZE.get()
-                + Math.max(0, night - 1) * HordeConfig.GROWTH_PER_NIGHT.get();
+                + Math.max(0, powerLevel - 1) * HordeConfig.GROWTH_PER_NIGHT.get();
         double difficultyMultiplier = switch (data.getDifficulty()) {
             case "easy" -> 0.75D;
             case "hard" -> 1.25D;

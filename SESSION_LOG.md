@@ -4,60 +4,56 @@
 - Repository: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id: zombie_napliv
-- Active branch: feature/zombie-horde-foundation; keep main unchanged.
-- Development version: 0.2.3.
-- Latest source commit: d6294c931ab0314169e124bab4b902b5090536ff (0.2.3 logic fix; CI #29 passed).
-- Previous head: ad89aaf35734a0f5a1f5982b9d79d68da3c10e39 (0.2.2; CI #27 failed).
-- Current update adds compiler fix, Screamer and Spitter roles, separate Shop and Horde Hub keys/screens, horde status sync, and optional TACZ exchange.
-- First 0.2.3 commit f65be73b0e3e8cbb5090d2f5fc5543d6ca1a7899 failed CI #28 due tags missing from HordeZombieLogic and NOTE_BLOCK_HAT still passed as Holder. Follow-up commit d6294c931ab0314169e124bab4b902b5090536ff fixed both.
+- Active branch: feature/zombie-horde-foundation. Keep main unchanged.
+- Current development version: 0.2.4.
+- Starting branch head: dbf739472ee10c4146b53be32d64052e9fb71528.
+- 0.2.4 purpose: independent manual Horde Strength level. Actual progression night is unchanged; 1..100 override controls horde count formula, zombie stats, specialist spawn thresholds and unlocks. 0 means Auto.
 
-## Known CI issue fixed in 0.2.3 source
-- CI #27 / run 48985030730 failed in :compileJava.
-- Exact error: HordeZombieLogic.java line 105 passed SoundEvents.NOTE_BLOCK_HAT (Holder<SoundEvent>) where Level.playSound requires SoundEvent.
-- Fixed in 0.2.3 source: SoundEvents.NOTE_BLOCK_HAT.value().
-- No 0.2.2 distributable JAR was produced.
+## 0.2.4 implementation
+- SavedData: PowerOverride integer persisted under "PowerOverride"; 0=automatic, 1..100=manual.
+- Effective level calculation: powerOverride>0 ? powerOverride : max(1,currentNight).
+- HordeManager now calculates number of zombies from effective strength level, while it still stores and announces the actual world night separately.
+- Each horde zombie is configured using effective strength level, so HP, speed, damage, armor probabilities, ranged weapons and special-role unlock/spawn chances follow the selected wave level.
+- Existing fixed size override is still independent: if fixed count is set, that count wins for the number of entities, but strength still follows the selected level.
+- Hub Creative Settings adds a numeric EditBox (1-100), Apply and Auto buttons.
+- The Hub overview uses effective strength level to show unlocked variants and the next unlock.
+- Server settings packet now carries the selected override and effective level; protocol version bumped from 2 to 3.
+- Server checks Creative mode plus operator permission or singleplayer owner identity before accepting manual strength changes.
+- Added /horde power <1-100|auto>; /horde status reports the effective power setting.
+- Settings are stored per-world and saved through the existing SavedData.
 
-## 0.2.3 features
-- H opens the dedicated rotten-flesh Shop. J opens the separate Horde Hub. Both bindings can be changed in Controls.
-- Hub displays current progression night, count of zombies in most recently spawned actual horde, variant unlock states and next expected unlock.
-- Creative players can open Hub Settings. Server validates Creative mode and operator permission or singleplayer owner identity before changing saved settings.
-- Screamer: unlocks from night 7; checks for a valid target and line of sight, then rallies nearby tagged horde zombies to that target and applies short Speed I; 240-tick cooldown.
-- Spitter: unlocks from night 10; fires slow poison-tipped arrows at medium range; 110-tick cooldown.
-- Existing horde variants remain: Heavy from night 4; Runner/Bomber from night 5; Breacher from night 8; Leader from night 12.
-- TACZ shop has 8 base-game weapons: M1911, Glock 17, P320, Desert Eagle, MP5A5, AK-47, M4A1, AA-12.
-- TACZ shop has 8 ammunition offers: 9mm, .45 ACP, .50 AE, 7.62x39, 5.56x45, 12g, 7.62x54, .300 BLK.
-- TACZ is optional, not declared as hard dependency. The shop checks mod id tacz, registry item IDs tacz:modern_kinetic_gun and tacz:ammo, then uses reflection to call IGun#setGunId and IAmmo#setAmmoId.
-- TACZ IDs refer to its default 1.20.1 gun pack. Custom gun packs are not automatically detected.
+## Expected example
+- Actual world night = 1.
+- Set Hub > Settings > Horde Strength = 10 > Apply.
+- Next and subsequent hordes run as level 10: with default config and Normal difficulty, expected calculated size is 10 + (10-1)*3 = 37 zombies, unless the separate fixed-size override is enabled or spawn positions cannot be found.
+- Zombies also use level-10 armor/variant/attribute probabilities. The world night counter still says 1.
+- Press Auto to return to level matching the actual world night progression.
 
-## TACZ compatibility / limitations
-- Mod id: tacz.
-- Common 1.20.1 items: tacz:modern_kinetic_gun and tacz:ammo.
-- Default pack gun IDs: m1911, glock_17, p320, deagle, hk_mp5a5, ak47, m4a1, aa12.
-- Default pack ammo IDs: 9mm, 45acp, 50ae, 762x39, 556x45, 12g, 762x54, 300blk.
-- TACZ must be installed on both client and server for multiplayer use. If absent, its shop tabs explain that TACZ is unavailable and base shop continues to work.
-- If a TACZ item/API ID cannot be resolved, trade should return an error without consuming rotten flesh.
-- Needs testing against exact installed TACZ 1.20.1 version and selected content packs.
+## 0.2.4 test checklist
+1. Confirm GitHub Actions compiles, reobfuscates and uploads JAR.
+2. On world night 1, set strength 10 in Creative Hub and check horde count is around 37 with default normal config; actual count can be lower if spawn spots are invalid.
+3. Check zombie traits and unlocks follow strength 10 (e.g. iron armor and Spitter unlock threshold), not actual night 1.
+4. Set Auto and ensure strength follows actual progression again.
+5. Restart the world and confirm PowerOverride persists.
+6. Test /horde power 10, /horde power auto and /horde status.
+7. Confirm survival/non-operator users cannot change settings; Creative host/operator can.
+8. Test interaction with existing fixed-size override (20/40/60) and difficulty multipliers.
+9. Confirm multiplayer client/server protocol 3 mismatch is handled as expected; both participants should use the same build.
+10. Check Hub EditBox and Apply/Auto row at GUI scales 2, 3 and 4.
 
-## Latest fully verified artifact
-- 0.2.1 JAR: artifact ID 16618400085; 62,514 bytes.
-- SHA-256: 15fa9b1170d50d9b94eeacb6e6c6578a74d62ae5b2a8850bd029ef60e193f.
-- CI #23 passed gameplay source; CI #24 passed docs-only branch head.
-- CI only proves compilation, Forge reobfuscation and packaging. No in-game survival playtest has been confirmed.
+## Latest fully verified artifact before 0.2.4
+- 0.2.3 JAR from Actions run #30 / run ID 48988687514; artifact ID 16622663505.
+- File: zombie_napliv-0.2.3.jar; 71,669 bytes.
+- SHA-256: 7fda1bf0403adf0e27453016bb955cebaf03adfb10355da6c32ebf8ea33a1991.
+- CI #30 passed compilation, Forge reobfuscation and artifact upload. No in-game testing was confirmed.
 
-## 0.2.3 test checklist
-1. Confirm CI passes and inspect JAR manifest/version.
-2. Install TACZ on both client and server; test every weapon and ammunition offer. Also launch without TACZ to confirm the mod still loads and base shop still works.
-3. Confirm H and J are independently remappable in Controls.
-4. Check Hub wave count, progression and unlock list in survival and multiplayer.
-5. Check Creative Hub settings persistence and server permission denials.
-6. Confirm Screamer shares targets and respects cooldown without repeated target switching.
-7. Confirm Spitter fires poison-tipped arrows, cooldown and range; test against player and villagers.
-8. Test Shop and Hub at GUI scales 2, 3 and 4 for clipping.
-9. Recheck Bomber warning/fuse/explosion and mobGriefing behavior from 0.2.2.
-10. Test coexistence with Village Reputation in a copied world and collect latest.log.
+## Known earlier CI history
+- 0.2.2 CI #27 failed due SoundEvents.NOTE_BLOCK_HAT passed as Holder<SoundEvent>; corrected in 0.2.3.
+- First 0.2.3 commit f65be73 failed CI #28 due missing specialist constants and missing sound .value(); follow-up d6294c9 fixed both. CI #29 passed.
+- Latest docs-only 0.2.3 commit dbf739472ee10c4146b53be32d64052e9fb71528 passed CI #30.
 
 ## Build
 - Java 17 / Gradle 8.8.
 - Command: gradle --no-daemon clean build.
-- Expected output: build/libs/zombie_napliv-0.2.3.jar.
-- Active branch: feature/zombie-horde-foundation. Never push to main.
+- Expected output: build/libs/zombie_napliv-0.2.4.jar.
+- Active branch only: feature/zombie-horde-foundation. Never push to main.

@@ -29,6 +29,7 @@ public final class HordeCommands {
                                                     + " | enabled=" + data.isEnabled()
                                                     + " | difficulty=" + data.getDifficulty()
                                                     + " | size=" + (data.getSizeOverride() == 0 ? "auto" : data.getSizeOverride())
+                                                    + " | power=" + (data.getPowerOverride() == 0 ? "auto (" + data.getEffectivePowerLevel() + ")" : data.getPowerOverride())
                                                     + " | wood=" + data.isBlockBreakingEnabled()
                                                     + " | building=" + data.isBlockBuildingEnabled()
                                                     + " | stone=" + data.isStoneBreachEnabled()
@@ -87,6 +88,24 @@ public final class HordeCommands {
                                             getData(context.getSource().getLevel()).setSizeOverride(amount);
                                             context.getSource().sendSuccess(() -> Component.literal(
                                                     "Fixed horde size set to " + amount + "."
+                                            ), true);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("power")
+                                .then(Commands.literal("auto")
+                                        .executes(context -> {
+                                            getData(context.getSource().getLevel()).resetPowerOverride();
+                                            context.getSource().sendSuccess(() -> Component.literal(
+                                                    "Horde strength now follows the current progression night."
+                                            ), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.argument("level", IntegerArgumentType.integer(1, 100))
+                                        .executes(context -> {
+                                            int level = IntegerArgumentType.getInteger(context, "level");
+                                            getData(context.getSource().getLevel()).setPowerOverride(level);
+                                            context.getSource().sendSuccess(() -> Component.literal(
+                                                    "Horde strength level set to " + level + "."
                                             ), true);
                                             return 1;
                                         })))
