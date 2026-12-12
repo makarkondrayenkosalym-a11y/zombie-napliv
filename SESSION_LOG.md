@@ -5,7 +5,7 @@
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id: zombie_napliv
 - Active branch: feature/zombie-horde-foundation; keep main unchanged.
-- Release/source version: 0.2.1.
+- Release/source version: 0.2.2 (development; build pending).
 - Latest gameplay commit: 69b8eb40894891151b203dcbbc5b27a90e18ad67.
 - Latest gameplay code commit: 69b8eb40894891151b203dcbbc5b27a90e18ad67. Commits after this SHA only update documentation and handoff logs; continue from the latest feature branch head.
 
@@ -17,6 +17,12 @@
 - JAR SHA-256: 15fa9b1170d50d9b94eeacb6e6c6578a74d62ae5b2a52a8850bd029ef60e193f.
 - JAR extracted and inspected: manifest reports version 0.2.1; GUI classes, keybinds, network packets, steel items, models/lang/recipe and trade classes are present.
 - CI proves compile, Forge reobfuscation and packaging only. No in-game survival playtest has yet been performed.
+
+## 0.2.2 development changes
+- Added rare TNT-carrying Bomber zombies from night 5; 50-tick fuse, sound/particle warning, 3.2-block mob explosion, obeys mobGriefing.
+- Expanded rotten-flesh supply exchange from five to eight offers: 16 arrows for 20 flesh, shield for 56, iron axe for 80.
+- Increased supply station panel height and added 8 trade rows.
+- Build not yet verified; do not distribute a JAR until CI passes.
 
 ## 0.2.1 gameplay features
 - Key H opens supply station. Survival and Creative users can exchange rotten flesh; key is remappable.
@@ -45,6 +51,14 @@
 - CI #18 failed because requiredTicks was referenced before declaration; fixed in 5e639b58bd341a1e997250c1c9ddfbf0e471437c.
 - CI #15/#16 failed because Direction import was removed while dirt climbing still referenced it; restored in e13cb6ce7ceacc477f21778fc257060ada0b5d05.
 - Older CI #1–#3 failed due wrong Heightmap import; fixed in c0e035eacac56091cd8761ee04f0bde57d55997a.
+
+## 0.2.2 test checklist
+1. Confirm Bomber spawns rarely from night 5 onward and visibly holds TNT.
+2. Verify it only primes when close to a valid target; observe 50-tick warning fuse and explosion.
+3. Test mobGriefing=true and false: block damage must follow the gamerule.
+4. Check bomber explosion damage against player, villagers and nearby horde members; rebalance if too lethal.
+5. Open H supply station and confirm all 8 rows fit at common GUI scales.
+6. Test each new trade, insufficient flesh, full inventory and multiplayer server validation.
 
 ## Next in-game test checklist
 1. Copy your world before testing and install the same 0.2.1 JAR on every client and the server.

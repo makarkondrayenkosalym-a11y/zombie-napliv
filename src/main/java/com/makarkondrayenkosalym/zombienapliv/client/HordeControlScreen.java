@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 public final class HordeControlScreen extends Screen {
     private static final int PANEL_WIDTH = 430;
-    private static final int PANEL_HEIGHT = 232;
+    private static final int PANEL_HEIGHT = 280;
 
     private boolean settingsTab;
     private boolean settingsLoaded;
@@ -77,9 +77,9 @@ public final class HordeControlScreen extends Screen {
             addSettingButton(left, top, 5, "Пролом камня: " + yesNo(stoneBreach));
             addSettingButton(left, top, 6, "Реакция на шум: " + yesNo(noise));
         } else {
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 8; i++) {
                 final int offer = i;
-                int y = top + 58 + i * 28;
+                int y = top + 58 + i * 25;
                 addRenderableWidget(Button.builder(Component.literal("Обменять"), button ->
                                 HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.TradeRequestC2S(offer)))
                         .bounds(left + 318, y, 94, 21).build());
@@ -134,10 +134,13 @@ public final class HordeControlScreen extends Screen {
                     "48 плоти  →  Железный меч",
                     "64 плоти  →  Арбалет",
                     "72 плоти  →  Стальной меч",
-                    "96 плоти  →  4 стальных слитка"
+                    "96 плоти  →  4 стальных слитка",
+                    "20 плоти  →  16 стрел",
+                    "56 плоти  →  Щит",
+                    "80 плоти  →  Железный топор"
             };
             for (int i = 0; i < offers.length; i++) {
-                graphics.drawString(this.font, offers[i], left + 20, top + 64 + i * 28, 0xFFE2E5E8, false);
+                graphics.drawString(this.font, offers[i], left + 20, top + 64 + i * 25, 0xFFE2E5E8, false);
             }
             graphics.drawString(this.font, "Оплата списывается с инвентаря на сервере.",
                     left + 18, top + PANEL_HEIGHT - 19, 0xFFB0B7C0, false);

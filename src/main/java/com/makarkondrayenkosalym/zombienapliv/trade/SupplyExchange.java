@@ -18,7 +18,10 @@ public final class SupplyExchange {
             new Offer(48, () -> new ItemStack(Items.IRON_SWORD), "48 плоти → железный меч"),
             new Offer(64, () -> new ItemStack(Items.CROSSBOW), "64 плоти → арбалет"),
             new Offer(72, () -> new ItemStack(ModItems.STEEL_SWORD.get()), "72 плоти → стальной меч"),
-            new Offer(96, () -> new ItemStack(ModItems.STEEL_INGOT.get(), 4), "96 плоти → 4 стальных слитка")
+            new Offer(96, () -> new ItemStack(ModItems.STEEL_INGOT.get(), 4), "96 плоти → 4 стальных слитка"),
+            new Offer(20, () -> new ItemStack(Items.ARROW, 16), "20 плоти → 16 стрел"),
+            new Offer(56, () -> new ItemStack(Items.SHIELD), "56 плоти → щит"),
+            new Offer(80, () -> new ItemStack(Items.IRON_AXE), "80 плоти → железный топор")
     };
 
     public static int getOfferCount() {

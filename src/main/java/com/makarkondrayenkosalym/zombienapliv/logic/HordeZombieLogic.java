@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.particles.ParticleTypes;
 import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -38,6 +40,7 @@ public final class HordeZombieLogic {
     public static final String HEAVY_TAG = "ZombieNaplivHeavy";
     public static final String RUNNER_TAG = "ZombieNaplivRunner";
     public static final String BREACHER_TAG = "ZombieNaplivBreacher";
+    public static final String BOMBER_TAG = "ZombieNaplivBomber";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
@@ -45,6 +48,7 @@ public final class HordeZombieLogic {
     private static final String BUILD_COUNT = "ZombieNaplivBuildCount";
     private static final String BUILD_COOLDOWN = "ZombieNaplivBuildCooldown";
     private static final String RANGED_COOLDOWN = "ZombieNaplivRangedCooldown";
+    private static final String BOMBER_FUSE = "ZombieNaplivBomberFuse";
 
 
     @SubscribeEvent
@@ -59,6 +63,9 @@ public final class HordeZombieLogic {
             return;
         }
 
+        if (tickBomber(zombie, level)) {
+            return;
+        }
         performRangedAttack(zombie);
         if (zombie.tickCount % 10 == 0) {
             reactToNoise(zombie, level);
@@ -67,6 +74,48 @@ public final class HordeZombieLogic {
         }
 
         tryBuildUpward(zombie, level);
+    }
+
+    /** Returns true while this zombie is acting as a suicide bomber. */
+    private static boolean tickBomber(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(BOMBER_TAG)) {
+            return false;
+        }
+        LivingEntity target = zombie.getTarget();
+        int fuse = zombie.getPersistentData().getInt(BOMBER_FUSE);
+        if (fuse <= 0) {
+            if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 18.0D
+                    || !zombie.hasLineOfSight(target)) {
+                return false;
+            }
+            fuse = 50;
+            zombie.getPersistentData().putInt(BOMBER_FUSE, fuse);
+            zombie.getNavigation().stop();
+            zombie.setGlowingTag(true);
+            zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.TNT_PRIMED,
+                    SoundSource.HOSTILE, 1.0F, 0.9F);
+        }
+        zombie.getNavigation().stop();
+        if (target != null && target.isAlive()) {
+            zombie.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        }
+        fuse--;
+        zombie.getPersistentData().putInt(BOMBER_FUSE, fuse);
+        if (fuse % 10 == 0 || fuse <= 5) {
+            zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.NOTE_BLOCK_HAT,
+                    SoundSource.HOSTILE, 0.8F, 1.5F + (50 - fuse) * 0.012F);
+        }
+        level.sendParticles(ParticleTypes.FLAME, zombie.getX(), zombie.getY() + 1.0D, zombie.getZ(),
+                3, 0.22D, 0.35D, 0.22D, 0.01D);
+        level.sendParticles(ParticleTypes.SMOKE, zombie.getX(), zombie.getY() + 1.0D, zombie.getZ(),
+                2, 0.18D, 0.25D, 0.18D, 0.005D);
+        if (fuse <= 0) {
+            // MOB explosion obeys the world's mobGriefing rule.
+            level.explode(zombie, zombie.getX(), zombie.getY(0.5D), zombie.getZ(),
+                    3.2F, Level.ExplosionInteraction.MOB);
+            zombie.discard();
+        }
+        return true;
     }
 
     private static void performRangedAttack(Zombie zombie) {

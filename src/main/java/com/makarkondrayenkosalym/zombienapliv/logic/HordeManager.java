@@ -221,17 +221,20 @@ public final class HordeManager {
         boolean runner = !leader && !heavy && night >= 5 && random.nextFloat() < Math.min(0.20F, 0.045F + night * 0.004F);
         boolean breacher = !leader && !heavy && !runner && night >= 8
                 && random.nextFloat() < Math.min(0.18F, 0.025F + night * 0.004F);
+        boolean bomber = !leader && !heavy && !runner && !breacher && night >= 5
+                && random.nextFloat() < Math.min(0.10F, 0.018F + night * 0.003F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.HEAVY_TAG, heavy);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.RUNNER_TAG, runner);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BREACHER_TAG, breacher);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.BOMBER_TAG, bomber);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             double nightSpeed = 0.23D + Math.min(0.17D, Math.max(0, night - 1) * 0.006D);
-            double roleSpeed = runner ? 1.42D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
+            double roleSpeed = runner ? 1.42D : bomber ? 1.16D : heavy ? 0.78D : (leader || breacher) ? 0.92D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
@@ -247,7 +250,7 @@ public final class HordeManager {
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
-        double maxHealth = leader ? 64.0D : heavy ? 40.0D : runner ? 18.0D
+        double maxHealth = leader ? 64.0D : heavy ? 40.0D : runner ? 18.0D : bomber ? 26.0D
                 : 20.0D + Math.min(15.0D, night * 0.60D);
         if (difficulty.equals("hard")) {
             maxHealth *= 1.12D;
@@ -266,7 +269,7 @@ public final class HordeManager {
             zombie.setCustomName(Component.literal("Вожак орды"));
             zombie.setCustomNameVisible(true);
             equipLeaderArmor(zombie, night);
-        } else if (!runner) {
+        } else if (!runner && !bomber) {
             equipArmor(zombie, night, elite, random);
         }
 
@@ -280,6 +283,11 @@ public final class HordeManager {
         } else if (heavy) {
             zombie.setCustomName(Component.literal("Громила"));
             zombie.setCustomNameVisible(true);
+        } else if (bomber) {
+            zombie.setCustomName(Component.literal("Подрывник"));
+            zombie.setCustomNameVisible(true);
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TNT));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         }
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
@@ -288,7 +296,7 @@ public final class HordeManager {
             zombie.setBaby(true);
         }
 
-        if (!leader) {
+        if (!leader && !bomber) {
             equipRangedWeapon(zombie, night, random);
         }
     }

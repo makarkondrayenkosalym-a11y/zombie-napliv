@@ -1,5 +1,13 @@
 # Development log
 
+## 0.2.2 — TNT bomber and expanded supply station
+
+- Added rare Bomber zombies from night 5. They visibly carry TNT, approach a nearby target, prime a 50-tick fuse with warning sounds and flame/smoke particles, then detonate in a 3.2-block-radius mob explosion. The explosion follows the world mobGriefing rule; the bomber is consumed.
+- Bomber chance scales gently with night and is capped at 10%; bombers have 26 HP, move faster than regular zombies, and do not spawn with ranged weapons or armor.
+- Expanded the H supply station to eight rotten-flesh offers: arrows, shield and iron axe added. Increased panel height and row spacing to fit the extra offers.
+- Mod version: 0.2.2. Build pending; in-game explosion balance, multiplayer and GUI fit still require playtesting.
+
+
 ## 0.2.1 — Siege alerts and leader rally aura
 
 - Added per-cluster horde arrival warnings to players within 128 blocks, including the night number and actual number of zombies spawned.
