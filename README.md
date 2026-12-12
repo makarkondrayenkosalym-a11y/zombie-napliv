@@ -53,6 +53,14 @@ The mod also includes more than 20 server-awarded advancements: first kill, Grom
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
+### Survivor equipment (0.4.0)
+
+- **Riot Shield** — 600 durability and the normal Minecraft shield block mechanic. It blocks frontal attacks and projectiles; craft it by reinforcing a regular shield with iron.
+- **Chainsaw** — a fast axe-like melee tool with 520 durability. It can cut wood and deals +2 damage to undead enemies. It is intentionally not an instant-kill weapon.
+- **Field Medkit** — restores 7 health points and removes Poison, Wither and Slowness. It is consumed on use, has a 5-second cooldown, and cannot be wasted at full health when no listed debuff is active.
+
+All three items are available from the Equipment tab and have crafting recipes. No extra library or TaCZ installation is required.
+
 In Creative mode, the singleplayer world owner or a dedicated-server operator can open the Settings tab to change horde activation, difficulty, size, wood breaking, stone breaching, dirt building and noise reaction. Settings are saved in the world and synchronized by the server.
 
 ## Commands
@@ -74,7 +82,7 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.3.0.jar`.
+JAR output: `build/libs/zombie_napliv-0.4.0.jar`.
 
 ## Testing notes
 
