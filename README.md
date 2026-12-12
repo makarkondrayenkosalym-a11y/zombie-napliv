@@ -15,12 +15,13 @@ A cooperative zombie-siege survival mod. The horde escalates night by night, tra
 ## Current gameplay
 
 - The first night begins the saved horde progression automatically.
-- Horde size grows with each night and is bounded by the common config.
-- Zombies gain movement speed and attack damage gradually.
+- Default horde: 10 zombies on night 1, +3 per night, maximum 60.
+- Zombies gain movement speed, follow range, attack damage, and health gradually.
 - Baby zombies, armor variants, heavy zombies (up to 40 HP), bow users, and crossbow users appear increasingly often.
 - Iron equipment becomes common in later nights; diamond-equipped elites are rare.
 - Ranged zombies fire real vanilla arrows.
 - Horde zombies can react to sprinting, player-caused damage, and player-owned projectiles.
+- Nearby horde zombies can share targets and focus on the same threat.
 - Zombies can break a small whitelist of wooden blocks. They do not mine containers, machines, or arbitrary building blocks.
 - From night 15, a very rare stone-breach attempt is allowed. Stone takes much longer than wood.
 - From night 3, zombies can build a limited dirt pillar while jumping into a blocked route. The height limit increases over time.
@@ -46,14 +47,14 @@ Commands require permission level 2 (operator / cheats):
 
 After the first launch, edit `config/zombie_napliv-common.toml`.
 
-Important settings include automatic progression, base horde size, growth per night, maximum horde size, spawn distance, block breaking, and limited block building.
+Important settings include automatic progression, base horde size, growth per night, maximum horde size, spawn distance, block breaking, stone breaching, block building, and noise reactions.
 
 ## Build
 
 Requires Java 17 and Gradle 8.8.
 
 ```bash
-gradle --no-daemon build
+gradle --no-daemon clean build
 ```
 
 The distributable mod is produced in `build/libs/zombie_napliv-0.1.0.jar`.

@@ -3,14 +3,29 @@
 ## 0.1.0 — Foundation
 
 - Created a clean Forge 1.20.1 / Forge 47.2.0 project targeting Java 17.
-- Added persistent night progression and server commands.
-- Added controlled horde spawning around active players and nearby villagers.
-- Added progressive zombie attributes, equipment tiers, baby zombies, heavy variants, and ranged variants.
+- Added persistent night progression, automatic nightly horde spawning, and operator commands.
+- Added progressive horde size, zombie movement speed, follow range, attack damage, and health.
+- Added baby zombies, armor tiers, rare diamond elites, heavy variants up to 40 HP, bow users, and crossbow users.
 - Added server-side noise memory for sprinting, player-caused damage, and player-owned projectiles.
-- Added whitelisted wooden-block breaching, rare stone breaching from night 15, and capped dirt-pillar building.
-- Added GitHub Actions build and JAR artifact publishing.
-- Compatibility approach: no hard dependency or direct integration with Village Reputation.
+- Added horde target sharing, allow-listed wooden-block breaching, rare stone breaching from night 15, and capped dirt-block building attempts.
+- Added GitHub Actions ForgeGradle build and JAR artifact publishing.
+- Compatibility approach: no hard dependency or direct integration with Village Reputation; vanilla villagers and zombie entities are used.
 
-## Verification status
+## Balance defaults
 
-This first source revision is being built by GitHub Actions. A local ForgeGradle compile is not available in the preparation container, which has no outbound network access and no Gradle installation. Check CI before calling the JAR verified.
+- 10 zombies on the first night.
+- +3 zombies per night, capped at 60 by default.
+- Movement speed, follow range, attack damage, armor chance, and special variants increase with night number.
+- Stone/cobblestone breaching can begin at night 15 and is deliberately slow and rare.
+
+## Build and error history
+
+- CI runs #1–#3 failed during Java compilation because the Heightmap import used the wrong package.
+- Fixed the import to `net.minecraft.world.level.levelgen.Heightmap` in commit `c0e035eacac56091cd8761ee04f0bde57d55997a`.
+- CI run #4 succeeded on commit `c0e035eacac56091cd8761ee04f0bde57d55997a`: ForgeGradle compile/reobfuscation succeeded and the JAR artifact was uploaded.
+- Follow-up balance and noise-targeting changes were committed as `5a203eed533b49f10e3c4e5651091b7466f2e620`; CI run #5 was still in progress when this log was written.
+- The build artifact from CI run #4 is a valid compiled baseline, but it does not contain the later default-size and follow-range/noise changes.
+
+## Verification limits
+
+CI verifies source compilation and Forge reobfuscation, not an actual in-game survival session. Client/server startup, multiplayer synchronization, Village Reputation coexistence, and the block-building behavior still require playtesting in a copy of a world.
