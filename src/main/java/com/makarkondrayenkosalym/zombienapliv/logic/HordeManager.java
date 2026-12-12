@@ -42,7 +42,8 @@ public final class HordeManager {
         long worldDay = dayTime / 24000L;
         long timeOfDay = Math.floorMod(dayTime, 24000L);
 
-        if (timeOfDay < 13000L || timeOfDay >= 23000L) {
+        // Trigger as soon as vanilla allows sleeping, so an early bedtime cannot skip the horde.
+        if (timeOfDay < 12542L || timeOfDay >= 23000L) {
             return;
         }
 

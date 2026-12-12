@@ -8,17 +8,17 @@
 - Mod id: `zombie_napliv`
 - Mod version: `0.1.0`
 - Active branch: `feature/zombie-horde-foundation`
-- Do not merge to `main` unless the owner explicitly requests it.
+- Keep `main` unchanged unless the owner explicitly requests a merge.
 
-## Build status
+## Verified build
 - CI run #5 **passed** on gameplay source commit `5a203eed533b49f10e3c4e5651091b7466f2e620`: ForgeGradle compilation, reobfuscation, and JAR upload all succeeded.
 - Artifact ID: `16613974002`, artifact name: `zombie-napliv-forge-1.20.1`.
 - Built file: `zombie_napliv-0.1.0.jar` (31,695 bytes).
 - SHA-256: `ec4bda90b785958472f887d87eeed28c6c28247c07f9ec51bdab4712ac099ddf`.
-- Runs #6–#8 were documentation-only pushes and may still be completing.
-- A new gameplay-source improvement to dirt-pillar climbing is included in the latest working branch change; recheck the newest CI run before using a JAR built from that patch.
-- Initial CI runs #1–#3 failed due to a wrong Heightmap import. Fixed to `net.minecraft.world.level.levelgen.Heightmap` in commit `c0e035e...`.
-- The build #5 JAR has been inspected: it contains the mod main class, command/config/data/AI classes, and `META-INF/mods.toml` declaring Forge 47 and Minecraft 1.20.1. It does not contain the later dirt-climbing improvement.
+- That artifact predates the newer dirt-climbing and sleep-timing changes.
+- Initial CI runs #1–#3 failed due to a wrong Heightmap import; fixed to `net.minecraft.world.level.levelgen.Heightmap` in commit `c0e035e...`.
+- The dirt-climbing patch was committed as `a881a86e2d89cf7923c8ebd7fb46544d7c51fb23` and is in CI run #9.
+- A further small patch starts horde spawning at the earliest vanilla sleepable tick (12542), so players cannot skip the wave by sleeping as soon as night begins. Its build must be checked after this commit.
 
 ## Current implementation
 - Clean Forge project created from an empty repository.
@@ -51,7 +51,7 @@
 - GitHub Actions workflow: `.github/workflows/build.yml`; artifact name: `zombie-napliv-forge-1.20.1`.
 
 ## Suggested next tasks
-1. Check the newest CI run for the dirt-building code patch and download its artifact if successful.
+1. Check the newest CI run after the latest sleep-timing patch and download its artifact if successful.
 2. Launch the JAR in a Forge 1.20.1 test world with Village Reputation installed.
 3. Validate horde spawning, noise attraction, target sharing, ranged fire, wooden breaching, dirt building, and night-15 stone breaching.
 4. Check dedicated-server multiplayer and saved progression across restart.
