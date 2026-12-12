@@ -1,3 +1,12 @@
+## 0.4.0 — Survivor equipment
+
+- Added a Riot Shield with 600 durability using the vanilla shield blocking and rendering behavior.
+- Added a Chainsaw: a durable axe-like tool with improved close-combat speed and +2 damage against undead mobs.
+- Added a Field Medkit that heals 7 health points and cures Poison, Wither and Slowness; it has a 100-tick cooldown and is consumed only when it can help.
+- Added crafting recipes, creative-tab entries, Russian/English item names and Equipment-shop offers for all three items.
+- Kept the existing network protocol at 5; no new packets or entity registrations were introduced.
+- CI build and in-game checks: pending for this update.
+
 ## 0.3.0 — Apocalypse progression, large mutants, skeleton legions, balanced bounties and achievements
 
 - Reworked kill bounties for ordinary creatures: farm animals give 2 coins, villagers/traders 3, Pillagers 6, Vindicators 8, Evokers 14, Ravagers 25, and other hostile mobs have their own tiered values.
