@@ -1,6 +1,32 @@
-# Session handoff — Zombie Napliv 0.3.0 Apocalypse Progression
+# Session handoff — Zombie Napliv 0.4.0 Survivor Gear
 
-## Current 0.3.0 work (build pending)
+## Current 0.4.0 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.4.0-survivor-gear`, created from successful 0.3.0 head `59161b5d8f938a55f4972c0c9427087ddad430f0`.
+- Intended PR target: `feature/0.3.0-apocalypse-progression`. Do not merge to `main) unless the user explicitly asks.
+- Version: Forge 1.20.1 / Forge 47.2.0 / Java 17; mod version 0.4.0.
+- Added Riot Shield (`ShieldItem`, 600 durability), Chainsaw (`AxeItem`, 520 durability, +2 damage against undead), and Field Medkit (7 HP heal, cures Poison/Wither/Slowness, 100-tick cooldown, consumed only when useful).
+- All items registered through the existing `ModItems` DeferredRegister, added to creative tabs, Equipment shop and crafting recipes. Russian and English names included.
+- Network protocol remains 5; no new packets, custom entities, mixins or external dependencies.
+- No changes were made to horde spawning, progression, boss logic or existing coin persistence.
+- **Build status: SUCCESS** on code commit `3e2622649e53b87b35504638a367e083c68ef8bd`. GitHub Actions push run #83 (`49018245361`) and pull-request run #84 (`49018249170`) both completed successfully: Java 17, Gradle build, reobfuscation and JAR artifact upload. Artifact ID `16635767178`; JAR SHA-256 `68d4fc692318a358483c35dc8405e8847b8ba4bdcc6dedde4d677565ab3e81d2`. Runtime checks (actual in-game behavior and rendering) are still pending.
+
+## Required verification
+- [ ] Java 17 / Forge 47.2.0 clean build + reobfuscation + JAR artifact on latest branch head.
+- [ ] Verify all three items appear in creative tabs and both language files load.
+- [ ] Buy each item from Equipment tab; confirm exact price, one purchase, inventory/drop overflow behavior and coin deduction.
+- [ ] Riot Shield: test melee, arrows/projectiles, durability loss and offhand blocking.
+- [ ] Chainsaw: test mainhand hits against zombies/skeletons/giants and verify +2 damage only applies to direct player attacks with the chainsaw.
+- [ ] Chainsaw: test wood mining, durability, repair and held/inventory model.
+- [ ] Field Medkit: test 7 HP heal, Poison/Wither/Slowness removal, no consumption at full health, cooldown and survival/creative behavior.
+- [ ] Craft all three items; verify ingredients and recipe unlock.
+- [ ] Test singleplayer and dedicated-server client/server with matching 0.4.0 JARs.
+- [ ] Test in a copy of the world first. Do not treat successful CI compilation as proof of in-game behavior.
+
+## Previous 0.3.0 handoff and history
+
+
+## Historical 0.3.0 feature summary (CI build passed after the Giant AI import correction)
 - Base commit: df165335332b780ce324aec92cd6a63a5ab1ff8f (0.2.9 with successful CI). New branch: feature/0.3.0-apocalypse-progression. Do not modify or merge to main.
 - PR #3 is intended to target feature/0.2.9-mutant-horde-expansion after the branch commit is pushed.
 - Version bumped to 0.3.0; network protocol bumped to 5 because shop category numeric IDs were split/reordered.
@@ -14,8 +40,8 @@
 - Giant attributes are registered on the Forge mod bus. GiantBossLogic adds target/melee goals on EntityJoinLevelEvent and server-side stomp/knockback on LivingTick. Confirm it runs in both singleplayer and dedicated-server modes.
 - Files changed in current pending tree include HordeManager, HordeZombieLogic, HordeSavedData, CoinEconomy, GiantBossLogic (new), AchievementHandler (new), TaczMobWeaponLogic (clip sizes), SupplyExchange, HordeControlScreen, HordeHubScreen, ZombieNapliv, HordeNetwork, gradle.properties, 22 advancement JSON files, README, CHANGELOG, QA_0.3.0.
 
-## Required verification
-- [ ] Java 17 / Forge 47.2.0 clean build + reobfuscation + JAR upload on the latest head.
+## Historical 0.3.0 runtime verification still required
+- [x] Java 17 / Forge 47.2.0 clean build + reobfuscation + JAR upload on the 0.3.0 head.
 - [ ] Confirm EntityType.GIANT attributes exist on runtime; giant entities spawn with 12-block height, no wall/roof collision and are persistent.
 - [ ] Confirm GiantBossLogic gives Giants target/melee goals, boss stomp warning, area damage and knockback.
 - [ ] Confirm one random giant Gromila max per player cluster; 20/40/60/80/100 milestones spawn once each and saved marker survives restarts.

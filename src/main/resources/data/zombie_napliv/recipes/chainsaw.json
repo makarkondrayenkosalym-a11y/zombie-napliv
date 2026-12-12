@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ICI", "IRI", " S "],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "C": {"item": "minecraft:chain"},
+    "R": {"item": "minecraft:redstone"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"item": "zombie_napliv:chainsaw", "count": 1}
+}
