@@ -33,7 +33,6 @@ public final class HordeZombieLogic {
     private static final String BUILD_COUNT = "ZombieNaplivBuildCount";
     private static final String BUILD_COOLDOWN = "ZombieNaplivBuildCooldown";
     private static final String RANGED_COOLDOWN = "ZombieNaplivRangedCooldown";
-    private static final String START_Y = "ZombieNaplivStartY";
 
 
     @SubscribeEvent
@@ -46,10 +45,6 @@ public final class HordeZombieLogic {
 
         if (!(zombie.level() instanceof ServerLevel level)) {
             return;
-        }
-
-        if (!zombie.getPersistentData().contains(START_Y)) {
-            zombie.getPersistentData().putInt(START_Y, zombie.blockPosition().getY());
         }
 
         performRangedAttack(zombie);
@@ -267,20 +262,39 @@ public final class HordeZombieLogic {
         }
 
         int built = zombie.getPersistentData().getInt(BUILD_COUNT);
-        int startY = zombie.getPersistentData().getInt(START_Y);
-        if (built >= maxBlocks || zombie.getY() < startY + 1.05D || zombie.getDeltaMovement().y < 0.10D) {
+        if (built >= maxBlocks) {
             return;
         }
 
-        BlockPos below = zombie.blockPosition().below();
-        BlockPos support = below.below();
-        if (!level.isEmptyBlock(below)
+        BlockPos feet = zombie.blockPosition();
+        BlockPos support = feet.below();
+        double dx = zombie.getTarget().getX() - zombie.getX();
+        double dz = zombie.getTarget().getZ() - zombie.getZ();
+        Direction towardTarget = Direction.getNearest(dx, 0.0D, dz);
+        BlockPos frontFeet = feet.relative(towardTarget);
+        BlockPos frontHead = frontFeet.above();
+
+        boolean blockedAhead = level.getBlockState(frontFeet).isSolidRender(level, frontFeet)
+                || level.getBlockState(frontHead).isSolidRender(level, frontHead);
+
+        if (!blockedAhead
+                || !level.isEmptyBlock(feet)
+                || level.getBlockEntity(feet) != null
                 || !level.getBlockState(support).isSolidRender(level, support)
-                || !level.getBlockState(below.above()).isAir()) {
+                || !level.isEmptyBlock(feet.above())
+                || !level.isEmptyBlock(feet.above(2))) {
             return;
         }
 
-        if (level.setBlock(below, Blocks.DIRT.defaultBlockState(), 3)) {
+        // Build directly beneath the feet, then step onto the new dirt block.
+        // The per-night cap prevents endless towers while allowing a real climb from flat ground.
+        if (level.setBlock(feet, Blocks.DIRT.defaultBlockState(), 3)) {
+            zombie.setPos(zombie.getX(), feet.getY() + 1.0D, zombie.getZ());
+            zombie.setDeltaMovement(
+                    zombie.getDeltaMovement().x,
+                    0.0D,
+                    zombie.getDeltaMovement().z
+            );
             zombie.getPersistentData().putInt(BUILD_COUNT, built + 1);
             zombie.getPersistentData().putInt(BUILD_COOLDOWN, 35);
         }
