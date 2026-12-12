@@ -13,8 +13,9 @@
 - Added a TACZ Attachments shop tab with inexpensive optics, red dots, suppressors, and extended magazines. Items are delivered as actual TaCZ attachment stacks and can be installed with TaCZ's refit interface.
 - Expanded the shop to five categories using two compact tab rows; existing pagination and mouse-wheel navigation are retained.
 - TaCZ content IDs and item/API contracts were checked against the public 1.20.1 default-pack source. Custom gun packs can still have different IDs.
-- CI #43 / run 49001751549 passed: Java 17 Gradle build, Forge reobfuscation and artifact upload succeeded.
-- Artifact ID 16628018082; JAR 83,064 bytes; SHA-256 27b83eef297b97fa3216dfbe5ce6ba3f92b92067390b5b8cc4503cee5b639375. ZIP/JAR integrity checks passed; updated horde, saved data, trade, screen and command classes are present.
+- Fixed a final state-isolation edge case: manual /horde spawn no longer overwrites the saved automatic night-wave spawn count.
+- Final CI #45 / run 49002408132 passed: Java 17 Gradle build, Forge reobfuscation and artifact upload succeeded for the final code commit.
+- Artifact ID 16629305053; JAR 83,046 bytes; SHA-256 0470ca6a1784973a4358e120ce423507110332204ac90129df98046023ec7693. ZIP/JAR integrity checks passed; updated horde, SavedData, shop, screen and command classes are present.
 - In-game and TACZ runtime validation pending.
 
 

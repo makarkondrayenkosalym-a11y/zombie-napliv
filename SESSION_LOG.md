@@ -17,6 +17,7 @@
 - Existing compatibility recovery for 0.2.5 worlds with a consumed zero-spawn night is retained.
 - TACZ prices lowered; added M700, AWM (ai_awp), M107, their matching ammo (.30-06, .338, .50 BMG), and the dedicated inexpensive attachments category (sights/scopes, suppressors, extended magazines).
 - TACZ attachment item stacks use the actual tacz:attachment registry item and IAttachment.setAttachmentId via reflection, keeping TACZ optional.
+- Manual /horde spawn now leaves the saved automatic horde count unchanged, so a failed manual test cannot re-arm or duplicate the current night's scheduled main wave.
 - Shop has five categories in a two-row compact layout; five-offer pagination and mouse wheel paging retained.
 - CI and artifact generation pending. In-game validation pending.
 
@@ -59,9 +60,10 @@
 11. Test multiplayer and co-existence with TACZ and Village Reputation in a copied world.
 
 ## 0.2.7 verification
-- CI #43 / run ID 49001751549 passed: Java 17 setup, Gradle build, Forge reobfuscation and artifact upload all succeeded for code commit 5858c697b7f575adbcfbe9c6646fa603c60ea846.
-- Artifact ID 16628018082; JAR file zombie_napliv-0.2.7.jar, 83,064 bytes; SHA-256 27b83eef297b97fa3216dfbe5ce6ba3f92b92067390b5b8cc4503cee5b639375.
-- Artifact ZIP size 75,543 bytes; ZIP SHA-256 472f9867a6eb8ad5da7b67430c92397e2ed1f6f3284067fabb80a37ed928aeb8. ZIP and JAR integrity checks passed; HordeManager, HordeSavedData, SupplyExchange, HordeControlScreen and HordeCommands classes are present. javap inspection confirmed compiled reinforcement timer and TACZ attachment factory methods.
+- Final CI #45 / run ID 49002408132 passed for final code commit b8b281fe2a35599faad32d2307deb4b54b504a30: Java 17 setup, Gradle build, Forge reobfuscation and artifact upload all succeeded.
+- Final artifact ID 16629305053; JAR file zombie_napliv-0.2.7.jar, 83,046 bytes; SHA-256 0470ca6a1784973a4358e120ce423507110332204ac90129df98046023ec7693.
+- Artifact ZIP size 75,509 bytes; ZIP SHA-256 b208e62c6c56adf9814f769261686b506b620bceaf081002c20ae60084019267. ZIP and JAR integrity checks passed.
+- Verified that HordeManager, HordeSavedData, SupplyExchange, HordeControlScreen and HordeCommands classes are present. javap inspection confirmed reinforcement timer fields/methods, persistent SavedData timestamp API and TACZ attachment factory. Final manual /horde spawn no longer overwrites LastHordeSize from the automatic night wave.
 - In-game tests still required: observe initial wave plus repeated reinforcements across a full night; verify no reinforcements after dawn or after sleeping; restart mid-night and confirm timer resumes without an immediate duplicate wave; verify separate player clusters; test TACZ M700/AWM/M107 ammo compatibility and attachment refit UI.
 
 ## 0.2.6 verification
@@ -71,10 +73,10 @@
 - If /horde status is available, check lastSpawn and doMobSpawning.
 
 ## Latest fully verified artifact
-- 0.2.7 JAR from code commit 5858c697b7f575adbcfbe9c6646fa603c60ea846, Actions run #43 / run ID 49001751549; artifact ID 16628018082.
-- File: zombie_napliv-0.2.7.jar; 83,064 bytes.
-- SHA-256: 27b83eef297b97fa3216dfbe5ce6ba3f92b92067390b5b8cc4503cee5b639375.
-- ZIP and JAR integrity checks passed; expected compiled classes are present. CI passed. In-game behavior/TACZ playtest still outstanding.
+- 0.2.7 JAR from final code commit b8b281fe2a35599faad32d2307deb4b54b504a30, Actions run #45 / run ID 49002408132; artifact ID 16629305053.
+- File: zombie_napliv-0.2.7.jar; 83,046 bytes.
+- SHA-256: 0470ca6a1784973a4358e120ce423507110332204ac90129df98046023ec7693.
+- ZIP/JAR integrity checks passed; expected compiled classes, reinforcement timer/SavedData and TACZ attachment factory are present. CI passed. In-game behavior/TACZ playtest still outstanding.
 
 - 0.2.6 JAR from final code commit 4a0ed38b430b7523b75dcd37920939b007cf8f25, Actions run #40 / run ID 49000568089; artifact ID 16628206574.
 - File: zombie_napliv-0.2.6.jar; 80,944 bytes.
@@ -92,5 +94,5 @@
 - Java 17 / Gradle 8.8.
 - Command: gradle --no-daemon clean build.
 - Expected output: build/libs/zombie_napliv-0.2.7.jar.
-- Latest code commit: 5858c697b7f575adbcfbe9c6646fa603c60ea846; CI #43 passed.
+- Latest code commit: b8b281fe2a35599faad32d2307deb4b54b504a30; CI #45 passed.
 - Current branch: feature/0.2.7-nightly-reinforcements-tacz-shop. Never push to main.
