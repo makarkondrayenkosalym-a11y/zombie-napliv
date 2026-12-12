@@ -9,8 +9,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class HordeControlScreen extends Screen {
-    private static final int PANEL_WIDTH = 560;
-    private static final int PANEL_HEIGHT = 286;
+    private static final int MAX_PANEL_WIDTH = 560;
+    private static final int MAX_PANEL_HEIGHT = 286;
     private static final int OFFERS_PER_PAGE = 5;
 
     private int category = SupplyExchange.CATEGORY_EQUIPMENT;
@@ -18,6 +18,14 @@ public final class HordeControlScreen extends Screen {
 
     public HordeControlScreen() {
         super(Component.literal("Zombie Napliv — Supply Station"));
+    }
+
+    private int panelWidth() {
+        return Math.min(MAX_PANEL_WIDTH, Math.max(320, width - 12));
+    }
+
+    private int panelHeight() {
+        return Math.min(MAX_PANEL_HEIGHT, Math.max(220, height - 12));
     }
 
     @Override
@@ -38,23 +46,41 @@ public final class HordeControlScreen extends Screen {
 
     private void rebuildButtons() {
         clearWidgets();
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
+        int panelWidth = panelWidth();
+        int left = (width - panelWidth) / 2;
+        int top = (height - panelHeight()) / 2;
 
-        addRenderableWidget(Button.builder(Component.literal("Снаряжение"), button ->
+        int[] tabWidths = {92, 58, 96, 110, 68};
+        String[] tabLabels = {"Снаряжение", "Броня", "TACZ: оружие", "TACZ: патроны", "Закрыть"};
+        int totalTabsWidth = 0;
+        for (int tabWidth : tabWidths) {
+            totalTabsWidth += tabWidth;
+        }
+        totalTabsWidth += 4 * (tabWidths.length - 1);
+        int tabX = left + (panelWidth - totalTabsWidth) / 2;
+
+        addRenderableWidget(Button.builder(Component.literal(tabLabels[0]), button ->
                 setCategory(SupplyExchange.CATEGORY_EQUIPMENT))
-                .bounds(left + 10, top + 29, 108, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Броня"), button ->
+                .bounds(tabX, top + 29, tabWidths[0], 20).build());
+        tabX += tabWidths[0] + 4;
+
+        addRenderableWidget(Button.builder(Component.literal(tabLabels[1]), button ->
                 setCategory(SupplyExchange.CATEGORY_ARMOR))
-                .bounds(left + 122, top + 29, 78, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("TACZ: оружие"), button ->
+                .bounds(tabX, top + 29, tabWidths[1], 20).build());
+        tabX += tabWidths[1] + 4;
+
+        addRenderableWidget(Button.builder(Component.literal(tabLabels[2]), button ->
                 setCategory(SupplyExchange.CATEGORY_TACZ_WEAPONS))
-                .bounds(left + 204, top + 29, 112, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("TACZ: патроны"), button ->
+                .bounds(tabX, top + 29, tabWidths[2], 20).build());
+        tabX += tabWidths[2] + 4;
+
+        addRenderableWidget(Button.builder(Component.literal(tabLabels[3]), button ->
                 setCategory(SupplyExchange.CATEGORY_TACZ_AMMO))
-                .bounds(left + 320, top + 29, 126, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
-                .bounds(left + PANEL_WIDTH - 80, top + 29, 70, 20).build());
+                .bounds(tabX, top + 29, tabWidths[3], 20).build());
+        tabX += tabWidths[3] + 4;
+
+        addRenderableWidget(Button.builder(Component.literal(tabLabels[4]), button -> onClose())
+                .bounds(tabX, top + 29, tabWidths[4], 20).build());
 
         boolean taczCategory = category == SupplyExchange.CATEGORY_TACZ_WEAPONS
                 || category == SupplyExchange.CATEGORY_TACZ_AMMO;
@@ -69,20 +95,21 @@ public final class HordeControlScreen extends Screen {
             int y = top + 59 + (offer - start) * 28;
             addRenderableWidget(Button.builder(Component.literal("Купить"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.TradeRequestC2S(category, offerId)))
-                    .bounds(left + 450, y, 96, 22).build());
+                    .bounds(left + panelWidth - 108, y, 96, 22).build());
         }
 
+        int centerX = left + panelWidth / 2;
         if (page > 0) {
             addRenderableWidget(Button.builder(Component.literal("← Назад"), button -> {
                 page--;
                 rebuildButtons();
-            }).bounds(left + 190, top + 218, 82, 20).build());
+            }).bounds(centerX - 94, top + 207, 82, 20).build());
         }
         if (page + 1 < pageCount()) {
             addRenderableWidget(Button.builder(Component.literal("Вперёд →"), button -> {
                 page++;
                 rebuildButtons();
-            }).bounds(left + 288, top + 218, 92, 20).build());
+            }).bounds(centerX + 12, top + 207, 92, 20).build());
         }
     }
 
@@ -104,11 +131,14 @@ public final class HordeControlScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE8101722);
-        graphics.fill(left, top, left + PANEL_WIDTH, top + 3, 0xFFB88A42);
-        graphics.renderOutline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF6B7785);
+        int panelWidth = panelWidth();
+        int panelHeight = panelHeight();
+        int left = (width - panelWidth) / 2;
+        int top = (height - panelHeight) / 2;
+
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xE8101722);
+        graphics.fill(left, top, left + panelWidth, top + 3, 0xFFB88A42);
+        graphics.renderOutline(left, top, panelWidth, panelHeight, 0xFF6B7785);
         graphics.drawCenteredString(font, "ZOMBIE NAPLIV — ПОЛЕВАЯ СТАНЦИЯ",
                 width / 2, top + 9, 0xFFF2E5C8);
 
@@ -124,19 +154,21 @@ public final class HordeControlScreen extends Screen {
             int count = SupplyExchange.getOfferCount(category);
             int start = page * OFFERS_PER_PAGE;
             int end = Math.min(count, start + OFFERS_PER_PAGE);
+            int descriptionMaxWidth = panelWidth - 145;
             for (int offer = start; offer < end; offer++) {
                 int row = offer - start;
                 String description = SupplyExchange.getOfferDescription(category, offer);
-                graphics.drawString(font, description, left + 18, top + 65 + row * 28,
+                String visibleText = font.plainSubstrByWidth(description, descriptionMaxWidth);
+                graphics.drawString(font, visibleText, left + 18, top + 65 + row * 28,
                         0xFFE2E5E8, false);
             }
             graphics.drawCenteredString(font,
                     "Страница " + (page + 1) + " / " + pageCount() + "  •  листай кнопками или колёсиком мыши",
-                    width / 2, top + 225, 0xFFFFD18A);
+                    width / 2, top + 231, 0xFFFFD18A);
         }
 
         graphics.drawString(font, "Оплата: гнилая плоть. H — магазин; J — хаб.",
-                left + 18, top + PANEL_HEIGHT - 19, 0xFFB0B7C0, false);
+                left + 18, top + panelHeight - 14, 0xFFB0B7C0, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
