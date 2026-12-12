@@ -7,6 +7,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -113,6 +117,9 @@ public final class HordeManager {
 
             data.setCurrentNight(night);
             data.setLastHordeSize(spawned);
+            for (ServerPlayer player : overworld.players()) {
+                AchievementHandler.awardWaveMilestones(player, night);
+            }
             data.setLastTriggeredDay(worldDay);
             data.setLastReinforcementGameTime(gameTime);
             nextAttemptGameTime = 0L;
@@ -245,19 +252,30 @@ public final class HordeManager {
         RandomSource random = level.random;
         HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
         int spawned = 0;
+        int regularGiantBrutes = 0;
 
         for (int i = 0; i < size; i++) {
-            BlockPos spawnPos = findSpawnPosition(level, center, random);
+            Mob mob = createHordeMob(level, night, random);
+            if (mob == null) {
+                continue;
+            }
+            // One roaming Giant Gromila per player cluster; milestone bosses
+            // are spawned separately below. Prevents a wave full of 12-block mobs.
+            if (mob instanceof Giant && regularGiantBrutes >= 1) {
+                mob = EntityType.ZOMBIE.create(level);
+                if (mob == null) {
+                    continue;
+                }
+            }
+
+            BlockPos spawnPos = mob instanceof Giant giant
+                    ? findLargeSpawnPosition(level, center, random, giant)
+                    : findSpawnPosition(level, center, random);
             if (spawnPos == null) {
                 continue;
             }
 
-            Zombie zombie = EntityType.ZOMBIE.create(level);
-            if (zombie == null) {
-                continue;
-            }
-
-            zombie.moveTo(
+            mob.moveTo(
                     spawnPos.getX() + 0.5D,
                     spawnPos.getY(),
                     spawnPos.getZ() + 0.5D,
@@ -265,17 +283,231 @@ public final class HordeManager {
                     0.0F
             );
 
-            if (!level.noCollision(zombie)) {
+            if (!level.noCollision(mob)) {
                 continue;
             }
 
-            configureHordeZombie(zombie, night, data.getDifficulty(), random);
-            if (level.addFreshEntity(zombie)) {
+            if (mob instanceof Zombie zombie) {
+                configureHordeZombie(zombie, night, data.getDifficulty(), random);
+            } else if (mob instanceof Giant giant) {
+                configureGiantBrute(giant, night);
+            } else {
+                configureHordeSkeleton(mob, night, random);
+            }
+
+            if (level.addFreshEntity(mob)) {
                 spawned++;
+                if (mob instanceof Giant && !mob.getPersistentData().getBoolean(HordeZombieLogic.FINAL_BOSS_TAG)) {
+                    regularGiantBrutes++;
+                }
             }
         }
 
+        // Every twentieth wave brings one huge siege giant. The saved marker
+        // prevents reinforcements or a server restart from duplicating it.
+        if (night >= 20 && night % 20 == 0 && data.getLastGiantWaveSpawned() < night
+                && spawnMilestoneGiant(level, center, night, random, data)) {
+            spawned++;
+        }
+
         return spawned;
+    }
+
+    private static Mob createHordeMob(ServerLevel level, int night, RandomSource random) {
+        // Rare oversized Gromilas join the ordinary zombie mix from night 8.
+        float giantBruteChance = night < 8 ? 0.0F : Math.min(0.10F, 0.015F + (night - 8) * 0.0012F);
+        if (DefaultAttributes.hasSupplier(EntityType.GIANT)
+                && random.nextFloat() < giantBruteChance) {
+            Giant giant = EntityType.GIANT.create(level);
+            if (giant != null) {
+                return giant;
+            }
+        }
+
+        float skeletonChance = night >= 50 ? 0.28F : night >= 20 ? 0.19F : night >= 8 ? 0.12F : 0.0F;
+        if (random.nextFloat() < skeletonChance) {
+            EntityType<? extends Mob> skeletonType;
+            if (night >= 40 && random.nextFloat() < 0.28F) {
+                skeletonType = EntityType.WITHER_SKELETON;
+            } else if (night >= 20 && random.nextFloat() < 0.42F) {
+                skeletonType = EntityType.STRAY;
+            } else {
+                skeletonType = EntityType.SKELETON;
+            }
+            Mob skeleton = skeletonType.create(level);
+            if (skeleton != null) {
+                return skeleton;
+            }
+        }
+        return EntityType.ZOMBIE.create(level);
+    }
+
+    private static void configureGiantBrute(Giant giant, int wave) {
+        giant.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
+        giant.getPersistentData().putBoolean(HordeZombieLogic.GIANT_TAG, true);
+        giant.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, wave);
+        giant.setCustomName(Component.literal(wave >= 35 ? "ГРОМИЛА-БОЕЦ" : "ГРОМИЛА-ГИГАНТ"));
+        giant.setCustomNameVisible(true);
+        giant.setPersistenceRequired();
+        giant.setCanPickUpLoot(false);
+
+        double maxHealth = Math.min(420.0D, 150.0D + wave * 2.4D);
+        setAttribute(giant, Attributes.MAX_HEALTH, maxHealth);
+        setAttribute(giant, Attributes.ATTACK_DAMAGE, 14.0D + wave * 0.22D);
+        setAttribute(giant, Attributes.MOVEMENT_SPEED, 0.16D + Math.min(0.05D, wave * 0.0005D));
+        setAttribute(giant, Attributes.ARMOR, 10.0D + Math.min(16.0D, wave * 0.18D));
+        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, 3.0D + Math.min(7.0D, wave * 0.08D));
+        setAttribute(giant, Attributes.KNOCKBACK_RESISTANCE, 0.85D);
+        setAttribute(giant, Attributes.FOLLOW_RANGE, 64.0D);
+        giant.setHealth((float) maxHealth);
+
+        Item chestplate = wave >= 60 ? Items.DIAMOND_CHESTPLATE : Items.IRON_CHESTPLATE;
+        giant.setItemSlot(EquipmentSlot.CHEST, new ItemStack(chestplate));
+        giant.setDropChance(EquipmentSlot.CHEST, 0.0F);
+        giant.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+        giant.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    private static void configureHordeSkeleton(Mob skeleton, int night, RandomSource random) {
+        boolean wither = skeleton.getType() == EntityType.WITHER_SKELETON;
+        boolean stray = skeleton.getType() == EntityType.STRAY;
+        skeleton.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
+        skeleton.getPersistentData().putBoolean(HordeZombieLogic.SKELETON_TAG, true);
+        skeleton.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, night);
+
+        String name = wither ? "Костяной рыцарь" : stray ? "Скелет-стужник" : "Скелет-стрелок";
+        skeleton.setCustomName(Component.literal(name));
+        skeleton.setCustomNameVisible(true);
+        skeleton.setPersistenceRequired();
+
+        double maxHealth = wither ? Math.min(110.0D, 35.0D + night * 0.75D)
+                : stray ? Math.min(75.0D, 26.0D + night * 0.42D)
+                : Math.min(60.0D, 22.0D + night * 0.30D);
+        setAttribute(skeleton, Attributes.MAX_HEALTH, maxHealth);
+        setAttribute(skeleton, Attributes.ATTACK_DAMAGE, wither ? 8.0D + night * 0.12D : 2.5D + night * 0.08D);
+        setAttribute(skeleton, Attributes.MOVEMENT_SPEED, 0.25D + Math.min(0.12D, night * 0.0012D));
+        skeleton.setHealth((float) maxHealth);
+
+        Item weapon = wither ? (night >= 60 ? Items.NETHERITE_SWORD : Items.IRON_SWORD) : Items.BOW;
+        skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapon));
+        skeleton.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+
+        if (night >= 18 && random.nextFloat() < 0.48F) {
+            Item helmet = night >= 60 ? Items.DIAMOND_HELMET : Items.IRON_HELMET;
+            skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+            skeleton.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        }
+        if (wither && night >= 50) {
+            skeleton.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+            skeleton.setDropChance(EquipmentSlot.CHEST, 0.0F);
+        }
+    }
+
+    private static boolean spawnMilestoneGiant(ServerLevel level, Vec3 center, int wave,
+                                                RandomSource random, HordeSavedData data) {
+        if (!DefaultAttributes.hasSupplier(EntityType.GIANT)) {
+            return false;
+        }
+
+        Giant giant;
+        try {
+            giant = EntityType.GIANT.create(level);
+        } catch (RuntimeException exception) {
+            return false;
+        }
+        if (giant == null) {
+            return false;
+        }
+
+        BlockPos spawnPos = findLargeSpawnPosition(level, center, random, giant);
+        if (spawnPos == null) {
+            return false;
+        }
+
+        giant.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
+                random.nextFloat() * 360.0F, 0.0F);
+        boolean finalBoss = wave >= 100;
+        giant.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
+        giant.getPersistentData().putBoolean(HordeZombieLogic.GIANT_TAG, true);
+        giant.getPersistentData().putBoolean(HordeZombieLogic.FINAL_BOSS_TAG, finalBoss);
+        giant.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, wave);
+        giant.setCustomName(Component.literal(finalBoss ? "КОЛОСС ОРДЫ"
+                : wave >= 80 ? "Громила-предвестник"
+                : wave >= 60 ? "Осадный разрушитель"
+                : wave >= 40 ? "Бронированный гигант"
+                : "ГРОМИЛА-ТАНК"));
+        giant.setCustomNameVisible(true);
+        giant.setPersistenceRequired();
+        giant.setCanPickUpLoot(false);
+
+        double maxHealth = finalBoss ? 2400.0D : 280.0D + wave * 7.0D;
+        double attackDamage = finalBoss ? 48.0D : 17.0D + wave * 0.38D;
+        double movementSpeed = finalBoss ? 0.31D : 0.17D + wave * 0.0007D;
+        double armorValue = finalBoss ? 28.0D : 12.0D + wave * 0.18D;
+        setAttribute(giant, Attributes.MAX_HEALTH, maxHealth);
+        setAttribute(giant, Attributes.ATTACK_DAMAGE, attackDamage);
+        setAttribute(giant, Attributes.MOVEMENT_SPEED, movementSpeed);
+        setAttribute(giant, Attributes.ARMOR, armorValue);
+        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, finalBoss ? 12.0D : 4.0D + wave * 0.06D);
+        setAttribute(giant, Attributes.KNOCKBACK_RESISTANCE, 1.0D);
+        setAttribute(giant, Attributes.FOLLOW_RANGE, 80.0D);
+        giant.setHealth((float) maxHealth);
+
+        giant.setItemSlot(EquipmentSlot.MAINHAND,
+                new ItemStack(finalBoss ? Items.NETHERITE_AXE : Items.IRON_AXE));
+        giant.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        Item armor = finalBoss || wave >= 80 ? Items.NETHERITE_CHESTPLATE
+                : wave >= 40 ? Items.DIAMOND_CHESTPLATE : Items.IRON_CHESTPLATE;
+        giant.setItemSlot(EquipmentSlot.CHEST, new ItemStack(armor));
+        giant.setDropChance(EquipmentSlot.CHEST, 0.0F);
+
+        if (!level.addFreshEntity(giant)) {
+            return false;
+        }
+
+        data.setLastGiantWaveSpawned(wave);
+        String warning = finalBoss
+                ? "[Zombie Napliv] ФИНАЛЬНЫЙ БОСС! КОЛОСС ОРДЫ ВЫШЕЛ НА ОХОТУ!"
+                : "[Zombie Napliv] ОПАСНОСТЬ! Появился огромный " + giant.getCustomName().getString() + ".";
+        for (ServerPlayer player : level.players()) {
+            player.sendSystemMessage(Component.literal(warning));
+        }
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,
+                giant.getX(), giant.getY() + 0.5D, giant.getZ(), 8, 1.2D, 0.6D, 1.2D, 0.04D);
+        return true;
+    }
+
+    private static void setAttribute(Mob giant, net.minecraft.world.entity.ai.attributes.Attribute attribute,
+                                     double value) {
+        AttributeInstance instance = giant.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+
+    private static BlockPos findLargeSpawnPosition(ServerLevel level, Vec3 center,
+                                                    RandomSource random, Giant giant) {
+        int minRadius = Math.min(HordeConfig.MIN_SPAWN_RADIUS.get(), HordeConfig.MAX_SPAWN_RADIUS.get());
+        int maxRadius = Math.max(HordeConfig.MIN_SPAWN_RADIUS.get(), HordeConfig.MAX_SPAWN_RADIUS.get());
+
+        for (int attempt = 0; attempt < 160; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            int radius = minRadius + random.nextInt(Math.max(1, maxRadius - minRadius + 1));
+            int x = (int) Math.floor(center.x + Math.cos(angle) * radius);
+            int z = (int) Math.floor(center.z + Math.sin(angle) * radius);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y <= level.getMinBuildHeight() + 12) {
+                continue;
+            }
+            giant.moveTo(x + 0.5D, y, z + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+            BlockPos groundPos = new BlockPos(x, y - 1, z);
+            if (level.getBlockState(groundPos).getFluidState().isEmpty()
+                    && level.getBlockState(groundPos).isSolidRender(level, groundPos)
+                    && level.noCollision(giant)) {
+                return new BlockPos(x, y, z);
+            }
+        }
+        return null;
     }
 
     private static BlockPos findSpawnPosition(ServerLevel level, Vec3 center, RandomSource random) {
@@ -379,7 +611,7 @@ public final class HordeManager {
             double roleSpeed = runner ? 1.42D : hunter ? 1.55D : shadow ? 1.42D
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
-                    : tank ? 0.58D : heavy ? 0.78D : medic ? 0.92D : frost ? 0.90D : 1.0D;
+                    : tank ? 0.48D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
@@ -392,15 +624,17 @@ public final class HordeManager {
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
-            double roleDamage = leader ? 1.45D : tank ? 1.65D : berserker ? 1.60D
+            double roleDamage = leader ? 1.45D : tank ? 1.82D : berserker ? 1.60D
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
                     : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
-        double maxHealth = leader ? 64.0D : tank ? 88.0D : shield ? 52.0D : berserker ? 46.0D
-                : heavy ? 40.0D : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
+        double maxHealth = leader ? 76.0D
+                : tank ? Math.min(280.0D, 100.0D + night * 2.2D)
+                : shield ? 52.0D : berserker ? 46.0D
+                : heavy ? 70.0D + Math.min(80.0D, night * 0.9D) : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
                 : medic ? 30.0D : acid ? 30.0D : leaper ? 30.0D : flyer ? 26.0D
                 : pyro ? 28.0D : shadow ? 26.0D : runner ? 18.0D : bomber ? 26.0D
                 : screamer ? 32.0D : spitter ? 25.0D
@@ -410,8 +644,9 @@ public final class HordeManager {
         } else if (difficulty.equals("easy")) {
             maxHealth *= 0.90D;
         }
-        maxHealth = leader ? Math.min(84.0D, maxHealth)
-                : tank ? Math.min(96.0D, maxHealth)
+        maxHealth = leader ? Math.min(110.0D, maxHealth)
+                : tank ? Math.min(300.0D, maxHealth)
+                : heavy ? Math.min(170.0D, maxHealth)
                 : shield ? Math.min(60.0D, maxHealth)
                 : berserker ? Math.min(54.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
@@ -447,7 +682,7 @@ public final class HordeManager {
                 equipArmor(zombie, night, elite, random);
             }
             if (heavy) {
-                zombie.setCustomName(Component.literal("Громила"));
+                zombie.setCustomName(Component.literal(night >= 30 ? "Громила-боец" : "Громила"));
             } else if (runner) {
                 zombie.setCustomName(Component.literal("Бегун"));
             } else if (breacher) {
@@ -515,6 +750,24 @@ public final class HordeManager {
                 || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
+            zombie.getPersistentData().putBoolean(HordeZombieLogic.SMALL_TAG, true);
+            zombie.setCustomName(Component.literal("Мелкий заражённый"));
+            zombie.setCustomNameVisible(true);
+
+            AttributeInstance smallHealth = zombie.getAttribute(Attributes.MAX_HEALTH);
+            if (smallHealth != null) {
+                double healthValue = Math.min(18.0D, Math.max(12.0D, smallHealth.getBaseValue() * 0.72D));
+                smallHealth.setBaseValue(healthValue);
+                zombie.setHealth((float) healthValue);
+            }
+            AttributeInstance smallSpeed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (smallSpeed != null) {
+                smallSpeed.setBaseValue(smallSpeed.getBaseValue() * 1.28D);
+            }
+            AttributeInstance smallDamage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
+            if (smallDamage != null) {
+                smallDamage.setBaseValue(smallDamage.getBaseValue() * 0.78D);
+            }
         }
 
         if (!leader && !tank && !bomber && !screamer && !spitter && !flyer && !pyro) {
@@ -532,9 +785,11 @@ public final class HordeManager {
     }
 
     private static void equipTankArmor(Zombie zombie, int night) {
-        Item[] armor = night >= 30
-                ? new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET}
-                : new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
+        Item[] armor = night >= 60
+                ? new Item[]{Items.NETHERITE_BOOTS, Items.NETHERITE_LEGGINGS, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_HELMET}
+                : night >= 30
+                    ? new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET}
+                    : new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
         EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
         for (int i = 0; i < slots.length; i++) {
             zombie.setItemSlot(slots[i], new ItemStack(armor[i]));
@@ -543,9 +798,11 @@ public final class HordeManager {
     }
 
     private static void equipLeaderArmor(Zombie zombie, int night) {
-        Item[] armor = night >= 20
-                ? new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET}
-                : new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
+        Item[] armor = night >= 80
+                ? new Item[]{Items.NETHERITE_BOOTS, Items.NETHERITE_LEGGINGS, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_HELMET}
+                : night >= 20
+                    ? new Item[]{Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_HELMET}
+                    : new Item[]{Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
         EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
         for (int i = 0; i < slots.length; i++) {
             zombie.setItemSlot(slots[i], new ItemStack(armor[i]));
@@ -607,40 +864,58 @@ public final class HordeManager {
             return;
         }
 
-        // TaCZ is optional. When installed, use its real gun API and projectile
-        // entities; without it, preserve the old vanilla bow/crossbow behavior.
+        // TaCZ is optional. Later waves introduce more disciplined gun crews:
+        // snipers hold distance, shotgunners breach close lanes, and machine guns
+        // become increasingly common without replacing the melee horde.
         if (night >= 8 && random.nextFloat() < 0.70F) {
             float loadout = random.nextFloat();
             String gunId;
             boolean automatic;
             int magazine;
 
-            if (night >= 25 && loadout < 0.07F) {
+            float minigunChance = night < 25 ? 0.0F
+                    : Math.min(0.20F, 0.07F + (night - 25) * 0.0015F);
+            if (night >= 25 && loadout < minigunChance) {
                 gunId = "minigun";
                 automatic = true;
                 magazine = 60;
-            } else if (night >= 21 && loadout < 0.19F) {
-                gunId = "pkm";
+            } else if (night >= 35 && loadout < 0.20F) {
+                String[] snipers = night >= 70
+                        ? new String[]{"m107", "m95", "mrad", "ai_awp"}
+                        : new String[]{"m700", "svd", "kar98", "mk14"};
+                gunId = snipers[random.nextInt(snipers.length)];
+                automatic = false;
+                magazine = 10;
+            } else if (night >= 25 && loadout < 0.34F) {
+                String[] shotguns = {"m870", "m1014", "spas_12", "aa12"};
+                gunId = shotguns[random.nextInt(shotguns.length)];
+                automatic = gunId.equals("aa12");
+                magazine = 8;
+            } else if (night >= 21 && loadout < 0.46F) {
+                String[] machineGuns = {"pkm", "rpk"};
+                gunId = machineGuns[random.nextInt(machineGuns.length)];
                 automatic = true;
                 magazine = 75;
-            } else if (night >= 18 && loadout < 0.32F) {
-                gunId = "m249";
+            } else if (night >= 18 && loadout < 0.58F) {
+                String[] machineGuns = {"m249", "fn_evolys"};
+                gunId = machineGuns[random.nextInt(machineGuns.length)];
                 automatic = true;
                 magazine = 75;
-            } else if (night >= 15 && loadout < 0.54F) {
-                String[] submachineGuns = {"p90", "hk_mp5a5", "hk_mp7a1", "uzi", "tec_9"};
+            } else if (night >= 15 && loadout < 0.74F) {
+                String[] submachineGuns = {"p90", "hk_mp5a5", "hk_mp7a1", "uzi", "tec_9", "ump45", "vector45"};
                 gunId = submachineGuns[random.nextInt(submachineGuns.length)];
                 automatic = true;
-                magazine = 40;
-            } else if (night >= 13 && loadout < 0.72F) {
-                String[] rifles = {"ak47", "m4a1", "ak12", "mk18"};
+                magazine = 30;
+            } else if (night >= 13 && loadout < 0.88F) {
+                String[] rifles = {"ak47", "m4a1", "ak12", "mk18", "fn_fal", "aug", "g36k", "hk416d", "scar_h"};
                 gunId = rifles[random.nextInt(rifles.length)];
                 automatic = true;
                 magazine = 30;
             } else {
-                String[] pistols = {"glock_17", "m1911", "p320", "deagle", "m9a4"};
+                String[] pistols = {"glock_17", "m1911", "p320", "deagle", "m9a4", "b93r", "cz75", "hk_mk23"};
                 gunId = pistols[random.nextInt(pistols.length)];
-                automatic = false;
+                // The default TaCZ CZ-75 pack entry is full-auto only.
+                automatic = gunId.equals("cz75");
                 magazine = 15;
             }
 

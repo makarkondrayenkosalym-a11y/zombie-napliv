@@ -1,0 +1,22 @@
+{
+  "parent": "zombie_napliv:first_blood",
+  "display": {
+    "icon": {
+      "item": "minecraft:gold_block"
+    },
+    "title": {
+      "text": "Богатей"
+    },
+    "description": {
+      "text": "Накопи 5000 коинов одновременно."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

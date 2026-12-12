@@ -7,22 +7,23 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 ## Compatibility
 
 - No dependency on Village Reputation or other content mods.
-- Uses vanilla Zombie entities, vanilla equipment/projectiles and Forge networking.
-- Horde behavior applies only to zombies spawned by Zombie Napliv.
+- Uses vanilla Zombie, Skeleton, Stray, Wither Skeleton and Giant entities, vanilla equipment/projectiles and Forge networking.
+- Horde behavior applies only to mobs spawned by Zombie Napliv.
 - No mixins, coremods, entity replacement or villager-class modifications.
 - Install the same mod version on the server and every connecting client.
 
 ## Gameplay
 
 - Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
-- Zombies gain speed, follow range, damage and health over time.
-- Horde types include normal and armored zombies, heavy Gromilas, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks and Leaders, plus ten new mutants.
+- Zombies gain speed, follow range, damage and health over time. Tanks grow to several hundred health, while large Gromila brutes use the giant model and a heavy stomp.
+- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks and Leaders, plus ten mutants. Skeleton archers, Strays and Wither Skeleton knights also join the later waves.
 - New roles: Leaper (jumps into combat), Frost (slows on hit), Acid (poisons at range), Medic (heals nearby horde members), Shieldbearer (high damage resistance), Pyro (fires burning arrows), Electric (short-range stun pulse), Shadow (brief invisibility), Flying Archer (hovers and shoots bows), and Berserker (rages at low health).
 - Unlocks: Leaper night 6; Frost night 8; Acid night 9; Medic night 10; Shieldbearer night 11; Pyro night 12; Electric night 13; Shadow night 15; Flying Archer night 16; Berserker night 18.
 - The Flying Archer is still a vanilla Zombie entity: it uses server-side no-gravity movement, keeps a controlled hover distance from its target, and attacks with ordinary arrows. No extra entity or animation dependency is required.
+- Every twentieth wave adds a unique giant siege enemy. Wave 20 brings a Giant Tank, waves 40–80 escalate its armor and health, and wave 100 introduces the 2,400-health Colossus with a heavy area stomp. Giant spawns are saved per world so reinforcements/restarts do not duplicate the milestone boss.
 - Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
 - A warning is sent to players near the village when a horde arrives; later-night assaults use a more urgent warning.
-- Bow and crossbow zombies fire vanilla arrows. When TaCZ 1.20.1 is installed on both server and clients, additional horde gunners use real TaCZ pistols, SMGs, rifles, machine guns and rare miniguns; without TaCZ, the mod safely falls back to vanilla bows/crossbows.
+- Bow and crossbow zombies fire vanilla arrows. When TaCZ 1.20.1 is installed on both server and clients, later-wave gunners use real TaCZ pistols, SMGs, rifles, shotguns, sniper rifles, machine guns and rare miniguns; without TaCZ, the mod safely falls back to vanilla bows/crossbows.
 - Zombies react to walking, sprinting, sneaking, combat and player projectiles.
 - Nearby horde members share targets; zombies attack villagers as the default siege objective unless a recent player noise draws them away.
 - Approved wooden blocks can be breached. At night 15+, Breachers, Tanks, Heavy zombies and Berserkers can deliberately break a safe whitelist of stone blocks faster; ordinary horde members only gain stone breaching at night 28+. Ores, obsidian, containers and bedrock are excluded.
@@ -33,19 +34,22 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 Press **H** by default to open the field supply station. Change the key in Options → Controls → Zombie Napliv. The station has separate tabs for equipment, armor, food, TaCZ weapons, ammunition, attachments and heavy weapons.
 
-Earn personal coins for kills: every ordinary mob gives 1 coin, every zombie gives 3 coins, and stronger horde variants give 5–30 coins depending on role and night strength. The balance is saved to each player's data and survives death.
+Earn personal coins for kills. Rewards now depend on the creature and the wave:
+- Cow, pig, sheep, chicken or rabbit → 2 coins
+- Villager or wandering trader → 3 coins
+- Pillager → 6 coins; Vindicator → 8; Evoker → 14; Ravager → 25
+- Ordinary horde zombie starts at 3 coins and gains +1 every five waves.
+- Wave 20 Tank or milestone Giant → 85 coins; later Tanks and giants pay more. The wave-100 Colossus pays 1,000 coins.
 
-Every shop category uses coins. Example prices:
-- 30 TACZ rounds → 100 coins
-- Club → 35 coins; Iron Sword → 90 coins; Crossbow → 110 coins
+The H shop has separate tabs for Pistols, SMGs, Rifles, Shotguns, Snipers, Machine Guns and Heavy Weapons, alongside Equipment, Armor, Food, Ammo and Attachments.
+- Club → 20 coins; Iron Sword → 90 coins; Crossbow → 110 coins
 - Full Iron Armor set → 650 coins
-- TACZ pistols → 300–480 coins; SMGs/assault rifles → 550–720 coins
-- Shotguns → 450–760 coins; machine gun M249 → 1,250 coins
-- Sniper rifles → 500–1,400 coins
-- Heavy TaCZ tab: M249, PKM, RPK, FN Evolys, M320, RPG-7 and minigun (2,200 coins)
-- Food: bread, cooked meat, baked potatoes, carrots, salmon, pumpkin pies, golden carrots, honey bottles, stew and golden apples
-- Ammunition also includes 4.6×30, .308 and 40 mm
-- Optics, suppressors and extended magazines → 25–40 coins
+- Machine Guns: M249 → 1,250 coins; RPK → 1,450; PKM → 1,600; FN Evolys → 1,500
+- Heavy Weapons: Minigun → 2,200 coins; M320 → 1,150; RPG-7 → 1,850
+- Food includes bread, cooked meat, baked potatoes, carrots, salmon, pumpkin pies, golden carrots, honey bottles, stew and golden apples.
+- Ammunition includes 4.6×30, .308 and 40 mm; optics, suppressors and extended magazines remain inexpensive.
+
+The mod also includes more than 20 server-awarded advancements: first kill, Gromila/Tank/giant/Colossus kills, skeleton variants, gunner kills, 100/500 kills, coin milestones, first purchase and wave 5/10/20/50/100.
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
@@ -70,7 +74,7 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.2.9.jar`.
+JAR output: `build/libs/zombie_napliv-0.3.0.jar`.
 
 ## Testing notes
 

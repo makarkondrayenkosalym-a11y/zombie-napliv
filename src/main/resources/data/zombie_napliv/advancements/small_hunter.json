@@ -1,0 +1,22 @@
+{
+  "parent": "zombie_napliv:first_blood",
+  "display": {
+    "icon": {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    "title": {
+      "text": "Мелкий, да злой"
+    },
+    "description": {
+      "text": "Победи мелкого заражённого из орды."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "zombie_napliv:first_blood",
+  "display": {
+    "icon": {
+      "item": "minecraft:crossbow"
+    },
+    "title": {
+      "text": "Разоружить стрелка"
+    },
+    "description": {
+      "text": "Убей зомби, вооружённого огнестрельным оружием TaCZ."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

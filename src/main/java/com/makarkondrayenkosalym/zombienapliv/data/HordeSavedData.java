@@ -8,6 +8,8 @@ public final class HordeSavedData extends SavedData {
     private static final String DATA_NAME = "zombie_napliv_horde";
     private int currentNight;
     private int lastHordeSize;
+    // Last 20-wave giant milestone successfully added to the world.
+    private int lastGiantWaveSpawned;
     // 0 = automatic progression; 1..100 = manually selected horde strength level.
     private int powerOverride;
     private long lastTriggeredDay = -1L;
@@ -29,6 +31,7 @@ public final class HordeSavedData extends SavedData {
         HordeSavedData data = new HordeSavedData();
         data.currentNight = Math.max(0, tag.getInt("CurrentNight"));
         data.lastHordeSize = Math.max(0, tag.getInt("LastHordeSize"));
+        data.lastGiantWaveSpawned = Math.max(0, tag.getInt("LastGiantWaveSpawned"));
         data.powerOverride = Math.max(0, Math.min(100, tag.getInt("PowerOverride")));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
         data.lastReinforcementGameTime = tag.contains("LastReinforcementGameTime")
@@ -50,6 +53,7 @@ public final class HordeSavedData extends SavedData {
     public CompoundTag save(CompoundTag tag) {
         tag.putInt("CurrentNight", currentNight);
         tag.putInt("LastHordeSize", lastHordeSize);
+        tag.putInt("LastGiantWaveSpawned", lastGiantWaveSpawned);
         tag.putInt("PowerOverride", powerOverride);
         tag.putLong("LastTriggeredDay", lastTriggeredDay);
         tag.putLong("LastReinforcementGameTime", lastReinforcementGameTime);
@@ -67,6 +71,11 @@ public final class HordeSavedData extends SavedData {
     public void setCurrentNight(int value) { currentNight = Math.max(0, value); setDirty(); }
     public int getLastHordeSize() { return lastHordeSize; }
     public void setLastHordeSize(int value) { lastHordeSize = Math.max(0, Math.min(100, value)); setDirty(); }
+    public int getLastGiantWaveSpawned() { return lastGiantWaveSpawned; }
+    public void setLastGiantWaveSpawned(int value) {
+        lastGiantWaveSpawned = Math.max(lastGiantWaveSpawned, Math.max(0, value));
+        setDirty();
+    }
     public int getPowerOverride() { return powerOverride; }
     public int getEffectivePowerLevel() {
         return powerOverride > 0 ? powerOverride : Math.min(100, Math.max(1, currentNight));
@@ -114,6 +123,7 @@ public final class HordeSavedData extends SavedData {
     public void resetProgress() {
         currentNight = 0;
         lastHordeSize = 0;
+        lastGiantWaveSpawned = 0;
         lastTriggeredDay = -1L;
         lastReinforcementGameTime = -1L;
         sizeOverride = 0;

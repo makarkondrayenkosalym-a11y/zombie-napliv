@@ -1,3 +1,19 @@
+## 0.3.0 — Apocalypse progression, large mutants, skeleton legions, balanced bounties and achievements
+
+- Reworked kill bounties for ordinary creatures: farm animals give 2 coins, villagers/traders 3, Pillagers 6, Vindicators 8, Evokers 14, Ravagers 25, and other hostile mobs have their own tiered values.
+- Horde zombie bounties now rise with the wave number. Normal horde zombies start at 3 and gain one coin every five waves; special roles scale above that.
+- Wave 20 Tank pays 85 coins; Tank and giant rewards grow in later waves. Every twentieth wave spawns one saved milestone Giant, with the wave-100 Colossus paying 1,000 coins.
+- Heavy Gromila zombies now have substantially more health and slower movement. Rare giant-model Gromila brutes can join from wave 8; a player cluster is capped at one roaming giant brute so the horde does not become a wall of oversized entities.
+- Every 20th wave brings a named giant milestone boss (20, 40, 60, 80, 100). The wave-100 Colossus has 2,400 health, high armor, heavy melee damage and a server-side area stomp with knockback. The giant AI/attributes are registered using Forge's 1.20.1 attribute event and custom goals.
+- Small infected remain baby zombies but now have a clear name, lower health and damage, higher speed, and their own bounty.
+- Later waves now add Skeleton Archers, Strays and Wither Skeleton knights with wave-scaled health/damage and better armor at later progression levels.
+- Expanded the Horde Hub to 31 progression entries, including giant Gromilas, skeleton tiers, milestone giants and the Colossus. Unlock levels are sorted to keep the next-unlock hint accurate.
+- Split the TaCZ shop into separate Pistols, SMGs, Rifles, Shotguns, Snipers, Machine Guns and Heavy Weapons tabs. The existing Equipment, Armor, Food, Ammo and Attachments tabs remain.
+- Added more default-pack TaCZ weapons. Heavy weapons now include Minigun, M320 and RPG-7, while machine guns are kept in their own category.
+- Reduced Club price from 35 to 20 coins. Added 22 unique advancements for first kill, special zombie kills, giant/Colossus kills, skeleton classes, TaCZ gunners, total kills, coin savings, purchases and wave milestones.
+- Bumped the network protocol to 5 because the shop category IDs changed. Server and clients must all use the 0.3.0 JAR.
+- Added per-world saved milestone-giant tracking so the same 20-wave boss cannot be duplicated by reinforcement groups or a server restart.
+- CI and in-game validation pending; see QA_0.3.0.md.
 ## 0.2.9 follow-up — TaCZ gunner AI, stone breaching, food and heavy weapons
 
 - Added optional reflection-based TaCZ mob shooter integration. Horde gunners draw and fire TaCZ's own server-authoritative kinetic bullets with pistols, SMGs, assault rifles, machine guns and rare miniguns. TaCZ enforces each gun's configured RPM; NPC magazines are initialized/refilled using the matching default-pack capacity. No hard TaCZ dependency was added; without TaCZ, armed mobs use vanilla bows/crossbows.
