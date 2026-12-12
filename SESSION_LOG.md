@@ -18,7 +18,7 @@
 - Removed the vanilla doMobSpawning gamerule check because horde entities are spawned directly by the mod, not by natural spawning.
 - If hordes are disabled, the night's trigger remains available so enabling the mod during that same night still works.
 - /horde status now shows lastSpawn and doMobSpawning for diagnostics.
-- Initial CI run #38 / run ID 49000097267 passed. A final same-night save-recovery compatibility change was added afterward; CI for that final commit is pending. In-game verification still pending.
+- Final CI #40 / run ID 49000568089 passed: Gradle build, Forge reobfuscation and JAR upload all succeeded for code commit 4a0ed38b430b7523b75dcd37920939b007cf8f25. Artifact ID 16628206574; JAR size 80,944 bytes; SHA-256 4d656df9655cd2397f2324c49e74f2fc0eb310ca309cec181c87477d5e970edf. ZIP and JAR integrity checks passed; HordeManager.class and HordeCommands.class are present. In-game verification still pending.
 
 ## 0.2.5 changes
 - Added new registered item zombie_napliv:club. It is a wooden SwordItem using Tiers.WOOD with attack damage argument 1 (2.0 final damage points) and vanilla wooden sword model.
@@ -49,15 +49,15 @@
 
 ## 0.2.6 verification
 - Source changes are on branch fix/0.2.6-horde-night-spawn.
-- CI and artifact generation are pending.
+- CI #40 passed and the JAR was downloaded and integrity-checked. In-game verification remains the only outstanding test.
 - Required in-game test: start or load an active night near a village with the vanilla doMobSpawning gamerule both true and false; verify the horde arrives, and confirm the warning/retry path by testing a location with no safe spawn surfaces.
 - If /horde status is available, check lastSpawn and doMobSpawning.
 
 ## Latest fully verified artifact
-- 0.2.6 JAR from Actions run #38 / run ID 49000097267; artifact ID 16627752575.
-- File: zombie_napliv-0.2.6.jar; 80,899 bytes.
-- SHA-256: 99ae56c33e9be27964a78b342e17537d123dd31395abf7b8696f26e869b8eb08.
-- ZIP and JAR integrity checks passed. Updated HordeManager.class and HordeCommands.class are present. CI passed; in-game behavior still needs confirmation.
+- 0.2.6 JAR from final code commit 4a0ed38b430b7523b75dcd37920939b007cf8f25, Actions run #40 / run ID 49000568089; artifact ID 16628206574.
+- File: zombie_napliv-0.2.6.jar; 80,944 bytes.
+- SHA-256: 4d656df9655cd2397f2324c49e74f2fc0eb310ca309cec181c87477d5e970edf.
+- CI passed; downloaded ZIP and JAR integrity checks passed. Updated HordeManager.class and HordeCommands.class are present. In-game behavior still needs confirmation.
 
 ## Previous artifact — 0.2.5
 - 0.2.5 JAR from Actions run #35 / run ID 48991903343; artifact ID 16624395972.
@@ -69,6 +69,6 @@
 ## Build
 - Java 17 / Gradle 8.8.
 - Command: gradle --no-daemon clean build.
-- Expected output: build/libs/zombie_napliv-0.2.5.jar.
-- Latest source commit: 5875122c96ee0d90ba731c72a27721eeef3843fb; CI #35 passed.
-- Active branch only: feature/zombie-horde-foundation. Never push to main.
+- Expected output: build/libs/zombie_napliv-0.2.6.jar.
+- Latest code commit: 4a0ed38b430b7523b75dcd37920939b007cf8f25; CI #40 passed.
+- Documentation handoff commit will follow this code commit on fix/0.2.6-horde-night-spawn. Never push to main.

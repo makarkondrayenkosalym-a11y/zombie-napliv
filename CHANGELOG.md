@@ -10,7 +10,8 @@
 - Removed the vanilla `doMobSpawning` gamerule gate: this mod's horde is explicitly spawned by the mod and now works even when natural mob spawning is disabled.
 - Disabling hordes no longer consumes that night's trigger; enabling them later in the same night can still start the wave.
 - `/horde status` now shows the last spawned horde count and the vanilla mob-spawning gamerule for diagnosis.
-- Initial build CI #38 passed; the final compatibility recovery change has been pushed and is awaiting its own CI run.
+- Final CI #40 / run 49000568089 passed: Gradle build, Forge reobfuscation and artifact upload succeeded.
+- Artifact ID 16628206574; JAR 80,944 bytes; SHA-256 4d656df9655cd2397f2324c49e74f2fc0eb310ca309cec181c87477d5e970edf. ZIP and JAR integrity checks passed; updated horde classes are present.
 - In-game validation pending.
 
 # Development log
