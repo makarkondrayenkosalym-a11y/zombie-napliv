@@ -47,7 +47,10 @@ public final class SupplyExchange {
             single(180, () -> new ItemStack(ModItems.STEEL_INGOT.get(), 4), "180 коинов → 4 стальных слитка"),
             single(25, () -> new ItemStack(Items.ARROW, 16), "25 коинов → 16 стрел"),
             single(80, () -> new ItemStack(Items.SHIELD), "80 коинов → щит"),
-            single(100, () -> new ItemStack(Items.IRON_AXE), "100 коинов → железный топор")
+            single(100, () -> new ItemStack(Items.IRON_AXE), "100 коинов → железный топор"),
+            single(350, () -> new ItemStack(ModItems.RIOT_SHIELD.get()), "350 коинов → усиленный щит бойца"),
+            single(650, () -> new ItemStack(ModItems.CHAINSAW.get()), "650 коинов → бензопила"),
+            single(95, () -> new ItemStack(ModItems.FIELD_MEDKIT.get()), "95 коинов → полевая аптечка")
     };
 
     private static final Offer[] ARMOR_OFFERS = new Offer[]{
