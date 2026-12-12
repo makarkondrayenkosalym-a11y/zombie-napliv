@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.ArrayList;
@@ -16,8 +17,16 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Lightweight, server-only sound memory for horde AI.
+ *
+ * Noise is intentionally an approximation rather than a global sound-event
+ * listener: it records player movement, combat and projectiles without
+ * subscribing to every sound emitted by every entity in the world.
+ */
 public final class HordeNoiseTracker {
     private static final List<Noise> NOISES = new ArrayList<>();
+    private static final int MAX_NOISE_EVENTS = 256;
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -25,12 +34,24 @@ public final class HordeNoiseTracker {
             return;
         }
 
-        if (!(event.player instanceof ServerPlayer player) || player.tickCount % 10 != 0) {
+        if (!(event.player instanceof ServerPlayer player) || player.tickCount % 10 != 0
+                || !player.onGround()) {
+            return;
+        }
+
+        // Do not create footsteps for a stationary player. Horizontal velocity
+        // is used instead of position polling, keeping this cheap on servers.
+        if (player.getDeltaMovement().horizontalDistanceSqr() < 0.0025D) {
             return;
         }
 
         if (player.isSprinting()) {
-            record(player, 14.0D, 36L);
+            record(player, 18.0D, 36L);
+        } else if (player.isCrouching()) {
+            // Sneaking is quieter, not completely silent.
+            record(player, 4.5D, 12L);
+        } else {
+            record(player, 9.0D, 20L);
         }
     }
 
@@ -42,7 +63,7 @@ public final class HordeNoiseTracker {
 
         Entity attacker = event.getSource().getEntity();
         if (attacker instanceof ServerPlayer player) {
-            record(player, 24.0D, 50L);
+            record(player, 26.0D, 50L);
         }
     }
 
@@ -58,14 +79,21 @@ public final class HordeNoiseTracker {
         }
     }
 
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppingEvent event) {
+        synchronized (NOISES) {
+            NOISES.clear();
+        }
+    }
+
     private static void record(ServerPlayer player, double radius, long duration) {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         synchronized (NOISES) {
             prune(now);
             NOISES.add(new Noise(level, player.getUUID(), player.position(), radius, now + duration));
-            if (NOISES.size() > 256) {
-                NOISES.subList(0, NOISES.size() - 256).clear();
+            if (NOISES.size() > MAX_NOISE_EVENTS) {
+                NOISES.subList(0, NOISES.size() - MAX_NOISE_EVENTS).clear();
             }
         }
     }
@@ -84,6 +112,7 @@ public final class HordeNoiseTracker {
                 if (noise.level != level) {
                     continue;
                 }
+
                 double distance = listenerPosition.distanceToSqr(noise.position);
                 if (distance <= noise.radius * noise.radius && distance < nearestDistance) {
                     nearest = noise;

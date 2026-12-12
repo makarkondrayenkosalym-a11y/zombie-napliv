@@ -1,5 +1,14 @@
 # Development log
 
+## 0.1.1 — Sound awareness hardening
+
+- Expanded noise awareness from sprint-only movement to walking, sprinting, combat and player-owned projectiles.
+- Sneaking produces a much smaller noise radius instead of being treated like normal walking.
+- Stationary players no longer create repeated footstep noise.
+- Added a hard cap on remembered noise events and clear the sound memory when the server stops.
+- Kept the sound tracker server-side and independent of Village Reputation.
+- No global sound-event interception was added; this is a controlled gameplay approximation.
+
 ## 0.1.0 — Foundation
 
 - Created a clean Forge 1.20.1 / Forge 47.2.0 project targeting Java 17.
@@ -26,13 +35,13 @@
 - CI runs #1–#3 failed during Java compilation because the Heightmap import used the wrong package.
 - Fixed the import to `net.minecraft.world.level.levelgen.Heightmap` in commit `c0e035eacac56091cd8761ee04f0bde57d55997a`.
 - CI run #4 succeeded on commit `c0e035eacac56091cd8761ee04f0bde57d55997a`.
-- CI run #5 succeeded on `5a203eed533b49f10e3c4e5651091b7466f2e620`: Java compilation, Forge reobfuscation, and JAR artifact upload all passed.
-- CI run #5 artifact ID: `16613974002`; artifact name: `zombie-napliv-forge-1.20.1`.
-- Build #5 JAR SHA-256: `ec4bda90b785958472f887d87eeed28c6c28247c07f9ec51bdab4712ac099ddf`. It predates the later dirt-climbing and dusk-trigger changes.
-- Dirt-climbing source improvement: commit `a881a86e2d89cf7923c8ebd7fb46544d7c51fb23`, CI run #9.
-- Dusk-trigger follow-up: start check in server START phase at 12000 ticks; newest CI run must verify it.
-- CI runs #6–#8 were documentation-only pushes.
+- CI run #5 succeeded on `5a203eed533b49f10e3c4e5651091b7466f2e620`.
+- CI run #9 succeeded with the dirt-climbing improvement.
+- CI run #10 succeeded with the pre-sleep timing changes.
+- CI run #11 succeeded on `09a63a4f7630814a35d5ca1f0035fa8e8d6eb0a3`; artifact ID `16614903652`, artifact name `zombie-napliv-forge-1.20.1`, SHA-256 `b8ddbf24516c7ce149a7593fb82d9167d38a8a9cdc6fffdc0c2a86e265c551fd`.
+- Previous known compilation error: incorrect Heightmap import; fixed and covered by later successful CI runs.
+- Current 0.1.1 sound-awareness patch must pass a new CI build before being considered compile-verified.
 
 ## Verification limits
 
-CI verifies source compilation and Forge reobfuscation, not an actual in-game survival session. Client/server startup, multiplayer synchronization, Village Reputation coexistence, and the block-building behavior still require playtesting in a copy of a world.
+CI verifies source compilation and Forge reobfuscation, not an actual in-game survival session. Client/server startup, multiplayer synchronization, Village Reputation coexistence, and AI behavior still require playtesting in a copy of a world.

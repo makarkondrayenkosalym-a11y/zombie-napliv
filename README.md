@@ -20,7 +20,7 @@ A cooperative zombie-siege survival mod. The horde escalates night by night, tra
 - Baby zombies, armor variants, heavy zombies (up to 40 HP), bow users, and crossbow users appear increasingly often.
 - Iron equipment becomes common in later nights; diamond-equipped elites are rare.
 - Ranged zombies fire real vanilla arrows.
-- Horde zombies can react to sprinting, player-caused damage, and player-owned projectiles.
+- Horde zombies can react to footsteps, sprinting, sneaking, player-caused damage, and player-owned projectiles. Sneaking is quieter than walking or sprinting.
 - Nearby horde zombies can share targets and focus on the same threat.
 - Zombies can break a small whitelist of wooden blocks. They do not mine containers, machines, or arbitrary building blocks.
 - From night 15, a very rare stone-breach attempt is allowed. Stone takes much longer than wood.

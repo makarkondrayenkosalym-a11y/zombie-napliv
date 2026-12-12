@@ -6,53 +6,58 @@
 - Forge: 47.2.0
 - Java: 17
 - Mod id: `zombie_napliv`
-- Mod version: `0.1.0`
+- Current development version: 0.1.1 (sound-awareness patch pending CI)
+- Last fully build-verified version: 0.1.0 on commit `09a63a4f7630814a35d5ca1f0035fa8e8d6eb0a3`
 - Active branch: `feature/zombie-horde-foundation`
-- Keep `main` unchanged unless the owner explicitly requests it.
+- Never modify `main` unless the owner explicitly requests it.
 
-## Verified build
-- CI run #5 **passed** on gameplay source commit `5a203eed533b49f10e3c4e5651091b7466f2e620`: ForgeGradle compilation, reobfuscation, and JAR upload all succeeded.
-- Artifact ID: `16613974002`, artifact name: `zombie-napliv-forge-1.20.1`.
-- Built file: `zombie_napliv-0.1.0.jar` (31,695 bytes).
-- SHA-256: `ec4bda90b785958472f887d87eeed28c6c28247c07f9ec51bdab4712ac099ddf`.
-- That artifact predates the newer dirt-climbing and dusk-trigger changes.
-- Initial CI runs #1–#3 failed due to a wrong Heightmap import; fixed to `net.minecraft.world.level.levelgen.Heightmap` in commit `c0e035e...`.
-- Dirt-climbing change is in commit `a881a86e2d89cf7923c8ebd7fb46544d7c51fb23`; CI run #9 checks this revision.
-- Latest follow-up starts the horde at dusk (12000 ticks) on `TickEvent.ServerTickEvent` START, before sleep-skipping can advance the day. Check the newest CI run before using a JAR with this timing fix.
+## Latest verified build (0.1.0)
+- CI run #11 passed: Java 17, Gradle setup, ForgeGradle build/reobfuscation, and artifact upload.
+- Commit: `09a63a4f7630814a35d5ca1f0035fa8e8d6eb0a3`.
+- Artifact ID: `16614903652`.
+- Artifact name: `zombie-napliv-forge-1.20.1`.
+- Artifact SHA-256: `b8ddbf24516c7ce149a7593fb82d9167d38a8a9cdc6fffdc0c2a86e265c551fd`.
+- This build contains the dirt climb improvement and dusk start at server START phase / 12000 ticks.
+- CI does not prove in-game behavior or compatibility. No real client/server gameplay test has been completed.
 
 ## Current implementation
-- Clean Forge project created from an empty repository.
-- No dependency on Village Reputation. Uses standard Minecraft Zombie and Villager entities; no mixins, coremods, entity replacement, villager-class modifications, or direct integration.
-- Automatic horde progression once per overworld night; saved through `SavedData`.
-- Default horde: 10 zombies on night 1, +3 per night, max 60.
-- Zombies progressively gain movement speed, follow range, attack damage, and health.
-- Baby zombies; partial/full armor tiers; rare diamond armor; heavy variants up to 40 HP.
-- Some bow and crossbow zombies fire vanilla arrows.
-- Server-side noise events track sprinting, player-caused damage, and player-owned projectile creation. Recent noise can override the zombie's current target.
-- Nearby tagged horde zombies share a target.
-- Wooden block breaking is allow-listed (logs, planks, doors, trapdoors, fences and gates); block entities and arbitrary modded blocks are avoided.
-- Very rare cobblestone/stone/cobbled-deepslate breaking is enabled from night 15, and takes much longer.
-- Dirt building starts at night 3. Latest patch places dirt beneath a blocked zombie and raises it onto the new block; per-zombie limit is 1 block from night 3, 2 from night 7, 3 from night 10, and 4 from night 15.
-- Commands (permission level 2): `/horde status`, `/horde start`, `/horde stop`, `/horde reset`, `/horde night <n>`, `/horde size <n|auto>`, `/horde difficulty <easy|normal|hard>`, `/horde spawn`.
+- Automatic horde progression once per overworld day at dusk; SavedData persists night, enabled state, difficulty and size override.
+- First horde 10 zombies; +3 per night; default max 60.
+- Zombies gain movement speed, follow range, attack damage and health with night progression.
+- Baby zombies, armor tiers, rare diamond equipment, heavy variants up to 40 HP, bows and crossbows.
+- Vanilla arrows are fired by horde ranged zombies.
+- Noise system currently being upgraded: walking/sprinting/sneaking, player damage and player-owned projectiles; latest patch is not yet CI verified.
+- Nearby horde zombies share targets.
+- Wood breaking whitelist: logs, planks, doors, trapdoors, fences and gates. Block entities are protected.
+- Rare stone/cobblestone/cobbled deepslate breach from night 15.
+- Dirt climbing starts night 3: 1 block; night 7: 2; night 10: 3; night 15: 4.
+- No direct dependency or modifications to Village Reputation; vanilla Zombie and Villager entities only.
+- Commands (permission 2): `/horde status`, `/horde start`, `/horde stop`, `/horde reset`, `/horde night <n>`, `/horde size <n|auto>`, `/horde difficulty <easy|normal|hard>`, `/horde spawn`.
 
-## Important limitations / test items
-- CI proves ForgeGradle compilation and reobfuscation only. The mod has not been launched in a real client or dedicated server in this session.
-- Must test alongside Village Reputation in a copied world, both single-player/LAN and dedicated-server multiplayer.
-- The "sound" system currently approximates noise through sprinting, player hits, and player-owned projectile creation. It is not a listener for every Minecraft sound event.
-- Target-sharing is a first tactical layer, not a fully simulated squad/commander AI.
-- New dirt-pillar logic needs in-game validation against flat walls and multiple wall heights; adjust placement if mobs clip, suffocate, or fail to step forward.
-- Test block damage whitelist carefully; ensure no containers or modded blocks are affected.
-- Confirm horde size/FPS; tune config after real gameplay.
+## Current code change — 0.1.1 sound-awareness patch
+- Updated `HordeNoiseTracker.java`.
+- Walking creates moderate noise (radius 9, duration 20 ticks).
+- Sprinting creates louder noise (radius 18, duration 36 ticks).
+- Sneaking creates quiet noise (radius 4.5, duration 12 ticks).
+- Stationary players do not emit movement noise.
+- Combat and player-owned projectiles remain loud noise sources.
+- Noise event list remains capped at 256 and is cleared on ServerStoppingEvent to avoid retaining old ServerLevel references.
+- New patch uses player horizontal movement velocity, only while grounded, sampled every 10 ticks.
+- Must check CI compilation, especially Forge event imports and MC 1.20.1 Vec3.horizontalDistanceSqr() mapping.
 
-## Commands / settings
-- Default config is generated at `config/zombie_napliv-common.toml`.
-- Build: `gradle --no-daemon clean build` with Java 17 and Gradle 8.8.
-- Output: `build/libs/zombie_napliv-0.1.0.jar`.
-- GitHub Actions workflow: `.github/workflows/build.yml`; artifact name: `zombie-napliv-forge-1.20.1`.
+## Known technical limitations / next quality tasks
+1. Noise is an approximation, not a universal Minecraft sound listener.
+2. Horde AI currently shares targets but has no proper squad roles / flanking or path obstruction memory.
+3. Block breaking only checks a few cardinal blocks in front of the target direction; improve path obstruction selection and prevent unrelated wall damage.
+4. Dirt climbing uses a teleport step onto a placed block; validate no clipping/suffocation and that it works against multi-block walls.
+5. The extra `HordeRangedAttackGoal.java` appears unused because ranged fire is implemented directly in `HordeZombieLogic`; remove the dead class after confirming no references.
+6. Ranged attacks need playtesting for aim, fire rate, friendly fire and server performance.
+7. Spawn positions need playtesting near real villages, water, roofs, caves and multiplayer player clusters.
+8. Test horde size/FPS, persistence across restart, LAN/dedicated multiplayer, and coexistence with Village Reputation in a copied world.
 
-## Suggested next tasks
-1. Check the newest CI run after the dusk-trigger change and download the latest artifact if successful.
-2. Launch the JAR in a Forge 1.20.1 test world with Village Reputation installed.
-3. Validate horde spawning, noise attraction, target sharing, ranged fire, wooden breaching, dirt building, and night-15 stone breaching.
-4. Check dedicated-server multiplayer and saved progression across restart.
-5. Tune balance and AI based on observed behavior; add regression tests / startup checks before public distribution.
+## Build
+- Java 17, Gradle 8.8.
+- `gradle --no-daemon clean build`.
+- JAR output: `build/libs/zombie_napliv-0.1.0.jar` (update version when release version changes).
+- GitHub Actions workflow: `.github/workflows/build.yml`.
+- Keep CHANGELOG.md and this file updated after each code update with version, branch, commit, CI status, errors, and unfinished work.
