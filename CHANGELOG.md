@@ -1,3 +1,13 @@
+## 0.2.8 — Personal coin economy and expanded horde roles
+
+- Added a persistent per-player coin balance. Coins survive death and are stored in player data.
+- Kill rewards: ordinary mobs 1 coin; ordinary zombies 3; stronger horde zombies pay more based on role (Runner 5, Bomber/Breacher 7, Screamer/Spitter 8, Heavy 9, Hunter 10+, Leader 25+, Tank 22+), with a small bonus for later nights.
+- The H supply station now displays the live coin balance and every equipment, armor, TACZ weapon, ammo and attachment purchase uses coins instead of rotten flesh.
+- Rebalanced the catalog for steady progression: standard 30-round ammo bundles cost 100 coins; inexpensive attachments cost 25–40; core equipment costs 25–180; TACZ firearms cost 300–950; armor sets cost 180–1,200.
+- Added two special horde roles without replacing existing behavior: Hunter (night 9+, fast/high damage) and Tank (night 14+, slow, 88 HP, full iron armor; diamond armor from night 30).
+- Updated the Horde Hub unlock list to show both new roles. Existing night progression, reinforcement timing, spawn retry logic and TACZ compatibility are retained.
+- CI build and in-game validation pending.
+
 # Development log
 
 ## 0.2.7 — Night-long horde reinforcements and expanded TACZ exchange
