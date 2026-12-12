@@ -4,7 +4,7 @@
 - Repository: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv
 - Minecraft 1.20.1 / Forge 47.2.0 / Java 17
 - Mod id: zombie_napliv
-- Active branch: feature/zombie-horde-foundation. Keep main unchanged.
+- Stable baseline branch: feature/zombie-horde-foundation. Active fix branch: fix/0.2.6-horde-night-spawn. Keep main unchanged.
 - Development version: 0.2.6.
 - Starting head for 0.2.5: 11286778ebbdf2d4277c2e77f6ca950fb7a96acc (0.2.4, CI #33 passed).
 - Main feature commit: 77b220c890177142636dd4d986461e8e3e801d9a. UI scaling fix: 5875122c96ee0d90ba731c72a27721eeef3843fb.
@@ -17,7 +17,7 @@
 - Removed the vanilla doMobSpawning gamerule check because horde entities are spawned directly by the mod, not by natural spawning.
 - If hordes are disabled, the night's trigger remains available so enabling the mod during that same night still works.
 - /horde status now shows lastSpawn and doMobSpawning for diagnostics.
-- Version: 0.2.6. CI and in-game testing pending.
+- CI run #38 / run ID 49000097267 passed: Gradle build, Forge reobfuscation and JAR upload all succeeded. Artifact ID 16627752575; JAR size 80,899 bytes; SHA-256 99ae56c33e9be27964a78b342e17537d123dd31395abf7b8696f26e869b8eb08. ZIP and JAR integrity checks passed; HordeManager.class and HordeCommands.class are present. In-game verification still pending.
 
 ## 0.2.5 changes
 - Added new registered item zombie_napliv:club. It is a wooden SwordItem using Tiers.WOOD with attack damage argument 1 (2.0 final damage points) and vanilla wooden sword model.
@@ -53,6 +53,12 @@
 - If /horde status is available, check lastSpawn and doMobSpawning.
 
 ## Latest fully verified artifact
+- 0.2.6 JAR from Actions run #38 / run ID 49000097267; artifact ID 16627752575.
+- File: zombie_napliv-0.2.6.jar; 80,899 bytes.
+- SHA-256: 99ae56c33e9be27964a78b342e17537d123dd31395abf7b8696f26e869b8eb08.
+- ZIP and JAR integrity checks passed. Updated HordeManager.class and HordeCommands.class are present. CI passed; in-game behavior still needs confirmation.
+
+## Previous artifact — 0.2.5
 - 0.2.5 JAR from Actions run #35 / run ID 48991903343; artifact ID 16624395972.
 - File: zombie_napliv-0.2.5.jar; 80,269 bytes.
 - SHA-256: c4e57809a983edd7edf0741b11c2285d2e87603555b932fc0d2b8353dba7e0c1.
