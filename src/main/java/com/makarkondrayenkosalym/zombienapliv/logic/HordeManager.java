@@ -53,16 +53,24 @@ public final class HordeManager {
             return;
         }
 
-        data.setLastTriggeredDay(worldDay);
         if (!data.isEnabled() || !HordeConfig.ENABLED.get()) {
+            data.setLastTriggeredDay(worldDay);
             return;
         }
 
-        int night = data.advanceNight();
         if (!overworld.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+            data.setLastTriggeredDay(worldDay);
             return;
         }
 
+        // Do not consume the night's wave while the server is empty.
+        // If a player joins later that night, the horde can still arrive.
+        if (overworld.players().isEmpty()) {
+            return;
+        }
+
+        data.setLastTriggeredDay(worldDay);
+        int night = data.advanceNight();
         int size = calculateHordeSize(data, night);
         spawnForOnlinePlayers(overworld, night, size);
     }

@@ -35,8 +35,9 @@ public final class HordeNoiseTracker {
             return;
         }
 
-        if (!(event.player instanceof ServerPlayer player) || !noiseEnabled(player.serverLevel())
-                || player.tickCount % 10 != 0 || !player.onGround()) {
+        if (!(event.player instanceof ServerPlayer player)
+                || player.tickCount % 10 != 0 || !player.onGround()
+                || !noiseEnabled(player.serverLevel())) {
             return;
         }
 

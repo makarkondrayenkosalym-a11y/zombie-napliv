@@ -90,7 +90,7 @@ public final class HordeControlScreen extends Screen {
     private void addSettingButton(int left, int top, int action, String label) {
         addRenderableWidget(Button.builder(Component.literal(label), button ->
                         HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(action)))
-                .bounds(left + 70, top + 55 + action * 23, 290, 20).build());
+                .bounds(left + 70, top + 60 + action * 22, 290, 20).build());
     }
 
     private boolean canSeeSettings() {
@@ -123,11 +123,11 @@ public final class HordeControlScreen extends Screen {
 
         if (settingsTab && canSeeSettings()) {
             graphics.drawString(this.font, "Ночь прогресса: " + (settingsLoaded ? currentNight : "..."),
-                    left + 18, top + 56, 0xFFDDDDDD, false);
+                    left + 18, top + 50, 0xFFDDDDDD, false);
             graphics.drawString(this.font, settingsLoaded
                             ? "Настройки сохраняются в этом мире. Нужны права оператора."
                             : "Получаем настройки с сервера...",
-                    left + 18, top + PANEL_HEIGHT - 19, 0xFFB0B7C0, false);
+                    left + 18, top + PANEL_HEIGHT - 15, 0xFFB0B7C0, false);
         } else {
             String[] offers = {
                     "24 плоти  →  Стальной слиток",

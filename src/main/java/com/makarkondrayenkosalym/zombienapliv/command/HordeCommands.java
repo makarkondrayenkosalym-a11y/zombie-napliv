@@ -29,6 +29,10 @@ public final class HordeCommands {
                                                     + " | enabled=" + data.isEnabled()
                                                     + " | difficulty=" + data.getDifficulty()
                                                     + " | size=" + (data.getSizeOverride() == 0 ? "auto" : data.getSizeOverride())
+                                                    + " | wood=" + data.isBlockBreakingEnabled()
+                                                    + " | building=" + data.isBlockBuildingEnabled()
+                                                    + " | stone=" + data.isStoneBreachEnabled()
+                                                    + " | noise=" + data.isNoiseEnabled()
                                     ), false);
                                     return 1;
                                 }))
