@@ -2,6 +2,8 @@ package com.makarkondrayenkosalym.zombienapliv.logic;
 
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +35,17 @@ public final class CoinEconomy {
         if (victim.level().isClientSide || victim instanceof Player) {
             return;
         }
-        if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
+        ServerPlayer killer = null;
+        Entity causingEntity = event.getSource().getEntity();
+        if (causingEntity instanceof ServerPlayer directPlayer) {
+            killer = directPlayer;
+        } else if (event.getSource().getDirectEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof ServerPlayer projectileOwner) {
+            // Projectile sources can expose the projectile as the direct entity;
+            // credit its player owner instead of silently losing the bounty.
+            killer = projectileOwner;
+        }
+        if (killer == null) {
             return;
         }
         if (victim.getPersistentData().getBoolean(BOUNTY_PAID_KEY)) {
@@ -54,10 +66,8 @@ public final class CoinEconomy {
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
-        int balance = event.getOriginal().getPersistentData().getInt(BALANCE_KEY);
-        if (balance > 0) {
-            event.getEntity().getPersistentData().putInt(BALANCE_KEY, balance);
-        }
+        int balance = Math.max(0, event.getOriginal().getPersistentData().getInt(BALANCE_KEY));
+        event.getEntity().getPersistentData().putInt(BALANCE_KEY, balance);
     }
 
     private static int rewardFor(LivingEntity victim) {
@@ -72,14 +82,27 @@ public final class CoinEconomy {
         int baseReward;
         if (zombie.getPersistentData().getBoolean(HordeZombieLogic.LEADER_TAG)) baseReward = 25;
         else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.TANK_TAG)) baseReward = 22;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.HUNTER_TAG)) baseReward = 10;
-        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.HEAVY_TAG)) baseReward = 9;
+        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.BERSERKER_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.FLYER_TAG)) baseReward = 12;
+        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.HUNTER_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.MEDIC_TAG)) baseReward = 10;
+        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.SHIELD_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.SHADOW_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.HEAVY_TAG)) baseReward = 9;
+        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.FROST_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.ACID_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.ELECTRIC_TAG)
+                || zombie.getPersistentData().getBoolean(HordeZombieLogic.PYRO_TAG)) baseReward = 8;
+        else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.LEAPER_TAG)) baseReward = 7;
         else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.SCREAMER_TAG)
                 || zombie.getPersistentData().getBoolean(HordeZombieLogic.SPITTER_TAG)) baseReward = 8;
         else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.BREACHER_TAG)
                 || zombie.getPersistentData().getBoolean(HordeZombieLogic.BOMBER_TAG)) baseReward = 7;
         else if (zombie.getPersistentData().getBoolean(HordeZombieLogic.RUNNER_TAG)) baseReward = 5;
         else baseReward = 3;
+        if (zombie.getPersistentData().getBoolean(TaczMobWeaponLogic.GUNNER_TAG)) {
+            baseReward += 3;
+        }
         return baseReward + nightBonus;
     }
 }

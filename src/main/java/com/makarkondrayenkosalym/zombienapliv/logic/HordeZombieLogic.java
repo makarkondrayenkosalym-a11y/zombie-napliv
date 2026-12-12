@@ -18,7 +18,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.core.particles.ParticleTypes;
 import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.List;
@@ -49,6 +49,16 @@ public final class HordeZombieLogic {
     public static final String SPITTER_TAG = "ZombieNaplivSpitter";
     public static final String HUNTER_TAG = "ZombieNaplivHunter";
     public static final String TANK_TAG = "ZombieNaplivTank";
+    public static final String LEAPER_TAG = "ZombieNaplivLeaper";
+    public static final String FROST_TAG = "ZombieNaplivFrost";
+    public static final String ACID_TAG = "ZombieNaplivAcid";
+    public static final String MEDIC_TAG = "ZombieNaplivMedic";
+    public static final String SHIELD_TAG = "ZombieNaplivShield";
+    public static final String PYRO_TAG = "ZombieNaplivPyro";
+    public static final String ELECTRIC_TAG = "ZombieNaplivElectric";
+    public static final String SHADOW_TAG = "ZombieNaplivShadow";
+    public static final String FLYER_TAG = "ZombieNaplivFlyer";
+    public static final String BERSERKER_TAG = "ZombieNaplivBerserker";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
@@ -59,6 +69,12 @@ public final class HordeZombieLogic {
     private static final String BOMBER_FUSE = "ZombieNaplivBomberFuse";
     private static final String SCREAMER_COOLDOWN = "ZombieNaplivScreamerCooldown";
     private static final String SPITTER_COOLDOWN = "ZombieNaplivSpitterCooldown";
+    private static final String LEAPER_COOLDOWN = "ZombieNaplivLeaperCooldown";
+    private static final String ACID_COOLDOWN = "ZombieNaplivAcidCooldown";
+    private static final String ELECTRIC_COOLDOWN = "ZombieNaplivElectricCooldown";
+    private static final String MEDIC_COOLDOWN = "ZombieNaplivMedicCooldown";
+    private static final String SHADOW_COOLDOWN = "ZombieNaplivShadowCooldown";
+    private static final String BERSERKER_COOLDOWN = "ZombieNaplivBerserkerCooldown";
 
 
     @SubscribeEvent
@@ -76,9 +92,19 @@ public final class HordeZombieLogic {
         if (tickBomber(zombie, level)) {
             return;
         }
+        tickFlyer(zombie);
+        tickLeaper(zombie, level);
+        tickAcidPulse(zombie, level);
+        tickElectricPulse(zombie, level);
+        tickMedic(zombie, level);
+        tickShadow(zombie, level);
+        tickBerserker(zombie, level);
         tickScreamer(zombie, level);
         performSpitterAttack(zombie, level);
-        performRangedAttack(zombie);
+        boolean taczGunner = TaczMobWeaponLogic.tick(zombie);
+        if (!taczGunner) {
+            performRangedAttack(zombie);
+        }
         if (zombie.tickCount % 10 == 0) {
             reactToNoise(zombie, level);
             coordinateNearbyZombies(zombie, level);
@@ -219,11 +245,198 @@ public final class HordeZombieLogic {
         double dy = target.getY(0.3333333333333333D) - arrow.getY() + horizontal * 0.20D;
         int night = zombie.getPersistentData().getInt(NIGHT_TAG);
         arrow.setBaseDamage(crossbow ? 3.0D + night * 0.08D : 2.0D + night * 0.06D);
+        if (zombie.getPersistentData().getBoolean(PYRO_TAG)) {
+            arrow.setSecondsOnFire(3);
+        }
         arrow.shoot(dx, dy, dz, crossbow ? 1.85F : 1.55F, crossbow ? 2.0F : 4.5F);
         zombie.level().addFreshEntity(arrow);
         zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.ARROW_SHOOT,
                 SoundSource.HOSTILE, 0.85F, crossbow ? 0.85F : 1.05F);
         zombie.getPersistentData().putInt(RANGED_COOLDOWN, crossbow ? 54 : 38);
+    }
+
+    /** Keeps the flying archer airborne and at a useful bow range. */
+    private static void tickFlyer(Zombie zombie) {
+        if (!zombie.getPersistentData().getBoolean(FLYER_TAG)) return;
+
+        zombie.setNoGravity(true);
+        zombie.getNavigation().stop();
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive()) {
+            zombie.setDeltaMovement(zombie.getDeltaMovement().scale(0.82D));
+            return;
+        }
+
+        Vec3 hoverPoint = target.position().add(0.0D, 3.8D, 0.0D);
+        Vec3 offset = hoverPoint.subtract(zombie.position());
+        double distance = offset.length();
+        Vec3 desired;
+        if (distance > 8.0D) {
+            desired = offset.normalize().scale(0.30D);
+        } else if (distance < 6.0D) {
+            desired = offset.normalize().scale(-0.16D);
+        } else {
+            desired = new Vec3(0.0D, Math.sin(zombie.tickCount * 0.08D) * 0.025D, 0.0D);
+        }
+
+        Vec3 velocity = zombie.getDeltaMovement().scale(0.72D).add(desired.scale(0.28D));
+        if (velocity.lengthSqr() > 0.16D) {
+            velocity = velocity.normalize().scale(0.40D);
+        }
+        zombie.setDeltaMovement(velocity);
+        zombie.getLookControl().setLookAt(target, 30.0F, 30.0F);
+    }
+
+    /** Leapers make a controlled gap-closing jump rather than running like a normal zombie. */
+    private static void tickLeaper(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(LEAPER_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(LEAPER_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(LEAPER_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive()) return;
+        double distance = zombie.distanceToSqr(target);
+        if (distance < 25.0D || distance > 196.0D || !zombie.hasLineOfSight(target)) return;
+
+        Vec3 direction = target.position().subtract(zombie.position());
+        Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
+        if (horizontal.lengthSqr() < 0.001D) return;
+        horizontal = horizontal.normalize().scale(0.72D);
+        zombie.setDeltaMovement(horizontal.x, 0.48D, horizontal.z);
+        zombie.getPersistentData().putInt(LEAPER_COOLDOWN, 90);
+        level.sendParticles(ParticleTypes.CLOUD, zombie.getX(), zombie.getY() + 0.1D, zombie.getZ(),
+                7, 0.25D, 0.08D, 0.25D, 0.02D);
+    }
+
+    /** Acid zombies weaken and poison one nearby target on a slow cooldown. */
+    private static void tickAcidPulse(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(ACID_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(ACID_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(ACID_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 49.0D
+                || !zombie.hasLineOfSight(target)) return;
+
+        target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+        level.sendParticles(ParticleTypes.WITCH, target.getX(), target.getY() + 1.0D, target.getZ(),
+                12, 0.35D, 0.45D, 0.35D, 0.03D);
+        zombie.getPersistentData().putInt(ACID_COOLDOWN, 180);
+    }
+
+    /** Electric zombies briefly disrupt a close target; this is not a world lightning strike. */
+    private static void tickElectricPulse(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(ELECTRIC_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(ELECTRIC_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(ELECTRIC_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 36.0D
+                || !zombie.hasLineOfSight(target)) return;
+
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0));
+        target.hurt(level.damageSources().magic(), 1.0F);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                target.getX(), target.getY() + 1.0D, target.getZ(), 16, 0.5D, 0.65D, 0.5D, 0.08D);
+        zombie.getPersistentData().putInt(ELECTRIC_COOLDOWN, 180);
+    }
+
+    /** Medics heal nearby members of this horde, with a per-medic cooldown and a small target cap. */
+    private static void tickMedic(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(MEDIC_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(MEDIC_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(MEDIC_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        int healed = 0;
+        if (zombie.getHealth() < zombie.getMaxHealth()) {
+            zombie.heal(3.0F);
+            healed++;
+        }
+        for (Zombie ally : level.getEntitiesOfClass(Zombie.class,
+                zombie.getBoundingBox().inflate(10.0D, 5.0D, 10.0D),
+                other -> other != zombie && other.isAlive()
+                        && other.getPersistentData().getBoolean(HORDE_TAG)
+                        && other.getHealth() < other.getMaxHealth())) {
+            ally.heal(4.0F);
+            ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0));
+            healed++;
+            if (healed >= 5) break;
+        }
+
+        if (healed > 0) {
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    zombie.getX(), zombie.getY() + 1.6D, zombie.getZ(), 10,
+                    0.6D, 0.45D, 0.6D, 0.02D);
+            zombie.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, 0.65F);
+        }
+        zombie.getPersistentData().putInt(MEDIC_COOLDOWN, 200);
+    }
+
+    /** Shadows periodically vanish while engaged, then reappear for a short attack window. */
+    private static void tickShadow(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(SHADOW_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(SHADOW_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(SHADOW_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 400.0D) {
+            zombie.getPersistentData().putInt(SHADOW_COOLDOWN, 40);
+            return;
+        }
+
+        zombie.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 55, 0, false, false));
+        level.sendParticles(ParticleTypes.POOF, zombie.getX(), zombie.getY() + 1.0D, zombie.getZ(),
+                8, 0.25D, 0.4D, 0.25D, 0.02D);
+        zombie.getPersistentData().putInt(SHADOW_COOLDOWN, 240);
+    }
+
+    /** Berserkers rage briefly when badly wounded; the cooldown prevents permanent stacking. */
+    private static void tickBerserker(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(BERSERKER_TAG)) return;
+        int cooldown = zombie.getPersistentData().getInt(BERSERKER_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(BERSERKER_COOLDOWN, cooldown - 1);
+            return;
+        }
+        if (zombie.getHealth() > zombie.getMaxHealth() * 0.5F) return;
+
+        zombie.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1));
+        zombie.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
+        level.sendParticles(ParticleTypes.ANGRY_VILLAGER,
+                zombie.getX(), zombie.getY() + 1.4D, zombie.getZ(), 8,
+                0.35D, 0.4D, 0.35D, 0.02D);
+        zombie.getPersistentData().putInt(BERSERKER_COOLDOWN, 240);
+    }
+
+    @SubscribeEvent
+    public void onLivingHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof Zombie defender
+                && defender.getPersistentData().getBoolean(SHIELD_TAG)) {
+            event.setAmount(Math.max(0.5F, event.getAmount() * 0.55F));
+        }
+
+        if (event.getSource().getEntity() instanceof Zombie attacker
+                && attacker.getPersistentData().getBoolean(FROST_TAG)
+                && event.getEntity().isAlive()) {
+            event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+        }
     }
 
     private static void reactToNoise(Zombie zombie, ServerLevel level) {
@@ -293,6 +506,9 @@ public final class HordeZombieLogic {
     }
 
     private static void tryBreakBlock(Zombie zombie, ServerLevel level) {
+        if (zombie.getPersistentData().getBoolean(FLYER_TAG)) {
+            return;
+        }
         if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BREAKING.get()
                 || !HordeSavedData.get(level.getServer().overworld()).isBlockBreakingEnabled()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
@@ -322,8 +538,13 @@ public final class HordeZombieLogic {
         }
 
         if (stone && !zombie.getPersistentData().getBoolean(STONE_SELECTED)) {
-            // Stone is intentionally a very rare breach option, and only from night 15.
-            if (level.random.nextInt(100) != 0) {
+            // High-tier breachers and armored brutes deliberately seek stone;
+            // other zombies need a very late night before trying it.
+            int chance = zombie.getPersistentData().getBoolean(BREACHER_TAG) ? 82
+                    : zombie.getPersistentData().getBoolean(TANK_TAG) ? 68
+                    : zombie.getPersistentData().getBoolean(BERSERKER_TAG) ? 62
+                    : zombie.getPersistentData().getBoolean(HEAVY_TAG) ? 55 : 22;
+            if (level.random.nextInt(100) >= chance) {
                 return;
             }
             zombie.getPersistentData().putBoolean(STONE_SELECTED, true);
@@ -331,7 +552,16 @@ public final class HordeZombieLogic {
 
         int requiredTicks;
         if (stone) {
-            requiredTicks = 650;
+            int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+            if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
+                requiredTicks = Math.max(80, 160 - Math.max(0, night - 15) * 4);
+            } else if (zombie.getPersistentData().getBoolean(TANK_TAG)
+                    || zombie.getPersistentData().getBoolean(BERSERKER_TAG)
+                    || zombie.getPersistentData().getBoolean(HEAVY_TAG)) {
+                requiredTicks = Math.max(100, 220 - Math.max(0, night - 20) * 5);
+            } else {
+                requiredTicks = Math.max(180, 440 - Math.max(0, night - 28) * 9);
+            }
         } else if (obstructionState.is(BlockTags.LOGS)) {
             requiredTicks = 100;
         } else if (obstructionState.is(BlockTags.PLANKS)) {
@@ -395,7 +625,14 @@ public final class HordeZombieLogic {
     }
 
     private static boolean isStoneTarget(BlockState state, Zombie zombie) {
-        if (zombie.getPersistentData().getInt(NIGHT_TAG) < 15
+        int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+        boolean specialist = zombie.getPersistentData().getBoolean(BREACHER_TAG)
+                || zombie.getPersistentData().getBoolean(HEAVY_TAG)
+                || zombie.getPersistentData().getBoolean(TANK_TAG)
+                || zombie.getPersistentData().getBoolean(BERSERKER_TAG);
+        // Skilled demolition variants start attacking stone at night 15.
+        // Ordinary horde members only gain this behavior at night 28+.
+        if ((!specialist && night < 28) || (specialist && night < 15)
                 || !com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_STONE_BREACH.get()) {
             return false;
         }
@@ -403,7 +640,30 @@ public final class HordeZombieLogic {
                 || !HordeSavedData.get(level.getServer().overworld()).isStoneBreachEnabled()) {
             return false;
         }
-        return state.is(Blocks.COBBLESTONE) || state.is(Blocks.STONE) || state.is(Blocks.COBBLED_DEEPSLATE);
+
+        // Safe stone whitelist: never includes ores, obsidian, containers or bedrock.
+        return state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.COBBLED_DEEPSLATE)
+                || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.GRANITE)
+                || state.is(Blocks.DIORITE)
+                || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.TUFF)
+                || state.is(Blocks.POLISHED_GRANITE)
+                || state.is(Blocks.POLISHED_DIORITE)
+                || state.is(Blocks.POLISHED_ANDESITE)
+                || state.is(Blocks.POLISHED_DEEPSLATE)
+                || state.is(Blocks.DEEPSLATE_BRICKS)
+                || state.is(Blocks.DEEPSLATE_TILES)
+                || state.is(Blocks.CRACKED_DEEPSLATE_BRICKS)
+                || state.is(Blocks.CRACKED_DEEPSLATE_TILES)
+                || state.is(Blocks.STONE_BRICKS)
+                || state.is(Blocks.CRACKED_STONE_BRICKS)
+                || state.is(Blocks.MOSSY_STONE_BRICKS)
+                || state.is(Blocks.BLACKSTONE)
+                || state.is(Blocks.POLISHED_BLACKSTONE)
+                || state.is(Blocks.POLISHED_BLACKSTONE_BRICKS);
     }
 
     private static void resetBreaking(Zombie zombie) {
@@ -413,6 +673,9 @@ public final class HordeZombieLogic {
     }
 
     private static void tryBuildUpward(Zombie zombie, ServerLevel level) {
+        if (zombie.getPersistentData().getBoolean(FLYER_TAG)) {
+            return;
+        }
         if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BUILDING.get()
                 || !HordeSavedData.get(level.getServer().overworld()).isBlockBuildingEnabled()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {

@@ -1,3 +1,27 @@
+## 0.2.9 follow-up — TaCZ gunner AI, stone breaching, food and heavy weapons
+
+- Added optional reflection-based TaCZ mob shooter integration. Horde gunners draw and fire TaCZ's own server-authoritative kinetic bullets with pistols, SMGs, assault rifles, machine guns and rare miniguns. TaCZ enforces each gun's configured RPM; NPC magazines are initialized/refilled using the matching default-pack capacity. No hard TaCZ dependency was added; without TaCZ, armed mobs use vanilla bows/crossbows.
+- Armed variants now appear progressively more often on later nights. Their ranged AI holds a firing lane, repositions when the target gets too close, and refills its internal magazine for sustained horde combat.
+- Advanced stone breaching is now role- and progression-gated: Breachers from night 15, Tanks/Heavy/Berserkers from night 15, and ordinary horde members from night 28. High-tier demolition roles break whitelisted stone more quickly and attempt it much more often.
+- Expanded the safe stone whitelist to stone, deepslate, tuff, granite, diorite, andesite, blackstone and their selected brick/polished forms. Ores, containers, obsidian and bedrock remain excluded.
+- Added a dedicated Food shop tab with bread, meats, baked potatoes, carrots, salmon, pies, honey, stew and golden apples. Food is purchased with coins.
+- Added a dedicated Heavy TaCZ tab with minigun, M249, PKM, RPK, FN Evolys, M320 and RPG-7.
+- TaCZ armed gunners award +3 bonus coins on top of their normal horde-role bounty.
+- Added more standard weapons (FN FAL, HK MP7A1, SCAR-H, Vector .45, UZI, TEC-9, AUG, MCX Spear and HCAR) and ammunition packs for .308, 4.6×30 and 40 mm.
+- Fixed the coin-shop balance label being too close to the second tab row; reflowed the station to three tab rows to fit seven categories.
+
+## 0.2.9 — Ten mutant horde roles and expanded TaCZ arsenal
+
+- Added ten roles while retaining the existing horde roles: Leaper, Frost, Acid, Medic, Shieldbearer, Pyro, Electric, Shadow, Flying Archer and Berserker.
+- Added real role abilities: controlled gap-closing leap; slowness on Frost melee hits; acid poison/weakness pulse; Medic healing aura; Shieldbearer damage reduction and shield equipment; flaming Pyro arrows; Electric weakness/slow pulse; timed Shadow invisibility; Flying Archer hover movement and bow attacks; Berserker low-health speed/strength rage.
+- New roles unlock progressively from strength 6 through 18. Their selection is performed after the existing role rolls so the previous special variants keep their established selection probabilities.
+- Added role-specific coin rewards. Ordinary mob/zombie rewards remain unchanged.
+- Added ten TaCZ default-pack firearms to the purchase catalogue: MK18, M249, P90, M870, SPAS-12, SVD, MRAD, M95, AK-12 and RPG-7.
+- Added matching 5.45×39, 5.7×28 and RPG rocket ammunition bundles. Each gun and ammo content ID was checked against the TaCZ 1.20.1 default pack.
+- The Horde Hub now lists all 20 progression entries in a two-column layout.
+- Code review cleanup: removed a duplicate import, copied the coin balance consistently on player clone, and made player-owned projectile kills resolve to their owner for coin rewards.
+- CI and in-game validation pending.
+
 ## 0.2.8 — Personal coin economy and expanded horde roles
 
 - Added a persistent per-player coin balance. Coins survive death and are stored in player data.

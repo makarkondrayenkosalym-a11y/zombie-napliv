@@ -10,11 +10,16 @@ import net.minecraft.network.chat.Component;
 
 public final class HordeHubScreen extends Screen {
     private static final int PANEL_WIDTH = 460;
-    private static final int PANEL_HEIGHT = 300;
-    private static final int[] UNLOCK_LEVELS = {1, 4, 5, 5, 7, 8, 9, 10, 12, 14};
+    private static final int PANEL_HEIGHT = 350;
+    private static final int[] UNLOCK_LEVELS = {
+            1, 4, 5, 5, 6, 7, 8, 8, 8, 9, 9,
+            10, 10, 11, 12, 12, 13, 14, 15, 16, 18
+    };
     private static final String[] VARIANTS = {
-            "Обычные зомби", "Громила", "Бегун", "Подрывник", "Крикун",
-            "Проломщик", "Охотник", "Плевальщик", "Вожак орды", "Танк"
+            "Обычные зомби", "Громила", "Бегун", "Подрывник", "Прыгун",
+            "Крикун", "Морозник", "Проломщик", "Стрелки TaCZ", "Охотник",
+            "Кислотник", "Плевальщик", "Медик орды", "Щитоносец", "Вожак орды",
+            "Поджигатель", "Электрик", "Танк", "Теневой", "Летун-стрелок", "Берсерк"
     };
 
     private boolean settingsTab;
@@ -153,7 +158,7 @@ public final class HordeHubScreen extends Screen {
                 return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
             }
         }
-        return "Все основные варианты орды уже открыты.";
+        return "Все 21 вариант орды уже открыт.";
     }
 
     @Override
@@ -198,18 +203,18 @@ public final class HordeHubScreen extends Screen {
                 String state = unlocked ? "[+] " : "[-] ";
                 String label = state + VARIANTS[i] + " — "
                         + (unlocked ? "доступен" : "сила " + UNLOCK_LEVELS[i]);
-                int row = i < 5 ? i : i - 5;
-                int x = i < 5 ? left + 18 : left + 238;
-                int y = top + 147 + row * 20;
+                int row = i < 10 ? i : i - 10;
+                int x = i < 10 ? left + 18 : left + 238;
+                int y = top + 145 + row * 14;
                 graphics.drawString(font, label, x, y,
                         unlocked ? 0xFF91D49A : 0xFF929BA5, false);
             }
 
             graphics.drawString(font, settingsLoaded ? nextUnlockText()
                             : "План открытий загрузится после ответа сервера.",
-                    left + 18, top + 249, 0xFFFFD18A, false);
+                    left + 18, top + 298, 0xFFFFD18A, false);
             graphics.drawString(font, "Сила и численность орды зависят от уровня волны.",
-                    left + 18, top + 270, 0xFFB0B7C0, false);
+                    left + 18, top + 320, 0xFFB0B7C0, false);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
