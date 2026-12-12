@@ -7,7 +7,7 @@
 - Active branch: feature/zombie-horde-foundation; keep main unchanged.
 - Release/source version: 0.2.1.
 - Latest gameplay commit: 69b8eb40894891151b203dcbbc5b27a90e18ad67.
-- Current branch head: 3078f475fa58c04874864578b32babe1a92aeb56 (documentation/handoff commit after gameplay code).
+- Latest gameplay code commit: 69b8eb40894891151b203dcbbc5b27a90e18ad67. Commits after this SHA only update documentation and handoff logs; continue from the latest feature branch head.
 
 ## Latest fully verified artifact — 0.2.1
 - CI #23 passed on gameplay commit 69b8eb40894891151b203dcbbc5b27a90e18ad67.
