@@ -22,9 +22,13 @@
 
 - CI runs #1–#3 failed during Java compilation because the Heightmap import used the wrong package.
 - Fixed the import to `net.minecraft.world.level.levelgen.Heightmap` in commit `c0e035eacac56091cd8761ee04f0bde57d55997a`.
-- CI run #4 succeeded on commit `c0e035eacac56091cd8761ee04f0bde57d55997a`: ForgeGradle compile/reobfuscation succeeded and the JAR artifact was uploaded.
-- Follow-up balance and noise-targeting changes were committed as `5a203eed533b49f10e3c4e5651091b7466f2e620`; CI run #5 was still in progress when this log was written.
-- The build artifact from CI run #4 is a valid compiled baseline, but it does not contain the later default-size and follow-range/noise changes.
+- CI run #4 succeeded on commit `c0e035eacac56091cd8761ee04f0bde57d55997a`: ForgeGradle compile/reobfuscation succeeded and the baseline JAR was uploaded.
+- Follow-up balance and noise-targeting changes were committed as `5a203eed533b49f10e3c4e5651091b7466f2e620`.
+- CI run #5 succeeded on `5a203eed533b49f10e3c4e5651091b7466f2e620`: Java compilation, Forge reobfuscation, and JAR artifact upload all passed.
+- CI run #5 artifact ID: `16613974002`; artifact name: `zombie-napliv-forge-1.20.1`.
+- Built JAR: `zombie_napliv-0.1.0.jar`, SHA-256 `ec4bda90b785958472f887d87eeed28c6c28247c07f9ec51bdab4712ac099ddf`.
+- The later commit `045f0d49fcd8edfa575aa9d00402c705129886bf` updated documentation/session notes only; no Java source changed after the successful run #5.
+- CI run #6 is the follow-up build triggered by the documentation-only commit.
 
 ## Verification limits
 
