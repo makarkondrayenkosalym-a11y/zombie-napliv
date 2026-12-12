@@ -101,7 +101,8 @@ public final class HordeZombieLogic {
 
     private static void reactToNoise(Zombie zombie, ServerLevel level) {
         ServerPlayer noisyPlayer = HordeNoiseTracker.findHeardPlayer(level, zombie.position());
-        if (noisyPlayer != null && (zombie.getTarget() == null || !zombie.getTarget().isAlive())) {
+        if (noisyPlayer != null && noisyPlayer.isAlive()) {
+            // A recent loud action can pull a horde zombie away from its previous target.
             zombie.setTarget(noisyPlayer);
         }
 

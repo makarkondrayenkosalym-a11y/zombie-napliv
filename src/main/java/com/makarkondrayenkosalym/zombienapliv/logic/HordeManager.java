@@ -197,6 +197,11 @@ public final class HordeManager {
             speed.setBaseValue(nightSpeed * difficultySpeed);
         }
 
+        AttributeInstance followRange = zombie.getAttribute(Attributes.FOLLOW_RANGE);
+        if (followRange != null) {
+            followRange.setBaseValue(36.0D + Math.min(40.0D, night * 2.0D));
+        }
+
         AttributeInstance damage = zombie.getAttribute(Attributes.ATTACK_DAMAGE);
         if (damage != null) {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);

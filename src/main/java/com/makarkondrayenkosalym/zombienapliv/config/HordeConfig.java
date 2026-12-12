@@ -26,15 +26,15 @@ public final class HordeConfig {
 
         BASE_HORDE_SIZE = builder
                 .comment("Starting number of zombies in one horde.")
-                .defineInRange("baseHordeSize", 8, 1, 100);
+                .defineInRange("baseHordeSize", 10, 1, 100);
 
         GROWTH_PER_NIGHT = builder
                 .comment("Additional zombies for each night after the first.")
-                .defineInRange("growthPerNight", 2, 0, 10);
+                .defineInRange("growthPerNight", 3, 0, 10);
 
         MAX_HORDE_SIZE = builder
                 .comment("Maximum automatically calculated horde size.")
-                .defineInRange("maxHordeSize", 48, 1, 100);
+                .defineInRange("maxHordeSize", 60, 1, 100);
 
         MIN_SPAWN_RADIUS = builder
                 .comment("Minimum distance from the village/player spawn center.")
