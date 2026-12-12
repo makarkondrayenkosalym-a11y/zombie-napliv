@@ -97,26 +97,33 @@ public final class HordeZombieLogic {
     private static void reactToNoise(Zombie zombie, ServerLevel level) {
         ServerPlayer noisyPlayer = HordeNoiseTracker.findHeardPlayer(level, zombie.position());
         if (noisyPlayer != null && noisyPlayer.isAlive()) {
-            // A recent loud action can pull a horde zombie away from its previous target.
+            // Loud player actions can briefly draw the horde away from the village.
             zombie.setTarget(noisyPlayer);
+            return;
         }
 
-        if (zombie.getTarget() == null) {
-            List<Villager> villagers = level.getEntitiesOfClass(
-                    Villager.class,
-                    zombie.getBoundingBox().inflate(20.0D),
-                    Villager::isAlive
-            );
-            Villager nearest = null;
-            double nearestDistance = Double.MAX_VALUE;
-            for (Villager villager : villagers) {
-                double distance = zombie.distanceToSqr(villager);
-                if (distance < nearestDistance) {
-                    nearestDistance = distance;
-                    nearest = villager;
-                }
+        // Villagers are the default siege objective. A nearby villager takes
+        // priority over a vanilla player target unless a fresh player noise was heard.
+        List<Villager> villagers = level.getEntitiesOfClass(
+                Villager.class,
+                zombie.getBoundingBox().inflate(24.0D),
+                Villager::isAlive
+        );
+        Villager nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Villager villager : villagers) {
+            double distance = zombie.distanceToSqr(villager);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = villager;
             }
-            if (nearest != null) {
+        }
+
+        if (nearest != null) {
+            LivingEntity currentTarget = zombie.getTarget();
+            if (!(currentTarget instanceof Villager)
+                    || !currentTarget.isAlive()
+                    || nearestDistance < zombie.distanceToSqr(currentTarget)) {
                 zombie.setTarget(nearest);
             }
         }
