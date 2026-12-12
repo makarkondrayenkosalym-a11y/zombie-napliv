@@ -30,6 +30,7 @@
 - CI #17 passed with complete 0.1.4 source. Artifact ID 16616224682; SHA-256 e50954614f82c7b861ee42f79cacb5a4bb7bc8d514dee01186b369d237c604f2.
 - CI #18 failed because Breacher multiplier referenced requiredTicks before declaration; fixed in commit 5e639b58bd341a1e997250c1c9ddfbf0e471437c.
 - CI #19 checks older commit 437d945 and failed with the earlier break-time ordering.
+- CI #22 and #23 were still running at last check; #23 validates follow-up commit 69b8eb40894891151b203dcbbc5b27a90e18ad67, which avoids replacing an existing speed effect.
 - Earlier CI #1–#3 failed on wrong Heightmap import; fixed in commit c0e035eacac56091cd8761ee04f0bde57d55997a.
 
 ## Verification limits
