@@ -57,7 +57,7 @@ Requires Java 17 and Gradle 8.8.
 gradle --no-daemon clean build
 ```
 
-The distributable mod is produced in `build/libs/zombie_napliv-0.1.0.jar`.
+The distributable mod is produced in `build/libs/zombie_napliv-0.1.4.jar`.
 
 GitHub Actions builds the project on pushes and pull requests and publishes the compiled JAR as a workflow artifact.
 
