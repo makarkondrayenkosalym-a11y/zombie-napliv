@@ -1,12 +1,13 @@
 # Development log
 
-## 0.1.4 — Actual-path breach selection
+## 0.1.4 — Actual-path breach selection (compile fix in progress)
 
 - Replaced cardinal-neighbour block selection with three body-height ray traces toward the zombie's current target.
-- Horde zombies now select the first allowed wooden/stone obstruction actually between them and the target, including diagonal approaches.
-- Unbreakable or non-whitelisted blocks are never skipped to destroy a different block behind them.
-- Existing block-entity protection, wood whitelist, stone-night-15 gate, and break timing remain in place.
-- Bumped the distributable mod version to 0.1.4.
+- Selects the first allowed obstruction actually between zombie and target, including diagonal approaches.
+- Does not skip a non-whitelisted obstruction to destroy a different block behind it.
+- Preserves block-entity protection, wood whitelist, stone-night-15 gate, and break timing.
+- CI #15 caught a compile error: `Direction` import was removed although dirt-building logic still uses it.
+- Restored the `net.minecraft.core.Direction` import in the follow-up fix. Await CI #17 for verification.
 
 ## 0.1.3 — World-rule and elite-health safeguards
 
@@ -37,14 +38,14 @@
 ## Build and error history
 
 - CI #1–#3 failed on wrong Heightmap import; fixed in commit `c0e035eacac56091cd8761ee04f0bde57d55997a`.
-- CI #4, #5, #9, #10, #11, #12 and #13 succeeded.
+- CI #4, #5, #9, #10, #11, #12, #13 and #14 succeeded.
 - CI #11 verified dusk start and dirt climbing; artifact SHA-256 `b8ddbf24516c7ce149a7593fb82d9167d38a8a9cdc6fffdc0c2a86e265c551fd`.
 - CI #12 verified sound-awareness update.
 - CI #13 verified village target priority; artifact ID `16616736011`.
-- CI #14 validates mobGriefing and 40 HP safeguards.
-- CI #15 validates ray-traced obstruction selection.
-- CI #16 will validate the complete 0.1.4 versioned source.
-- No known current compiler failure. In-game behavior is not yet verified.
+- CI #14 verified mobGriefing and 40 HP safeguards; artifact ID `16615364880`.
+- CI #15 failed compilation due to the missing `Direction` import; fixed in the follow-up commit.
+- CI #16 was running the same ray-trace code plus version metadata when checked; inspect its final result.
+- CI #17 validates the restored import and complete 0.1.4 source.
 
 ## Verification limits
 
