@@ -187,10 +187,6 @@ public final class HordeZombieLogic {
             zombie.getPersistentData().putBoolean(STONE_SELECTED, false);
         }
 
-        if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
-            requiredTicks = Math.max(35, (int) (requiredTicks * 0.55D));
-        }
-
         if (stone && !zombie.getPersistentData().getBoolean(STONE_SELECTED)) {
             // Stone is intentionally a very rare breach option, and only from night 15.
             if (level.random.nextInt(100) != 0) {
@@ -208,6 +204,12 @@ public final class HordeZombieLogic {
             requiredTicks = 75;
         } else {
             requiredTicks = 90;
+        }
+
+        // Breachers damage the approved obstruction faster after its base
+        // material-specific break time has been selected.
+        if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
+            requiredTicks = Math.max(35, (int) (requiredTicks * 0.55D));
         }
 
         int progress = zombie.getPersistentData().getInt(BREAK_PROGRESS) + 10;
