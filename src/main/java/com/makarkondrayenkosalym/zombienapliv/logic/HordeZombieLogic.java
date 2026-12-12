@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -148,7 +149,8 @@ public final class HordeZombieLogic {
     }
 
     private static void tryBreakBlock(Zombie zombie, ServerLevel level) {
-        if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BREAKING.get()) {
+        if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BREAKING.get()
+                || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
 
@@ -252,7 +254,8 @@ public final class HordeZombieLogic {
     }
 
     private static void tryBuildUpward(Zombie zombie, ServerLevel level) {
-        if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BUILDING.get()) {
+        if (!com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_BLOCK_BUILDING.get()
+                || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
 

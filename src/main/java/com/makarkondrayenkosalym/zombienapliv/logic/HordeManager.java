@@ -218,6 +218,8 @@ public final class HordeManager {
         } else if (difficulty.equals("easy")) {
             maxHealth *= 0.90D;
         }
+        // Keep the advertised heavy-zombie ceiling stable across difficulty modes.
+        maxHealth = Math.min(40.0D, maxHealth);
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
