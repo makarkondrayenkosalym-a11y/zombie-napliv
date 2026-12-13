@@ -9,5 +9,7 @@
   "key.zombie_napliv.open_menu": "Open Zombie Napliv Supply Shop",
   "key.zombie_napliv.open_hub": "Open Zombie Horde Hub",
   "key.categories.zombie_napliv": "Zombie Napliv",
-  "item.zombie_napliv.machete": "Machete"
+  "item.zombie_napliv.machete": "Machete",
+  "item.zombie_napliv.sledgehammer": "Sledgehammer",
+  "item.zombie_napliv.phoenix_medkit": "Phoenix Medkit"
 }
