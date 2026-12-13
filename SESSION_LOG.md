@@ -1,3 +1,19 @@
+# Session handoff — Zombie Napliv 0.8.4 Shop Unlocks and Phoenix Medkit
+
+## Current 0.8.4 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.8.4-shop-unlocks-phoenix-medkit`, based on `feature/0.8.3-coin-admin-command` at `2a986175cc30b49faedc04f9f82ca9eecd5cadc9`.
+- Version: 0.8.4; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol remains 5.
+- Unlocks now use the effective tier: actual world progression night in Auto mode, selected manual horde strength whenever a power override is active. Manual strength 300 therefore unlocks all current shop and perk tiers while the real progression can remain on wave 1. This does not mutate currentNight, the last-wave-reward marker, or the survival-reward history.
+- Added HordeSavedData.getEffectiveUnlockLevel() and used it for shop and Survivor Perks checks. Updated lock messages, shop descriptions and README.
+- Phoenix Medkit remains its own registry object zombie_napliv:phoenix_medkit and its shop offer references that RegistryObject. Rebuilt its model as a separate gold-and-white case with a prominent medical cross and flame marker. Added RU/EN tooltips describing full heal, debuff cleanse, Resistance I, Regeneration II and Absorption II, plus activation message and flame particles. Existing Phoenix effects, one-use survival consumption and 60-second cooldown remain.
+- Added QA_0.8.4.md and HANDOFF_0.8.4.md. Static checks passed: both language JSON files parse, the Phoenix model JSON parses with 10 elements, distinct item registration and offer reference are present, and both shop/perk gate paths use the shared effective unlock level.
+- This branch includes 0.8.3 operator coin commands. Main is untouched. PR #13 remains a separate draft branch.
+- CI/runtime status: pending for the 0.8.4 head. A successful CI run proves compilation/reobfuscation/package only, not in-game visuals or behavior.
+- Runtime checklist: test wave 1 + manual 300, lower manual levels 20/34/35, Auto restoration, Phoenix registry ID/model/tooltip/use effects, dedicated server and legacy player balances. See QA_0.8.4.md.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.2 Scout Goggles
 
 ## Current 0.8.2 update
