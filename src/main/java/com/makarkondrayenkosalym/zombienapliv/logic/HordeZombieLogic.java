@@ -1268,6 +1268,11 @@ public final class HordeZombieLogic {
     }
 
     private static boolean isWoodTarget(BlockState state) {
+        // Iron doors/trapdoors share the vanilla DoorBlock/TrapDoorBlock
+        // classes with their wooden variants, so explicitly protect them.
+        if (state.is(Blocks.IRON_DOOR) || state.is(Blocks.IRON_TRAPDOOR)) {
+            return false;
+        }
         return state.is(BlockTags.LOGS)
                 || state.is(BlockTags.PLANKS)
                 || state.getBlock() instanceof DoorBlock
