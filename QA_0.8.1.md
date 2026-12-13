@@ -1,8 +1,8 @@
 # QA checklist — Zombie Napliv 0.8.1
 
 ## Build and compatibility
-- [ ] Java 17 / Minecraft 1.20.1 / Forge 47.2.0 compile, reobfuscation and JAR packaging pass.
-- [ ] Manifest reports Implementation-Version 0.8.1.
+- [x] Java 17 / Minecraft 1.20.1 / Forge 47.2.0 compile, reobfuscation and JAR packaging pass (GitHub Actions run #246).
+- [x] Manifest reports Implementation-Version 0.8.1; JAR size 181,985 bytes and SHA-256 recorded in SESSION_LOG.md.
 - [ ] Existing registry IDs, protocol 5, player coin/perk keys and world SavedData load from 0.8.0 saves.
 - [ ] TaCZ absent: mod loads and gunner fallback remains usable.
 - [ ] TaCZ 1.20.1 present: API cache resolves, guns equip, draw, shoot, bolt and reload without reflection errors.

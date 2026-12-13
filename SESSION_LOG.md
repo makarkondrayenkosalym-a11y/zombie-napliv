@@ -13,7 +13,13 @@
 - Runtime verification remains required, especially abandoned-mob cleanup, TaCZ mobs, Titan damage mitigation, 100+ wave TPS and multiplayer with Village Reputation.
 
 ## Validation status
-- CI status: pending at the time this handoff was prepared. Do not claim runtime validation from compilation alone.
+- GitHub Actions run #246 SUCCESS on source commit b8e5cf2c06571752ef210ff3138ce9e5d0f47d68: Java 17 compilation, Forge reobfuscation and JAR upload passed.
+- Build run: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv/actions/runs/49102809444
+- Artifact ID: 16670979603; archive name: `zombie-napliv-forge-1.20.1`.
+- Extracted JAR: `zombie_napliv-0.8.1.jar`, 181,985 bytes; manifest Implementation-Version: 0.8.1.
+- JAR SHA-256: `336c9c59bfa5eefd8ee9633969f083f3ed1fd24ec3c7570ed71fbf767842f054`.
+- Inspected artifact contents: HordeManager, HordeZombieLogic, SurvivorPerks, TaczMobWeaponLogic$Api and SupplyExchange classes are present.
+- Runtime verification remains pending; CI proves compilation/reobfuscation/packaging, not in-game balance or pathfinding.
 - Main and the 0.8.0 base branch remain untouched. PR target is the 0.8.0 feature branch, not main.
 
 ---
