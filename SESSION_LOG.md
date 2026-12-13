@@ -1,3 +1,27 @@
+# Session handoff — Zombie Napliv 0.8.2 Scout Goggles
+
+## Current 0.8.2 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv
+- Branch: feature/0.8.2-scout-goggles, based on feature/0.8.1-balance-performance-hardening at 94802ef1f44ad7d0bad5d625919c102b87c12319.
+- Intended PR target: feature/0.8.1-balance-performance-hardening. Do not merge to main unless explicitly requested.
+- Version: 0.8.2; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol remains 5.
+- Added reusable 3D Scout Goggles item. Item ID: zombie_napliv:scout_goggles.
+- Right-click scans a 48-block radius and applies vanilla Glowing for 200 ticks (10 seconds) to all nearby living entities implementing the hostile Enemy interface. Includes vanilla zombies, skeletons, creepers, pillagers and other hostile mobs using that interface; compatible modded enemies are also highlighted if they implement Enemy.
+- Cooldown: 600 ticks (30 seconds). Item is not consumed, has no durability cost and does not damage/slow enemies. If no hostile mobs are found, it gives feedback and does not start the cooldown.
+- Equipment shop offer: 250 coins, unlocked at actual world wave 5. Added a shaped recipe using tinted glass, spyglass, redstone and iron ingot; also available in the Tools & Utilities creative tab.
+- Added 3D goggles model, Russian and English item/tooltips/status messages, scan sound and activation particles.
+- Existing item IDs, personal coin/perk keys, world SavedData schema and network protocol 5 are retained.
+- Test plan: QA_0.8.2.md.
+- Important runtime detail: vanilla Glowing is synchronized by the server, so players tracking the same mob should see its outline. Confirm the exact client/multiplayer experience in game.
+
+## Validation status
+- CI status: pending for version 0.8.2.
+- JAR output: `build/libs/zombie_napliv-0.8.2.jar`.
+- Runtime verification: pending. Test all requested hostile classes, range edge, wall visibility, 10-second expiration, 30-second cooldown, no-threat behavior, multiplayer and dedicated server.
+- Branch and PR target remain separate from main. Do not merge to main unless explicitly asked.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.1 Balance and Performance Hardening
 
 ## Current 0.8.1 update

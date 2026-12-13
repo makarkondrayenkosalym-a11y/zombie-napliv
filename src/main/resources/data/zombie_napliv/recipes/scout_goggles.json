@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["TGT", "RIR", "   "],
+  "key": {
+    "T": {"item": "minecraft:tinted_glass"},
+    "G": {"item": "minecraft:spyglass"},
+    "R": {"item": "minecraft:redstone"},
+    "I": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {"item": "zombie_napliv:scout_goggles"}
+}
