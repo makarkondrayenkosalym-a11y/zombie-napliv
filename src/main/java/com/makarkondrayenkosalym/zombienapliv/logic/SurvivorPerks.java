@@ -34,15 +34,15 @@ public final class SurvivorPerks {
     public static final int REINFORCED_VEST = 2;
     public static final int ADRENALINE = 3;
     public static final int SECOND_WIND = 4;
-    public static final int TACTICAL_SPRINT = 5;
-    public static final int COMBAT_REFLEX = 6;
-    public static final int BLOOD_HARVEST = 7;
-    public static final int FIELD_SURGEON = 8;
-    public static final int WAR_PROFITEER = 9;
-    public static final int ASSAULT_TRAINING = 10;
-    public static final int VETERAN_HEART = 11;
-    public static final int VETERAN_ARMOR = 12;
-    public static final int INFINITE_AMMO = 13;
+    public static final int INFINITE_AMMO = 5;
+    public static final int TACTICAL_SPRINT = 6;
+    public static final int COMBAT_REFLEX = 7;
+    public static final int BLOOD_HARVEST = 8;
+    public static final int FIELD_SURGEON = 9;
+    public static final int WAR_PROFITEER = 10;
+    public static final int ASSAULT_TRAINING = 11;
+    public static final int VETERAN_HEART = 12;
+    public static final int VETERAN_ARMOR = 13;
 
     private static final String PREFIX = "ZombieNaplivPerk_";
     private static final String SECOND_WIND_READY = "ZombieNaplivSecondWindReady";
@@ -63,6 +63,9 @@ public final class SurvivorPerks {
             new Perk("Adrenaline", "Адреналин", "Убийство заражённого даёт Скорость I", 4_500, 35),
             new Perk("SecondWind", "Второе дыхание",
                     "Спасает от смертельного удара раз в 10 минут", 8_500, 50),
+            new Perk("InfiniteAmmo", "Бесконечный боезапас",
+                    "Бесконечный универсальный запас патронов TaCZ; перезарядка остаётся обычной",
+                    10_000, 50),
             new Perk("TacticalSprint", "Тактический рывок",
                     "Скорость II после убийства орды (кд 8 сек.)", 11_500, 60),
             new Perk("CombatReflex", "Боевые рефлексы",
@@ -72,17 +75,14 @@ public final class SurvivorPerks {
                     "Убийство заражённого восстанавливает 2 HP (кд 5 сек.)", 18_500, 90),
             new Perk("FieldSurgeon", "Полевой хирург",
                     "Аптечки лечат ещё на 4 HP и перезаряжаются за 3 сек.", 22_000, 100),
-            new Perk("WarProfiteer", "Ветеран снабжения",
-                    "Ещё +20% коинов за убийства", 32_000, 125),
             new Perk("AssaultTraining", "Штурмовая подготовка",
                     "+15% урона по заражённым орды", 28_000, 110),
+            new Perk("WarProfiteer", "Ветеран снабжения",
+                    "Ещё +20% коинов за убийства", 32_000, 125),
             new Perk("VeteranHeart", "Крепкое сердце",
                     "+4 к максимальному здоровью (2 сердца)", 32_000, 130),
             new Perk("VeteranArmor", "Броня ветерана",
-                    "Дополнительно −8% входящего урона (до −18% вместе с жилетом)", 40_000, 150),
-            new Perk("InfiniteAmmo", "Бесконечный боезапас",
-                    "Бесконечный универсальный запас патронов TaCZ; перезарядка остаётся обычной",
-                    10_000, 50)
+                    "Дополнительно −8% входящего урона (до −18% вместе с жилетом)", 40_000, 150)
     };
 
     public static int getPerkCount() {
