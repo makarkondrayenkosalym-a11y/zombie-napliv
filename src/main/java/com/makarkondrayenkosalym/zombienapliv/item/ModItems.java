@@ -130,7 +130,11 @@ public final class ModItems {
                     || player.hasEffect(MobEffects.WITHER)
                     || player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)
                     || player.hasEffect(MobEffects.WEAKNESS)
-                    || player.hasEffect(MobEffects.BLINDNESS);
+                    || player.hasEffect(MobEffects.BLINDNESS)
+                    || player.hasEffect(MobEffects.HUNGER)
+                    || player.hasEffect(MobEffects.CONFUSION)
+                    || player.hasEffect(MobEffects.DIG_SLOWDOWN)
+                    || player.isOnFire();
             if (!needsHelp) {
                 return InteractionResultHolder.fail(stack);
             }
@@ -142,6 +146,7 @@ public final class ModItems {
                 player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 player.removeEffect(MobEffects.WEAKNESS);
                 player.removeEffect(MobEffects.BLINDNESS);
+                player.removeEffect(MobEffects.DIG_SLOWDOWN);
                 player.removeEffect(MobEffects.HUNGER);
                 player.removeEffect(MobEffects.CONFUSION);
                 player.extinguishFire();
@@ -279,7 +284,6 @@ public final class ModItems {
                         5, 0.20D, 0.18D, 0.20D, 0.03D);
                 level.playSound(null, target.blockPosition(), SoundEvents.WOOD_BREAK,
                         SoundSource.PLAYERS, 0.65F, 0.72F + level.random.nextFloat() * 0.15F);
-                player.getCooldowns().addCooldown(ModItems.CHAINSAW.get(), 0);
             }
         }
     }
