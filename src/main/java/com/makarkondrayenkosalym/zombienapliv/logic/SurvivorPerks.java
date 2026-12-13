@@ -140,12 +140,13 @@ public final class SurvivorPerks {
 
         // In manual mode the selected horde strength also determines shop/perk unlocks.
         // Automatic mode falls back to the real progression night.
-        int unlockLevel = HordeSavedData.get(player.serverLevel().getServer().overworld())
-                .getEffectiveUnlockLevel();
+        HordeSavedData hordeData = HordeSavedData.get(player.serverLevel().getServer().overworld());
+        int unlockLevel = hordeData.getEffectiveUnlockLevel();
         if (unlockLevel < perk.unlockWave()) {
             player.sendSystemMessage(Component.literal("Улучшение «" + perk.name()
                     + "» доступно при уровне орды " + perk.unlockWave()
-                    + ". Текущий уровень орды: " + unlockLevel + "."));
+                    + ". Текущий уровень разблокировки: " + unlockLevel
+                    + " (" + hordeData.getEffectiveUnlockSource() + ")."));
             return false;
         }
 
