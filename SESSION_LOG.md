@@ -1,3 +1,40 @@
+# Session handoff — Zombie Napliv 0.4.2 Performance and Variants
+
+## Current 0.4.2 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.4.2-performance-and-variants`, created from `feature/0.4.1-audit-hardening`.
+- Base 0.4.1 head: `84b1138f8e114cafbb10a9ac57b558ab4a7b5df3`.
+- Version: 0.4.2; Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+- PR target should be `feature/0.4.1-audit-hardening`; do not merge to `main` unless explicitly requested.
+- Added a live horde budget of 48 tagged mobs per 96-block player cluster. When full, reinforcements are deferred by updating the saved successful reinforcement timestamp; when mobs die/despawn, a later reinforcement can fill the free capacity. Existing non-horde mobs do not count.
+- Staggered per-zombie neighborhood work using entity ID phases: noise/target scans every 20 ticks, ally coordination every 40 ticks, and block-breach checks every 10 ticks. This reduces synchronized spikes and repeated nearby entity queries while preserving the original average cadence.
+- Added client-only `HordeZombieTextureLayer`: dynamically copies the built-in vanilla 1.20.1 zombie texture and recolors only green skin pixels for Cadaver, Frost, Berserker and Shadow names. Clothing and UV atlas remain sourced from vanilla. No custom entity, mixin, external dependency or server-side renderer reference.
+- Tightened Cadaver poison to a true 3.5-block distance radius.
+- Protocol remains 5; SavedData schema, shop category IDs, item registry and optional TaCZ integration are unchanged.
+- Added `QA_0.4.2.md`; updated README, CHANGELOG and version metadata.
+- CI status for 0.4.2: pending latest branch head. Do not call release-ready until the build passes.
+- Runtime status: not tested in Minecraft. Texture rendering, multiplayer, AI responsiveness, population cap and TPS need in-game verification.
+
+## Audit findings and remaining risks
+- Strengths: broad progression, many distinct enemy roles, server-authoritative coins/shop/settings, SavedData persistence, safe block whitelist, optional TaCZ dependency, and retry-on-failed-spawn behavior.
+- Population risk is now bounded to 48 live tagged mobs per 96-block cluster. This is a conservative safety cap, but test whether it makes late-night reinforcements feel too sparse; adjust only after measured playtests.
+- AI scans are staggered, but the code still uses per-entity LivingTick handlers and some special abilities run every tick. Monitor TPS with multiple player clusters.
+- Texture variants are generated dynamically from the vanilla zombie skin. Verify AddLayers event registration, texture manager reload behavior, exact green-pixel mask, face/clothing alignment and absence of duplicate-render artifacts on the client.
+- TaCZ reflection and gun IDs remain dependent on the exact TaCZ API/content pack. Test both installed and absent.
+- Giant vanilla AI and no-gravity flyer movement need runtime validation.
+- CI cannot prove any of the above runtime behavior.
+
+## Required next steps
+- [ ] Inspect latest GitHub Actions run for branch head.
+- [ ] Fix any compile/resource errors before adding more content.
+- [ ] Confirm client-only texture class compiles and dedicated-server startup does not load it.
+- [ ] Test 4 visual variants in a real client; inspect F3+T reload and resource pack compatibility.
+- [ ] Test 48-mob cap with multiple players, clusters, full cap and capacity recovery.
+- [ ] Compare TPS/entity counts over at least five in-game nights against 0.4.1.
+- [ ] Test with Village Reputation and with/without TaCZ.
+
+---
+
 # Session handoff — Zombie Napliv 0.4.1 Audit Hardening
 
 ## Current 0.4.1 update
