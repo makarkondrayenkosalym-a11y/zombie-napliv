@@ -5,7 +5,7 @@
 - Added a custom 3D Baseball Bat with vanilla block textures, 420 durability, a spruce-plank recipe and controlled knockback against undead.
 - Added the Plague Carrier infected from wave 24. Its melee hit applies brief Hunger and Weakness on a per-zombie cooldown; it has its own name, held item and bounty.
 - Fixed a late-game progression bug: every automatic, fallback and manual spawn path now passes the actual world wave into mob configuration instead of the capped 1–100 power display value.
-- Added post-100 milestone boss evolution: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with increasing health, damage, movement speed and armor.
+- Added post-100 milestone boss evolution: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with increasing health, damage, movement speed and armor. Ordinary infected, giant brutes and skeletons also continue scaling beyond 100, while skeleton and Wither Skeleton shares rise in late waves.
 - Kept network protocol 5, existing SavedData format, old coin balances, existing shop IDs and optional TaCZ integration. New shop category uses the next free ID.
 - Build and runtime verification pending; see QA_0.5.0.md.
 
