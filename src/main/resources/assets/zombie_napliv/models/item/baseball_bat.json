@@ -1,7 +1,7 @@
 {
   "textures": {
-    "wood": "minecraft:block:stripped_spruce_log",
-    "grip": "minecraft:block:dark_oak_planks"
+    "wood": "minecraft:block/stripped_spruce_log",
+    "grip": "minecraft:block/dark_oak_planks"
   },
   "elements": [
     {
