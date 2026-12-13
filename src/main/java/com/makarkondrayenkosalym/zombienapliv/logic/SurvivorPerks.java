@@ -44,6 +44,8 @@ public final class SurvivorPerks {
     public static final int ASSAULT_TRAINING = 11;
     public static final int VETERAN_HEART = 12;
     public static final int VETERAN_ARMOR = 13;
+    public static final int EXTRA_HEARTS = 14;
+    public static final int FIELD_REGENERATION = 15;
 
     private static final String PREFIX = "ZombieNaplivPerk_";
     private static final String SECOND_WIND_READY = "ZombieNaplivSecondWindReady";
@@ -51,6 +53,9 @@ public final class SurvivorPerks {
     private static final String TACTICAL_SPRINT_READY = "ZombieNaplivTacticalSprintReady";
     private static final String COMBAT_REFLEX_READY = "ZombieNaplivCombatReflexReady";
     private static final String BLOOD_HARVEST_READY = "ZombieNaplivBloodHarvestReady";
+    private static final String FIELD_REGENERATION_READY = "ZombieNaplivFieldRegenerationReady";
+    private static final UUID EXTRA_HEARTS_MODIFIER =
+            UUID.fromString("5b9c2362-9fb0-4b79-9a7a-8fc7c9f1e4c3");
     private static final UUID VETERAN_HEART_MODIFIER =
             UUID.fromString("62b68b73-1e4a-4a81-b31c-eaf7caac0d70");
 
@@ -83,7 +88,11 @@ public final class SurvivorPerks {
             new Perk("VeteranHeart", "Крепкое сердце",
                     "+4 к максимальному здоровью (2 сердца)", 32_000, 130),
             new Perk("VeteranArmor", "Броня ветерана",
-                    "Дополнительно −8% входящего урона (до −18% вместе с жилетом)", 40_000, 150)
+                    "Дополнительно −8% входящего урона (до −18% вместе с жилетом)", 40_000, 150),
+            new Perk("ExtraHearts", "Запас здоровья",
+                    "+4 к максимальному здоровью (ещё 2 сердца)", 4_500, 25),
+            new Perk("FieldRegeneration", "Полевая регенерация",
+                    "Регенерация I на 4 секунды после убийства орды (перезарядка 12 секунд)", 6_500, 45)
     };
 
     public static int getPerkCount() {
@@ -162,9 +171,31 @@ public final class SurvivorPerks {
         if (index == VETERAN_HEART) {
             applyVeteranHeart(player, true);
         }
+        if (index == EXTRA_HEARTS) {
+            applyExtraHearts(player, true);
+        }
         player.sendSystemMessage(Component.literal("Куплено улучшение «" + perk.name()
                 + "»: " + perk.effect() + "."));
         return true;
+    }
+
+    private static void applyExtraHearts(Player player, boolean restoreHealth) {
+        if (!hasPerk(player, EXTRA_HEARTS)) {
+            return;
+        }
+        AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealth == null || maxHealth.getModifier(EXTRA_HEARTS_MODIFIER) != null) {
+            return;
+        }
+        maxHealth.addPermanentModifier(new AttributeModifier(
+                EXTRA_HEARTS_MODIFIER,
+                "Zombie Napliv Extra Hearts",
+                4.0D,
+                AttributeModifier.Operation.ADDITION
+        ));
+        if (restoreHealth) {
+            player.heal(4.0F);
+        }
     }
 
     private static void applyVeteranHeart(Player player, boolean restoreHealth) {
@@ -219,6 +250,7 @@ public final class SurvivorPerks {
 
         if (event.getEntity() instanceof ServerPlayer player) {
             applyVeteranHeart(player, false);
+            applyExtraHearts(player, false);
         }
     }
 
@@ -226,6 +258,7 @@ public final class SurvivorPerks {
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             applyVeteranHeart(player, false);
+            applyExtraHearts(player, false);
             ensureInfiniteAmmoBox(player);
         }
     }
@@ -386,6 +419,17 @@ public final class SurvivorPerks {
             killer.serverLevel().sendParticles(ParticleTypes.HEART,
                     killer.getX(), killer.getY() + 1.0D, killer.getZ(),
                     3, 0.25D, 0.35D, 0.25D, 0.01D);
+        }
+
+        if (hasPerk(killer, FIELD_REGENERATION)
+                && now >= killer.getPersistentData().getLong(FIELD_REGENERATION_READY)
+                && killer.getHealth() < killer.getMaxHealth()) {
+            killer.getPersistentData().putLong(FIELD_REGENERATION_READY, now + 240L);
+            killer.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0));
+            killer.serverLevel().sendParticles(ParticleTypes.HEART,
+                    killer.getX(), killer.getY() + 1.0D, killer.getZ(),
+                    7, 0.32D, 0.45D, 0.32D, 0.02D);
+            killer.displayClientMessage(Component.literal("ПОЛЕВАЯ РЕГЕНЕРАЦИЯ!"), true);
         }
     }
 }
