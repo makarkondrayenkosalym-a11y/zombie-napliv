@@ -20,6 +20,7 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 - New roles: Leaper (jumps into combat), Frost (slows on hit), Acid (poisons at range), Medic (heals nearby horde members), Shieldbearer (high damage resistance), Pyro (fires burning arrows), Electric (short-range stun pulse), Shadow (brief invisibility), Flying Archer (hovers and shoots bows), Berserker (rages at low health) and Plague Carrier (infects players with Hunger and Weakness).
 - Unlocks: Leaper night 6; Frost night 8; Acid night 9; Medic night 10; Shieldbearer night 11; Pyro and Cadaver night 12; Electric night 13; Shadow night 15; Flying Archer night 16; Berserker night 18; Plague Carrier night 24.
 - The Flying Archer is still a vanilla Zombie entity: it uses server-side no-gravity movement, keeps a controlled hover distance from its target, and attacks with ordinary arrows. No extra entity or animation dependency is required. Cadavers are slow, durable infected that emit visible spores and release a short-range Poison cloud when killed. Plague Carriers unlock at wave 24; their melee hits can briefly inflict Hunger and Weakness, so keep distance and watch their green spore particles.
+- The Horde Hub tracks 36 unlocks, including post-century boss milestones at waves 120, 140, 160 and 180.
 - Every twentieth wave adds a unique giant siege enemy. Wave 20 brings a Giant Tank, waves 40–80 escalate its armor and health, and wave 100 introduces the 2,400-health Colossus with a heavy area stomp. After wave 100 the bosses continue evolving: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with rising health, damage, speed and armor. Regular horde zombies, giant brutes and skeletons also keep gaining health/damage after 100; late waves contain more skeletons and a higher share of Wither Skeleton knights. Automatic mode now uses the unbounded current world wave for mob stats, while manual strength overrides still work; milestone bosses follow the actual world night. Late-game scaling therefore no longer freezes at level 100.
 - Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
 - A warning is sent to players near the village when a horde arrives; later-night assaults use a more urgent warning.
@@ -32,7 +33,7 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 ## Supply station and controls
 
-Press **H** by default to open the field supply station. Change the key in Options → Controls → Zombie Napliv. The station has separate tabs for equipment, armor, food, TaCZ weapons, ammunition, attachments and heavy weapons.
+Press **H** by default to open the field supply station. Change the key in Options → Controls → Zombie Napliv. The station has separate tabs for equipment, armor, food, TaCZ weapons, ammunition, attachments, heavy weapons and permanent survivor upgrades.
 
 Earn personal coins for kills. Rewards now depend on the creature and the wave:
 - Cow, pig, sheep, chicken or rabbit → 2 coins
