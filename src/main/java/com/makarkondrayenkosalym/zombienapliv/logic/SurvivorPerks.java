@@ -76,7 +76,7 @@ public final class SurvivorPerks {
             return false;
         }
 
-        int currentWave = HordeSavedData.get(player.serverLevel().getServer().overworld()).getCurrentNight();
+        int currentWave = HordeSavedData.get(player.serverLevel().getServer().overworld()).getEffectivePowerLevel();
         if (currentWave < perk.unlockWave()) {
             player.sendSystemMessage(Component.literal("Улучшение «" + perk.name()
                     + "» откроется с волны " + perk.unlockWave() + ". Сейчас волна " + currentWave + "."));
