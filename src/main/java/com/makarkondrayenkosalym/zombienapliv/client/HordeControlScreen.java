@@ -105,13 +105,13 @@ public final class HordeControlScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("← Назад"), button -> {
                 page--;
                 rebuildButtons();
-            }).bounds(centerX - 94, top + 326, 82, 20).build());
+            }).bounds(centerX - 94, top + 310, 82, 20).build());
         }
         if (page + 1 < pageCount()) {
             addRenderableWidget(Button.builder(Component.literal("Вперёд →"), button -> {
                 page++;
                 rebuildButtons();
-            }).bounds(centerX + 12, top + 326, 92, 20).build());
+            }).bounds(centerX + 12, top + 310, 92, 20).build());
         }
     }
 
@@ -173,7 +173,7 @@ public final class HordeControlScreen extends Screen {
             }
             graphics.drawCenteredString(font,
                     "Страница " + (page + 1) + " / " + pageCount() + "  •  листай кнопками или колёсиком мыши",
-                    width / 2, top + 351, 0xFFFFD18A);
+                    width / 2, top + 333, 0xFFFFD18A);
         }
 
         graphics.drawString(font, "Оплата: коины за убийства. H — магазин; J — хаб.",
