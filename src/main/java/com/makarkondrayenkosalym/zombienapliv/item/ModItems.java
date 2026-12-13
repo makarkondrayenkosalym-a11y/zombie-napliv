@@ -264,6 +264,12 @@ public final class ModItems {
         }
 
         @Override
+        public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable("item.zombie_napliv.field_medkit.tooltip.heal"));
+            tooltip.add(Component.translatable("item.zombie_napliv.field_medkit.tooltip.cleanse"));
+        }
+
+        @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (player.getCooldowns().isOnCooldown(this)) {
