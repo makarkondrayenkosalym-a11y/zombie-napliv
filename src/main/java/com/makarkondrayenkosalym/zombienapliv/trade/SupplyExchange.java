@@ -64,8 +64,10 @@ public final class SupplyExchange {
             single(75, () -> new ItemStack(ModItems.FIELD_MEDKIT.get()), "75 коинов → полевая аптечка"),
             single(100, () -> new ItemStack(ModItems.BASEBALL_BAT.get()), "100 коинов → бейсбольная бита (отбрасывает заражённых)"),
             single(200, () -> new ItemStack(ModItems.MACHETE.get()), "200 коинов → мачете (тонкий быстрый клинок)"),
-            single(950, () -> new ItemStack(ModItems.SLEDGEHAMMER.get()), "950 коинов → кувалда (ударная волна по толпе без разрушения блоков)"),
-            single(900, () -> new ItemStack(ModItems.PHOENIX_MEDKIT.get()), "900 коинов → аптечка «Феникс» (полное лечение и временная защита)")
+            new Offer(950, () -> List.of(new ItemStack(ModItems.SLEDGEHAMMER.get())),
+                    "950 коинов → кувалда (ударная волна по толпе без разрушения блоков)", 25),
+            new Offer(900, () -> List.of(new ItemStack(ModItems.PHOENIX_MEDKIT.get())),
+                    "900 коинов → аптечка «Феникс» (полное лечение и временная защита)", 35)
     };
 
     private static final Offer[] ARMOR_OFFERS = new Offer[]{
