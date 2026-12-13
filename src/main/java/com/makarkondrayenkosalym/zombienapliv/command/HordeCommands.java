@@ -85,7 +85,7 @@ public final class HordeCommands {
                                             ), true);
                                             return 1;
                                         }))
-                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100))
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 300))
                                         .executes(context -> {
                                             int amount = IntegerArgumentType.getInteger(context, "amount");
                                             getData(context.getSource().getLevel()).setSizeOverride(amount);
@@ -103,7 +103,7 @@ public final class HordeCommands {
                                             ), true);
                                             return 1;
                                         }))
-                                .then(Commands.argument("level", IntegerArgumentType.integer(1, 100))
+                                .then(Commands.argument("level", IntegerArgumentType.integer(1, 300))
                                         .executes(context -> {
                                             int level = IntegerArgumentType.getInteger(context, "level");
                                             getData(context.getSource().getLevel()).setPowerOverride(level);
