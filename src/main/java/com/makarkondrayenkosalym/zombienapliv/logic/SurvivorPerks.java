@@ -272,14 +272,13 @@ public final class SurvivorPerks {
                     return;
                 }
             }
-            boolean boxDroppedNearby = player.serverLevel().getEntitiesOfClass(ItemEntity.class,
-                    player.getBoundingBox().inflate(8.0D),
-                    itemEntity -> itemEntity.isAlive()
-                            && itemEntity.getItem().getItem() == ammoBoxItem
-                            && Boolean.TRUE.equals(isAllTypeCreative.invoke(ammoBoxItem, itemEntity.getItem())))
-                    .size() > 0;
-            if (boxDroppedNearby) {
-                return;
+            for (ItemEntity itemEntity : player.serverLevel().getEntitiesOfClass(
+                    ItemEntity.class, player.getBoundingBox().inflate(8.0D))) {
+                ItemStack droppedStack = itemEntity.getItem();
+                if (itemEntity.isAlive() && droppedStack.getItem() == ammoBoxItem
+                        && Boolean.TRUE.equals(isAllTypeCreative.invoke(ammoBoxItem, droppedStack))) {
+                    return;
+                }
             }
 
             ItemStack infiniteBox = new ItemStack(ammoBoxItem);
