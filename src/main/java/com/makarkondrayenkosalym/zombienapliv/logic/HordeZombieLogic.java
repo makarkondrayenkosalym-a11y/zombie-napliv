@@ -335,7 +335,7 @@ public final class HordeZombieLogic {
                 }
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, zombie.getX(), zombie.getY() + 0.8D,
                         zombie.getZ(), 34, 2.3D, 0.7D, 2.3D, 0.035D);
-                zombie.playSound(SoundEvents.FIRE_EXTINGUISH, 1.0F, 0.7F);
+                zombie.playSound(SoundEvents.ZOMBIE_AMBIENT, 1.0F, 0.7F);
                 zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 220);
             }
             case 13 -> { // Siren: rallies nearby infected.
@@ -1006,7 +1006,7 @@ public final class HordeZombieLogic {
         }
         level.sendParticles(ParticleTypes.WITCH, zombie.getX(), zombie.getY() + 0.8D,
                 zombie.getZ(), 42, 1.2D, 0.7D, 1.2D, 0.06D);
-        level.sendParticles(ParticleTypes.SLIME, zombie.getX(), zombie.getY() + 0.5D,
+        level.sendParticles(ParticleTypes.ITEM_SLIME, zombie.getX(), zombie.getY() + 0.5D,
                 zombie.getZ(), 24, 1.0D, 0.5D, 1.0D, 0.08D);
         level.playSound(null, zombie.blockPosition(), SoundEvents.SLIME_SQUISH,
                 SoundSource.HOSTILE, 1.1F, 0.65F);
