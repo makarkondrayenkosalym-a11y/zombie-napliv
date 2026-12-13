@@ -1,3 +1,12 @@
+## 0.8.2 — Scout Goggles and threat scanning
+
+- Added reusable Scout Goggles, a new 3D item available in the Equipment shop for 250 coins from wave 5, plus a crafting recipe using a spyglass, tinted glass, redstone and iron.
+- Right-click scans a 48-block radius and applies the vanilla Glowing outline to all nearby hostile mobs implementing Minecraft's Enemy interface, including zombies, skeletons, creepers and pillagers. The outline lasts 10 seconds and is visible through walls.
+- Added a 30-second cooldown, range/cooldown tooltip, success/no-threat feedback, scan sound and activation particles. The item is not consumed and has no durability cost; scanning does not damage, slow or otherwise alter the enemies.
+- Registered the item in Tools & Utilities and added Russian/English translations and a custom 3D model.
+- Existing item IDs, coin/perk data, saved wave progress and network protocol 5 are retained.
+- CI build and in-game checks pending; see QA_0.8.2.md. Runtime checks must cover the full hostile mob roster, wall visibility, cooldown, multiplayer visibility and dedicated-server behavior.
+
 ## 0.8.1 — Balance and long-session hardening
 
 - Audited 0.8.0 combat, economy and performance. Reduced Titan armor bonuses from +10 armor / +6 toughness to +2 armor / +1 toughness per piece (+8/+4 for the full set), retaining its late-game enchantments.

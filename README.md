@@ -51,6 +51,7 @@ The H shop has separate tabs for Pistols, SMGs, Rifles, Shotguns, Snipers, Machi
 - Sledgehammer → 950 coins (unlocks at wave 25); its block-safe shockwave hits nearby enemies and knocks them back.
 - Chainsaw → 850 coins; hold right-click to engage its saw and deal repeated close-range hits.
 - Phoenix Medkit → 900 coins (unlocks at wave 35); fully heals, cleanses common debuffs and grants a short defensive window.
+- Scout Goggles → 250 coins (unlocks at wave 5); right-click to outline hostile mobs through walls within 48 blocks for 10 seconds. Reusable, with a 30-second cooldown.
 - Armor sets: leather → 220 coins; chainmail → 480; iron → 900; diamond → 2,200; Titan netherite set → 18,000 coins (unlocks at wave 50).
 - Machine Guns: M249 → 1,850 coins; RPK → 2,200; PKM → 2,600; FN Evolys → 2,400.
 - Heavy Weapons: Minigun → 3,500 coins; M320 → 1,900; RPG-7 → 2,500.
@@ -61,19 +62,20 @@ The mod also includes more than 20 server-awarded advancements: first kill, Grom
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
-### Survivor equipment (0.4.0–0.8.1)
+### Survivor equipment (0.4.0–0.8.2)
 
 - **Riot Shield** — 600 durability and the normal Minecraft shield block mechanic. It blocks frontal attacks and projectiles; craft it by reinforcing a regular shield with iron.
 - **Chainsaw** — a custom 3D saw with 650 durability. Hold right-click to engage the chain; while running, it deals repeated close-range damage every 8 ticks rather than behaving like a normal sword.
 - **Field Medkit** — restores 7 health points and removes Poison, Wither and Slowness. It is consumed on use, has a 5-second cooldown, and cannot be wasted at full health when no listed debuff is active.
 - **Phoenix Medkit** — restores the player to full health, clears several dangerous effects and fire, grants short Resistance/Regeneration and 20 seconds of Absorption. One-use item with a 60-second cooldown.
+- **Scout Goggles** — reusable 3D tactical scanner. Right-click highlights all nearby hostile `Enemy` mobs (zombies, skeletons, creepers, pillagers and compatible modded enemies) through walls within 48 blocks for 10 seconds. The scanner has a 30-second cooldown and does not damage or slow targets.
 - **Sledgehammer** — heavy 3D melee weapon with a telegraphed area shockwave. It damages and knocks back nearby enemies; it never creates a world explosion or breaks blocks.
 - **Titan Armor** — a late-game enchanted netherite set available from wave 50. Each piece adds +2 armor and +1 toughness on top of netherite values (+8 armor / +4 toughness for the full set), with Protection IV, Unbreaking III and Mending.
 - **Baseball Bat** — a custom 3D wooden melee weapon with 420 durability. It deals modest damage but knocks undead enemies back to create breathing room; craft it from spruce planks and a stick or buy it from the Equipment tab.
 
 The shield, chainsaw, medkit and baseball bat are available from the Equipment tab. The baseball bat has its own 3D model and crafting recipe. No extra library or TaCZ installation is required.
 
-### Survivor upgrades (0.5.0–0.8.1)
+### Survivor upgrades (0.5.0–0.8.2)
 
 Buy permanent upgrades with coins in the new **Улучшения** shop tab. They are saved to the player and survive death and relog:
 - **Полевой медик** — wave 5, 280 coins: medkits heal +3 HP.
@@ -114,7 +116,7 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.8.1.jar`.
+JAR output: `build/libs/zombie_napliv-0.8.2.jar`.
 
 ## Performance and visual safeguards (0.4.2)
 
