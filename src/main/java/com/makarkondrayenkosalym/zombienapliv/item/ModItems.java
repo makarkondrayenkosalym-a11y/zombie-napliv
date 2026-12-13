@@ -130,6 +130,14 @@ public final class ModItems {
         }
 
         @Override
+        public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable("item.zombie_napliv.phoenix_medkit.tooltip.full_heal"));
+            tooltip.add(Component.translatable("item.zombie_napliv.phoenix_medkit.tooltip.cleanse"));
+            tooltip.add(Component.translatable("item.zombie_napliv.phoenix_medkit.tooltip.buffs"));
+            tooltip.add(Component.translatable("item.zombie_napliv.phoenix_medkit.tooltip.cooldown"));
+        }
+
+        @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (player.getCooldowns().isOnCooldown(this)) {
@@ -170,6 +178,8 @@ public final class ModItems {
 
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                player.displayClientMessage(Component.translatable(
+                        "item.zombie_napliv.phoenix_medkit.used"), true);
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
                             player.getX(), player.getY() + 1.0D, player.getZ(),
@@ -177,6 +187,9 @@ public final class ModItems {
                     serverLevel.sendParticles(ParticleTypes.HEART,
                             player.getX(), player.getY() + 1.0D, player.getZ(),
                             12, 0.55D, 0.6D, 0.55D, 0.03D);
+                    serverLevel.sendParticles(ParticleTypes.FLAME,
+                            player.getX(), player.getY() + 0.8D, player.getZ(),
+                            16, 0.38D, 0.5D, 0.38D, 0.015D);
                 }
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
