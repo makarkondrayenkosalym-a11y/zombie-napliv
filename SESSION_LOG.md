@@ -1,3 +1,31 @@
+# Session handoff — Zombie Napliv 0.5.0 Survivor Progression
+
+## Current 0.5.0 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv.
+- Branch: feature/0.5.0-survivor-progression, created from feature/0.4.2-performance-and-variants at 0.4.2 head 8bb82af4ecc158a004625aad81911a86b49023f3.
+- Intended PR target: feature/0.4.2-performance-and-variants. Do not merge to main unless explicitly requested.
+- Version: 0.5.0; Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Network protocol remains 5.
+- Added SurvivorPerks: Field Medic (350 coins, wave 5, +3 medkit healing), Scavenger (700, wave 10, +20% kill rewards), Reinforced Vest (1,200, wave 20, -10% incoming damage), Adrenaline (1,800, wave 35, short Speed I after horde kill), Second Wind (2,800, wave 50, cancels one lethal hit with 10-minute cooldown). Server validates unlock, balance and one-time purchase. Player persistent NBT stores ownership/cooldowns and clone handler copies it on death.
+- Added shop category 12, Улучшения, without changing existing category IDs or network protocol. The new tab reuses the existing trade request packet and server-side validation.
+- Added baseball_bat item: iron-tier sword stats tuned for moderate damage, 420 durability, custom 3D model using vanilla spruce/dark-oak block textures, spruce-plank recipe and controlled knockback against undead. Russian/English translations and Equipment shop offer included.
+- Added Plague Carrier zombie from wave 24: 4.5% starting chance scaling gently to 10%, custom name and fermented spider eye, 50–120 HP by wave, Hunger/Weakness on player melee hit with an 8-second per-zombie cooldown, and 10+wave/3 bounty. Baby-zombie randomization excludes this special role.
+- Fixed actual-wave propagation: first spawn, player fallback and manual spawn now pass the real current night into spawnHorde. Before this, getEffectivePowerLevel() capped at 100 and caused late waves to stop scaling.
+- Milestone bosses continue after wave 100: wave 120 Titan of the Swarm, 140 Hive Colossus, 160 Swarm Archon, 180+ Prime Colossus. Post-century tiers add 400 HP, 3 damage, 1.5 armor and 1 toughness per 20 waves, with speed capped at 0.42.
+- Updated weapon shop labels to identify types (Glock 17 — pistol, M4A1 — assault rifle, etc.), README, CHANGELOG, version metadata and QA checklist.
+- Existing protocol 5, coin key, SavedData schema, shop category IDs 0–11, TaCZ optional integration and prior item IDs are unchanged. Main untouched.
+- Build status: pending until GitHub Actions for the 0.5.0 code head completes.
+- Runtime status: not tested in Minecraft. Perk persistence, second-wind timing, bat model/knockback, Plague Carrier frequency/effects, boss pathfinding and 100+ wave balance need in-game testing.
+
+## 0.5.0 QA and known risks
+- See QA_0.5.0.md for the complete checklist.
+- Second Wind is deliberately strong but once per 10 minutes; test lethal damage sources, absorption, fire and multiplayer.
+- Adrenaline currently triggers for direct player kills credited by the damage source; test projectile kills too.
+- The Baseball Bat uses a 3D block-texture model; inspect hand transforms and model orientation in first/third person.
+- Post-100 bosses scale each 20-wave milestone; check the 48-mob cluster cap and whether the boss can spawn when the cluster is near capacity.
+- CI only proves compilation, reobfuscation and packaging, not runtime gameplay or balance.
+
+---
+
 # Session handoff — Zombie Napliv 0.4.2 Performance and Variants
 
 ## Current 0.4.2 update
