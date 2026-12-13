@@ -18,7 +18,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public final class HordeNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZombieNapliv.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -191,9 +191,12 @@ public final class HordeNetwork {
                 }
                 syncSettings(sender);
                 if (message.action == 7) {
-                    sender.sendSystemMessage(Component.literal("Сила орды установлена на уровень " + data.getPowerOverride() + "."));
+                    sender.sendSystemMessage(Component.literal("Сила орды установлена на уровень "
+                            + data.getPowerOverride() + ". Уровень разблокировки магазина: "
+                            + data.getEffectiveUnlockLevel() + " (ручная сила)."));
                 } else if (message.action == 8) {
-                    sender.sendSystemMessage(Component.literal("Сила орды снова меняется автоматически по ночам."));
+                    sender.sendSystemMessage(Component.literal("Сила орды снова меняется автоматически по ночам. "
+                            + "Магазин теперь следует реальной ночи мира: " + data.getEffectiveUnlockLevel() + "."));
                 } else {
                     sender.sendSystemMessage(Component.literal("Настройки орды сохранены в мире."));
                 }
