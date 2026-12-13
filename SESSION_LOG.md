@@ -1,3 +1,25 @@
+# Session handoff — Zombie Napliv 0.7.0 Wave Rewards and Veteran Perks
+
+## Current 0.7.0 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv
+- Branch: feature/0.7.0-wave-rewards-veteran-perks, created from successful 0.6.0 source head bd5b81838aa115a73d729516b567d79d2c64f4c4.
+- Intended PR target: feature/0.6.0-siege-and-survivor-arsenal. Do not merge to main unless explicitly requested.
+- Version: 0.7.0; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol remains 5.
+- Added once-per-night completion reward: actual world wave × 10 coins per online non-spectator player. Reward is saved, sleep-safe and not affected by kill-bounty perks.
+- Added persisted SavedData marker for the last wave rewarded; old worlds load with marker 0.
+- Rebalanced perk costs and gates. Gates now use actual world progression rather than manual 1–100 horde strength.
+- Added Assault Training (+15% damage to Horde-tagged mobs), Veteran Heart (+4 maximum health with a stable attribute UUID) and Veteran Armor (additional 8% damage reduction; vest + armor = 18%).
+- Repriced armor sets, high-tier machine guns/heavy weapons, repeat medkits and TaCZ ammunition; cheap attachments remain unchanged.
+- Hardened coin arithmetic; existing persistent coin keys, perk keys, item IDs, shop category IDs and protocol 5 remain unchanged.
+- QA checklist: QA_0.7.0.md.
+
+## Validation status
+- GitHub Actions build: pending after push.
+- Runtime verification: not performed; see QA_0.7.0.md. Do not describe CI as proof of in-game balance.
+- Main untouched. No merge performed.
+
+---
+
 # Session handoff — Zombie Napliv 0.6.0 Siege and Survivor Arsenal
 
 ## Current 0.6.0 update
