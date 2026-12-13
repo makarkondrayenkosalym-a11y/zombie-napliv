@@ -124,6 +124,9 @@ public final class CoinEconomy {
         if (data.getBoolean(HordeZombieLogic.CADAVER_TAG)) {
             return 12 + wave / 3;
         }
+        if (data.getBoolean(HordeZombieLogic.SHOCKWAVE_TAG)) {
+            return 30 + wave;
+        }
         if (data.getBoolean(HordeZombieLogic.SIEGE_BEAST_TAG)) {
             return 35 + wave / 2;
         }
