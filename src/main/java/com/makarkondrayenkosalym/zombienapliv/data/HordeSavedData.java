@@ -8,6 +8,7 @@ public final class HordeSavedData extends SavedData {
     private static final String DATA_NAME = "zombie_napliv_horde";
     private int currentNight;
     private int lastHordeSize;
+    private int lastWaveRewardedNight;
     // Last 20-wave giant milestone successfully added to the world.
     private int lastGiantWaveSpawned;
     // 0 = automatic progression; 1..100 = manually selected horde strength level.
@@ -34,6 +35,7 @@ public final class HordeSavedData extends SavedData {
         data.lastGiantWaveSpawned = Math.max(0, tag.getInt("LastGiantWaveSpawned"));
         data.powerOverride = Math.max(0, Math.min(100, tag.getInt("PowerOverride")));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
+        data.lastWaveRewardedNight = Math.max(0, tag.getInt("LastWaveRewardedNight"));
         data.lastReinforcementGameTime = tag.contains("LastReinforcementGameTime")
                 ? Math.max(-1L, tag.getLong("LastReinforcementGameTime")) : -1L;
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
@@ -56,6 +58,7 @@ public final class HordeSavedData extends SavedData {
         tag.putInt("LastGiantWaveSpawned", lastGiantWaveSpawned);
         tag.putInt("PowerOverride", powerOverride);
         tag.putLong("LastTriggeredDay", lastTriggeredDay);
+        tag.putInt("LastWaveRewardedNight", lastWaveRewardedNight);
         tag.putLong("LastReinforcementGameTime", lastReinforcementGameTime);
         tag.putBoolean("Enabled", enabled);
         tag.putInt("SizeOverride", sizeOverride);
@@ -94,6 +97,11 @@ public final class HordeSavedData extends SavedData {
     public boolean hasLastReinforcementTimestamp() { return lastReinforcementGameTime >= 0L; }
     public void setLastReinforcementGameTime(long value) { lastReinforcementGameTime = Math.max(-1L, value); setDirty(); }
     public void setLastTriggeredDay(long value) { lastTriggeredDay = value; setDirty(); }
+    public int getLastWaveRewardedNight() { return lastWaveRewardedNight; }
+    public void setLastWaveRewardedNight(int value) {
+        lastWaveRewardedNight = Math.max(lastWaveRewardedNight, Math.max(0, value));
+        setDirty();
+    }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean value) { enabled = value; setDirty(); }
     public void toggleEnabled() { setEnabled(!enabled); }
@@ -124,6 +132,7 @@ public final class HordeSavedData extends SavedData {
         currentNight = 0;
         lastHordeSize = 0;
         lastGiantWaveSpawned = 0;
+        lastWaveRewardedNight = 0;
         lastTriggeredDay = -1L;
         lastReinforcementGameTime = -1L;
         sizeOverride = 0;
