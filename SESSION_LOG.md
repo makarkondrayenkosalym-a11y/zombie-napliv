@@ -1,3 +1,22 @@
+# Session handoff — Zombie Napliv 0.8.8 Mutant Siege and Survivor Balance
+
+## Current 0.8.8 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.8.8-mutant-siege-and-survivor-balance`, based on `feature/0.8.7-shop-unlocks-and-survival-payouts`.
+- Version: 0.8.8; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol 6.
+- Twenty extra mutants unlock from level20 to96; Horde Hub now lists 58 enemy/boss types.
+- New abilities include stun pulse, toxic potion, impact fireball, concussive stun projectile, frost nova, electric pounce, web projectile, leech heal, blindness, smoke cloud, melee debuffs, support howls, invisibility, napalm projectile, acid death cloud and an entity-only Siege Bomber blast.
+- Explosive mutant projectiles and pulses never damage blocks; they use particles/sounds plus damage/effects on nearby players only.
+- M134 Minigun costs 5,000 and unlocks at level75 in Auto. Manual override tier still unlocks it when selected at75+.
+- Shop fortifications: 32 iron bars for650 (level10), 8 iron blocks for1,500 (level20), 4 iron doors for1,100 (level20). They are not on the zombie break whitelist.
+- Wood destruction speeds up after level20; ordinary zombies slowly attack the safe stone whitelist starting level20; specialist demolition remains faster.
+- Added Extra Hearts (+4 max HP, level25, 4,500) and Field Regeneration (Regeneration I for 4s after a credited horde kill, 12s cooldown, level45, 6,500).
+- No changes to player balances, kill-bounty math, survival payouts, SavedData schema, registry/item IDs or network protocol6.
+- Build status pending for this head. Runtime tests remain required; see QA_0.8.8.md.
+- Main untouched. Intended PR target: `feature/0.8.7-shop-unlocks-and-survival-payouts`.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.7 Shop Unlocks and Survival Rewards
 
 ## Current 0.8.7 update
