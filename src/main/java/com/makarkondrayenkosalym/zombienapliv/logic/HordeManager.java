@@ -23,6 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -247,6 +250,15 @@ public final class HordeManager {
             totalSpawned += spawned;
 
             if (spawned > 0) {
+                // One distant warning cue for the start of the night; reinforcements
+                // stay quiet so a long siege does not turn into constant horn spam.
+                if (!reinforcement) {
+                    level.playSound(null, BlockPos.containing(center), SoundEvents.RAID_HORN.value(),
+                            SoundSource.HOSTILE, 0.72F, powerLevel >= 15 ? 0.72F : 0.92F);
+                    level.sendParticles(ParticleTypes.ASH,
+                            center.x, center.y + 0.45D, center.z, 14,
+                            2.2D, 0.35D, 2.2D, 0.018D);
+                }
                 String alert = reinforcement
                         ? "Подкрепление орды прибыло к деревне!"
                         : powerLevel >= 15

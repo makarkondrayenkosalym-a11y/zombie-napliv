@@ -33,6 +33,13 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 - Limited dirt pillars help zombies climb blocked routes from night 3 onward.
 - Block breaking and construction obey the vanilla `mobGriefing` gamerule.
 
+## Combat presentation (0.8.6)
+
+- Special infected now have low-frequency role auras: electric sparks, frost flakes, acid wisps, medic glimmers, shield sparks, shadow motes, berserker anger particles and other readable cues. Effects are staggered per entity and do not change mob stats.
+- Frost, Electric and Pyro attacks have distinct hit feedback; Shieldbearers show a brief block spark when absorbing damage.
+- Horde kills now have a small coin-like particle/sound cue, stronger elite-kill feedback and a separate boss takedown celebration. Final-boss giants also carry a subtle soul-flame aura and a heavier, more visible stomp impact.
+- The first horde of a night has one warning horn and a short ash cue near the village. Reinforcement groups intentionally do not repeat the horn.
+
 ## Supply station and controls
 
 Press **H** by default to open the field supply station. Change the key in Options → Controls → Zombie Napliv. The station has separate tabs for equipment, armor, food, TaCZ weapons, ammunition, attachments, heavy weapons and permanent survivor upgrades.

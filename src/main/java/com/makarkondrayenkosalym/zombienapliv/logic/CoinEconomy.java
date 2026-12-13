@@ -6,6 +6,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.Zombie;
@@ -97,6 +101,9 @@ public final class CoinEconomy {
         reward = applyHordeWaveBonus(victim, reward);
         reward = SurvivorPerks.applyCoinBonus(killer, reward);
         victim.getPersistentData().putBoolean(BOUNTY_PAID_KEY, true);
+        if (victim.getPersistentData().getBoolean(HordeZombieLogic.HORDE_TAG)) {
+            playHordeKillFeedback(victim, reward);
+        }
         int balance = addCoins(killer, reward);
         long kills = killer.getPersistentData().getLong(KILLS_KEY) + 1L;
         killer.getPersistentData().putLong(KILLS_KEY, kills);
@@ -104,6 +111,49 @@ public final class CoinEconomy {
         killer.displayClientMessage(Component.literal("+" + reward + " коинов  •  Баланс: " + balance), true);
         HordeNetwork.syncCoins(killer);
         AchievementHandler.awardKillAchievements(killer, victim, kills, balance);
+    }
+
+    /**
+     * Small coin-like feedback on regular horde kills, with a much clearer
+     * celebration for elite enemies and milestone bosses. Kept server-side so
+     * nearby clients hear/see the same event in multiplayer.
+     */
+    private static void playHordeKillFeedback(LivingEntity victim, int reward) {
+        if (!(victim.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        double x = victim.getX();
+        double y = victim.getY() + Math.max(0.45D, victim.getBbHeight() * 0.55D);
+        double z = victim.getZ();
+        boolean boss = victim.getPersistentData().getBoolean(HordeZombieLogic.FINAL_BOSS_TAG)
+                || victim.getPersistentData().getBoolean(HordeZombieLogic.GIANT_TAG)
+                || reward >= 150;
+
+        if (boss) {
+            level.sendParticles(ParticleTypes.EXPLOSION, x, y, z,
+                    3, 0.45D, 0.5D, 0.45D, 0.025D);
+            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z,
+                    22, 0.75D, 0.9D, 0.75D, 0.08D);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
+                    16, 0.7D, 0.75D, 0.7D, 0.025D);
+            level.playSound(null, victim.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                    SoundSource.PLAYERS, 0.9F, 0.88F);
+        } else if (reward >= 18) {
+            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z,
+                    8, 0.42D, 0.55D, 0.42D, 0.045D);
+            level.sendParticles(ParticleTypes.CRIT, x, y, z,
+                    10, 0.35D, 0.45D, 0.35D, 0.055D);
+            level.playSound(null, victim.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.55F, 1.15F);
+        } else {
+            level.sendParticles(ParticleTypes.CRIT, x, y, z,
+                    5, 0.24D, 0.32D, 0.24D, 0.035D);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y, z,
+                    2, 0.2D, 0.28D, 0.2D, 0.01D);
+            level.playSound(null, victim.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.22F, 1.35F);
+        }
     }
 
     private static ServerPlayer resolvePlayerKiller(LivingDeathEvent event) {

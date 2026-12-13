@@ -1,3 +1,11 @@
+## 0.8.6 — Combat feedback and special-infected visual polish
+
+- Added staggered, low-frequency role auras to special infected, making Electric, Frost, Acid/Spitter, Medic, Shieldbearer, Pyro/Bomber, Shadow, Berserker, Leader, Heavy/Tank, Runner/Leaper/Flyer and Hunter/Breacher roles easier to recognize at a glance.
+- Added clear visual feedback to Frost, Electric and Pyro melee hits, plus a short shield-block spark/sound when Shieldbearers reduce incoming damage.
+- Added coin-like feedback for horde kills, stronger elite takedown feedback and a boss celebration for milestone/giant kills. These effects do not change bounty amounts or player balances.
+- Added a subtle final-boss aura and more impactful stomp visuals/sound. The first horde of each night now has one distant warning horn and a short ash cue; reinforcements do not repeat the horn.
+- Particle pulses are staggered by entity ID and run at low frequency to limit late-wave visual and network load. No new packets, SavedData fields, item IDs, registry entries or protocol changes.
+
 ## 0.8.5 — Progressive kill-bounty bonus
 
 - Added a universal horde-kill progression bonus: every horde member now pays an extra +1 coin for each four levels of horde strength (`floor(level / 4)`). This applies to normal infected, skeletons and special horde roles, and uses the level recorded on the mob at spawn time.

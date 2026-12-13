@@ -66,13 +66,26 @@ public final class GiantBossLogic {
             return;
         }
 
+        boolean finalBoss = giant.getPersistentData().getBoolean(HordeZombieLogic.FINAL_BOSS_TAG);
+        if (finalBoss && Math.floorMod(giant.tickCount, 12) == Math.floorMod(giant.getId(), 12)) {
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    giant.getX(), giant.getY() + 3.2D, giant.getZ(), 5,
+                    0.65D, 1.0D, 0.65D, 0.02D);
+            level.sendParticles(ParticleTypes.SMOKE,
+                    giant.getX(), giant.getY() + 0.2D, giant.getZ(), 3,
+                    0.55D, 0.12D, 0.55D, 0.008D);
+        } else if (!finalBoss && giant.tickCount % 32 == Math.floorMod(giant.getId(), 32)) {
+            level.sendParticles(ParticleTypes.CLOUD,
+                    giant.getX(), giant.getY() + 0.1D, giant.getZ(), 3,
+                    0.5D, 0.08D, 0.5D, 0.006D);
+        }
+
         int cooldown = giant.getPersistentData().getInt(STOMP_COOLDOWN);
         if (cooldown > 0) {
             giant.getPersistentData().putInt(STOMP_COOLDOWN, cooldown - 1);
             return;
         }
 
-        boolean finalBoss = giant.getPersistentData().getBoolean(HordeZombieLogic.FINAL_BOSS_TAG);
         double radius = finalBoss ? 5.5D : 4.0D;
         var victims = level.getEntitiesOfClass(Player.class,
                 giant.getBoundingBox().inflate(radius, 1.5D, radius),
@@ -91,6 +104,11 @@ public final class GiantBossLogic {
             level.sendParticles(ParticleTypes.ANGRY_VILLAGER,
                     giant.getX(), giant.getY() + 2.0D, giant.getZ(), 16,
                     radius * 0.55D, 1.1D, radius * 0.55D, 0.02D);
+            if (finalBoss) {
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        giant.getX(), giant.getY() + 0.5D, giant.getZ(), 18,
+                        radius * 0.7D, 0.2D, radius * 0.7D, 0.025D);
+            }
             return;
         }
         if (windup > 1) {
@@ -121,6 +139,16 @@ public final class GiantBossLogic {
         level.sendParticles(ParticleTypes.CLOUD,
                 giant.getX(), giant.getY() + 0.15D, giant.getZ(), 22,
                 radius * 0.55D, 0.12D, radius * 0.55D, 0.08D);
+        if (finalBoss) {
+            level.sendParticles(ParticleTypes.SONIC_BOOM,
+                    giant.getX(), giant.getY() + 0.8D, giant.getZ(), 1,
+                    0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    giant.getX(), giant.getY() + 0.2D, giant.getZ(), 26,
+                    radius * 0.8D, 0.12D, radius * 0.8D, 0.03D);
+        }
+        level.playSound(null, giant.blockPosition(), SoundEvents.GENERIC_EXPLODE,
+                SoundSource.HOSTILE, finalBoss ? 1.8F : 1.0F, finalBoss ? 0.52F : 0.78F);
         giant.getPersistentData().putInt(STOMP_COOLDOWN, finalBoss ? 90 : 110);
     }
 }

@@ -125,6 +125,9 @@ public final class HordeZombieLogic {
                     2, 0.24D, 0.35D, 0.24D, 0.01D);
         }
 
+        // Staggered role auras make special infected readable without flooding late waves.
+        tickRoleAura(zombie, level);
+
         if (tickBomber(zombie, level)) {
             return;
         }
@@ -157,6 +160,65 @@ public final class HordeZombieLogic {
         }
 
         tryBuildUpward(zombie, level);
+    }
+
+    /**
+     * Emits a subtle role-specific aura at most once every 24 ticks per zombie.
+     * Entity-ID staggering prevents large waves from sending every particle
+     * on the same tick. This is purely visual and does not change mob stats.
+     */
+    private static void tickRoleAura(Zombie zombie, ServerLevel level) {
+        if (Math.floorMod(zombie.tickCount, 24) != Math.floorMod(zombie.getId(), 24)) {
+            return;
+        }
+
+        var data = zombie.getPersistentData();
+        double x = zombie.getX();
+        double y = zombie.getY() + 0.85D;
+        double z = zombie.getZ();
+
+        if (data.getBoolean(FINAL_BOSS_TAG)) {
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
+                    4, 0.38D, 0.5D, 0.38D, 0.015D);
+        } else if (data.getBoolean(ELECTRIC_TAG)) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z,
+                    3, 0.3D, 0.4D, 0.3D, 0.035D);
+        } else if (data.getBoolean(FROST_TAG)) {
+            level.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z,
+                    3, 0.32D, 0.45D, 0.32D, 0.012D);
+        } else if (data.getBoolean(ACID_TAG) || data.getBoolean(SPITTER_TAG)) {
+            level.sendParticles(ParticleTypes.WITCH, x, y, z,
+                    2, 0.28D, 0.38D, 0.28D, 0.018D);
+        } else if (data.getBoolean(MEDIC_TAG)) {
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.45D, z,
+                    2, 0.38D, 0.35D, 0.38D, 0.01D);
+        } else if (data.getBoolean(SHIELD_TAG)) {
+            level.sendParticles(ParticleTypes.END_ROD, x, y, z,
+                    2, 0.32D, 0.4D, 0.32D, 0.012D);
+        } else if (data.getBoolean(PYRO_TAG) || data.getBoolean(BOMBER_TAG)) {
+            level.sendParticles(ParticleTypes.FLAME, x, y, z,
+                    2, 0.25D, 0.35D, 0.25D, 0.008D);
+        } else if (data.getBoolean(SHADOW_TAG)) {
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z,
+                    2, 0.28D, 0.42D, 0.28D, 0.018D);
+        } else if (data.getBoolean(BERSERKER_TAG)) {
+            level.sendParticles(ParticleTypes.ANGRY_VILLAGER, x, y, z,
+                    2, 0.3D, 0.4D, 0.3D, 0.01D);
+        } else if (data.getBoolean(LEADER_TAG)) {
+            level.sendParticles(ParticleTypes.ENCHANT, x, y + 0.35D, z,
+                    3, 0.42D, 0.48D, 0.42D, 0.02D);
+        } else if (data.getBoolean(TANK_TAG) || data.getBoolean(HEAVY_TAG)
+                || data.getBoolean(SHOCKWAVE_TAG)) {
+            level.sendParticles(ParticleTypes.SMOKE, x, zombie.getY() + 0.15D, z,
+                    3, 0.36D, 0.12D, 0.36D, 0.006D);
+        } else if (data.getBoolean(RUNNER_TAG) || data.getBoolean(LEAPER_TAG)
+                || data.getBoolean(FLYER_TAG)) {
+            level.sendParticles(ParticleTypes.CLOUD, x, zombie.getY() + 0.15D, z,
+                    2, 0.3D, 0.1D, 0.3D, 0.008D);
+        } else if (data.getBoolean(HUNTER_TAG) || data.getBoolean(BREACHER_TAG)) {
+            level.sendParticles(ParticleTypes.CRIT, x, y, z,
+                    2, 0.28D, 0.35D, 0.28D, 0.025D);
+        }
     }
 
     /**
@@ -622,11 +684,35 @@ public final class HordeZombieLogic {
         if (event.getEntity() instanceof Zombie defender
                 && defender.getPersistentData().getBoolean(SHIELD_TAG)) {
             event.setAmount(Math.max(0.5F, event.getAmount() * 0.55F));
+            if (defender.level() instanceof ServerLevel level && defender.tickCount % 4 == 0) {
+                level.sendParticles(ParticleTypes.CRIT, defender.getX(), defender.getY() + 1.0D,
+                        defender.getZ(), 5, 0.28D, 0.42D, 0.28D, 0.035D);
+                level.playSound(null, defender.blockPosition(), SoundEvents.SHIELD_BLOCK,
+                        SoundSource.HOSTILE, 0.25F, 1.35F);
+            }
         }
 
         if (event.getSource().getEntity() instanceof Zombie attacker && event.getEntity().isAlive()) {
             if (attacker.getPersistentData().getBoolean(FROST_TAG)) {
                 event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+                if (attacker.level() instanceof ServerLevel level) {
+                    level.sendParticles(ParticleTypes.SNOWFLAKE,
+                            event.getEntity().getX(), event.getEntity().getY() + 0.9D,
+                            event.getEntity().getZ(), 8, 0.3D, 0.45D, 0.3D, 0.015D);
+                }
+            }
+            if (attacker.getPersistentData().getBoolean(ELECTRIC_TAG)
+                    && attacker.level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        event.getEntity().getX(), event.getEntity().getY() + 0.9D,
+                        event.getEntity().getZ(), 9, 0.35D, 0.48D, 0.35D, 0.06D);
+            }
+            if (attacker.getPersistentData().getBoolean(PYRO_TAG)
+                    && attacker.level() instanceof ServerLevel level) {
+                event.getEntity().setSecondsOnFire(2);
+                level.sendParticles(ParticleTypes.FLAME,
+                        event.getEntity().getX(), event.getEntity().getY() + 0.9D,
+                        event.getEntity().getZ(), 7, 0.3D, 0.42D, 0.3D, 0.025D);
             }
             if (attacker.getPersistentData().getBoolean(PLAGUE_TAG)
                     && event.getEntity() instanceof ServerPlayer player
