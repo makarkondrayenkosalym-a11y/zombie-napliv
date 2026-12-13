@@ -1,3 +1,12 @@
+## 0.6.0 — Siege Beast and veteran survivor upgrades
+
+- Added five late-game coin perks unlocked at waves 60, 75, 90, 100 and 125: Tactical Sprint, Combat Reflexes, Blood Harvest, Field Surgeon and War Profiteer.
+- Field Surgeon stacks with Field Medic and reduces medkit cooldown; Scavenger and War Profiteer add their bonuses for +40% total when both are owned.
+- Added the Siege Beast: a rare vanilla Ravager in hordes from wave 60, with custom scaling, a clear name and a 35+ coin bounty. Its stats continue scaling after wave 100.
+- Added a custom vanilla-textured 3D Machete, recipe, shop offer and RU/EN item names.
+- Fixed initial automatic horde strength so the first wave also scales beyond 100; manual 1–100 overrides remain unchanged.
+- Kept network protocol 5, existing SavedData fields, coin keys, old item IDs and shop category IDs unchanged.
+
 ## 0.5.0 — Survivor progression, Plague Carrier and post-century bosses
 
 - Added five permanent coin-purchased survivor perks: Field Medic, Scavenger, Reinforced Vest, Adrenaline and Second Wind. Unlocks are wave-gated, purchases are server-validated, each perk can be bought once, and player data survives death/relog.

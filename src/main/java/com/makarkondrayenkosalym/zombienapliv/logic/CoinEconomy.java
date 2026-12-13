@@ -99,6 +99,9 @@ public final class CoinEconomy {
         if (data.getBoolean(HordeZombieLogic.CADAVER_TAG)) {
             return 12 + wave / 3;
         }
+        if (data.getBoolean(HordeZombieLogic.SIEGE_BEAST_TAG)) {
+            return 35 + wave / 2;
+        }
         if (data.getBoolean(HordeZombieLogic.GIANT_TAG)) {
             // Milestone giants: wave 20 ≈ 85 coins, increasing every appearance.
             return 55 + (int) Math.round(wave * 1.5D);

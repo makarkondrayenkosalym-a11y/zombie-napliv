@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EntityType;
@@ -97,7 +98,7 @@ public final class HordeManager {
             int night = data.getCurrentNight() + 1;
             int powerLevel = data.getPowerOverride() > 0
                     ? data.getPowerOverride()
-                    : Math.min(100, Math.max(1, night));
+                    : Math.max(1, night);
             int size = calculateHordeSize(data, powerLevel);
             int spawned = spawnForOnlinePlayers(overworld, night, powerLevel, size, false);
 
@@ -325,6 +326,8 @@ public final class HordeManager {
                 configureHordeZombie(zombie, powerLevel, data.getDifficulty(), random);
             } else if (mob instanceof Giant giant) {
                 configureGiantBrute(giant, powerLevel);
+            } else if (mob instanceof Ravager ravager) {
+                configureSiegeRavager(ravager, powerLevel);
             } else {
                 configureHordeSkeleton(mob, powerLevel, random);
             }
@@ -356,6 +359,12 @@ public final class HordeManager {
             if (giant != null) {
                 return giant;
             }
+        }
+
+        float siegeBeastChance = night < 60 ? 0.0F : Math.min(0.06F, 0.015F + (night - 60) * 0.00045F);
+        if (random.nextFloat() < siegeBeastChance) {
+            Mob ravager = EntityType.RAVAGER.create(level);
+            if (ravager != null) return ravager;
         }
 
         float skeletonChance = night >= 50 ? Math.min(0.42F, 0.28F + (night - 50) * 0.0014F)
@@ -409,6 +418,25 @@ public final class HordeManager {
         giant.setDropChance(EquipmentSlot.CHEST, 0.0F);
         giant.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
         giant.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    private static void configureSiegeRavager(Ravager ravager, int wave) {
+        ravager.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
+        ravager.getPersistentData().putBoolean(HordeZombieLogic.SIEGE_BEAST_TAG, true);
+        ravager.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, wave);
+        ravager.setCustomName(Component.literal("ОСАДНЫЙ ЗВЕРЬ"));
+        ravager.setCustomNameVisible(true);
+        ravager.setPersistenceRequired();
+        ravager.setCanPickUpLoot(false);
+        double postCenturyTier = Math.max(0.0D, (wave - 100) / 20.0D);
+        double maxHealth = Math.min(600.0D, 140.0D + wave * 1.6D) * (1.0D + Math.min(0.75D, postCenturyTier * 0.05D));
+        setAttribute(ravager, Attributes.MAX_HEALTH, maxHealth);
+        setAttribute(ravager, Attributes.ATTACK_DAMAGE, (8.0D + wave * 0.08D) * (1.0D + Math.min(0.50D, postCenturyTier * 0.04D)));
+        setAttribute(ravager, Attributes.MOVEMENT_SPEED, 0.28D + Math.min(0.06D, wave * 0.0003D));
+        setAttribute(ravager, Attributes.ARMOR, 6.0D + Math.min(18.0D, wave * 0.10D));
+        setAttribute(ravager, Attributes.KNOCKBACK_RESISTANCE, 0.90D);
+        setAttribute(ravager, Attributes.FOLLOW_RANGE, 64.0D);
+        ravager.setHealth((float) maxHealth);
     }
 
     private static void configureHordeSkeleton(Mob skeleton, int night, RandomSource random) {

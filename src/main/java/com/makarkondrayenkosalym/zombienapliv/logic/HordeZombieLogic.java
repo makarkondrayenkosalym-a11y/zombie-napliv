@@ -62,6 +62,7 @@ public final class HordeZombieLogic {
     public static final String BERSERKER_TAG = "ZombieNaplivBerserker";
     public static final String CADAVER_TAG = "ZombieNaplivCadaver";
     public static final String PLAGUE_TAG = "ZombieNaplivPlagueCarrier";
+    public static final String SIEGE_BEAST_TAG = "ZombieNaplivSiegeBeast";
     public static final String SMALL_TAG = "ZombieNaplivSmall";
     public static final String SKELETON_TAG = "ZombieNaplivHordeSkeleton";
     public static final String GIANT_TAG = "ZombieNaplivGiant";

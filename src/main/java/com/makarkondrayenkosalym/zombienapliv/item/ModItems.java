@@ -71,6 +71,9 @@ public final class ModItems {
             ITEMS.register("baseball_bat", () -> new SwordItem(
                     Tiers.IRON, 2, -3.0F, new Item.Properties().durability(420)));
 
+    public static final RegistryObject<Item> MACHETE =
+            ITEMS.register("machete", () -> new SwordItem(Tiers.IRON, 3, -1.9F, new Item.Properties()));
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener(ModItems::addCreative);
@@ -87,6 +90,7 @@ public final class ModItems {
             event.accept(RIOT_SHIELD);
             event.accept(CHAINSAW);
             event.accept(BASEBALL_BAT);
+            event.accept(MACHETE);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FIELD_MEDKIT);
         }
@@ -117,7 +121,7 @@ public final class ModItems {
                 player.removeEffect(MobEffects.POISON);
                 player.removeEffect(MobEffects.WITHER);
                 player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-                player.getCooldowns().addCooldown(this, 100);
+                player.getCooldowns().addCooldown(this, SurvivorPerks.getMedkitCooldown(player));
 
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
