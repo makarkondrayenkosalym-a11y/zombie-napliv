@@ -1,6 +1,7 @@
 package com.makarkondrayenkosalym.zombienapliv.item;
 
 import com.makarkondrayenkosalym.zombienapliv.ZombieNapliv;
+import com.makarkondrayenkosalym.zombienapliv.logic.SurvivorPerks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,10 +66,16 @@ public final class ModItems {
     public static final RegistryObject<Item> FIELD_MEDKIT =
             ITEMS.register("field_medkit", () -> new FieldMedkitItem(new Item.Properties().stacksTo(8)));
 
+    // A hand-built vanilla-textured melee weapon with a reliable knockback hit.
+    public static final RegistryObject<Item> BASEBALL_BAT =
+            ITEMS.register("baseball_bat", () -> new SwordItem(
+                    Tiers.IRON, 2, -3.0F, new Item.Properties().durability(420)));
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener(ModItems::addCreative);
         MinecraftForge.EVENT_BUS.register(new ChainsawCombatHandler());
+        MinecraftForge.EVENT_BUS.register(new BaseballBatCombatHandler());
     }
 
     private static void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -79,6 +86,7 @@ public final class ModItems {
             event.accept(CLUB);
             event.accept(RIOT_SHIELD);
             event.accept(CHAINSAW);
+            event.accept(BASEBALL_BAT);
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FIELD_MEDKIT);
         }
@@ -105,7 +113,7 @@ public final class ModItems {
             }
 
             if (!level.isClientSide) {
-                player.heal(7.0F);
+                player.heal(7.0F + SurvivorPerks.getMedkitBonus(player));
                 player.removeEffect(MobEffects.POISON);
                 player.removeEffect(MobEffects.WITHER);
                 player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
@@ -148,6 +156,31 @@ public final class ModItems {
                     event.getEntity().getX(),
                     event.getEntity().getY() + event.getEntity().getBbHeight() * 0.5D,
                     event.getEntity().getZ(), 4, 0.18D, 0.18D, 0.18D, 0.01D);
+        }
+    }
+
+    private static final class BaseballBatCombatHandler {
+        @SubscribeEvent
+        public void onLivingHurt(LivingHurtEvent event) {
+            if (event.getEntity().level().isClientSide
+                    || !(event.getSource().getEntity() instanceof ServerPlayer player)
+                    || event.getSource().getDirectEntity() != player
+                    || !player.getMainHandItem().is(ModItems.BASEBALL_BAT.get())
+                    || event.getEntity().getMobType() != MobType.UNDEAD) {
+                return;
+            }
+
+            // A heavy wooden hit creates space instead of adding excessive damage.
+            event.getEntity().knockback(0.72D,
+                    player.getX() - event.getEntity().getX(),
+                    player.getZ() - event.getEntity().getZ());
+            if (player.level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.CRIT,
+                        event.getEntity().getX(), event.getEntity().getY() + 0.8D,
+                        event.getEntity().getZ(), 5, 0.2D, 0.25D, 0.2D, 0.02D);
+                level.playSound(null, event.getEntity().blockPosition(),
+                        SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 0.85F);
+            }
         }
     }
 
