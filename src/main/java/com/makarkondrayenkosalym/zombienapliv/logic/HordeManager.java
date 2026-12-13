@@ -760,8 +760,8 @@ public final class HordeManager {
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
-        boolean special = leader || tank || hunter || heavy || bomber || screamer || spitter
-                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker;
+        boolean special = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
+                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
             zombie.getPersistentData().putBoolean(HordeZombieLogic.SMALL_TAG, true);
