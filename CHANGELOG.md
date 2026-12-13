@@ -1,3 +1,12 @@
+## 0.4.2 — Performance, crowd control and subtle infected skins
+
+- Added a per-player-cluster live horde budget of 48 tagged mobs. Reinforcements stop adding entities when a cluster is full and resume on a later interval as old infected are defeated or despawned; a full cluster no longer causes repeated five-second failed-spawn retries.
+- Staggered noise/target scans, group coordination and block-breach checks by entity ID and separate intervals to reduce synchronized AI spikes and repeated nearby-entity searches.
+- Added client-only vanilla-faithful skin variants for Cadavers, Frost zombies, Berserkers and Shadows. The client copies the built-in 1.20.1 zombie texture and subtly recolors green skin pixels only; clothing, UV layout, model and server-side behavior remain unchanged. No custom entity, mixin or external texture dependency.
+- Tightened Cadaver poison to a true 3.5-block distance check rather than the corners of an expanded bounding box.
+- No network protocol, SavedData schema, shop category IDs or mandatory dependencies changed.
+- CI build/reobfuscation and runtime visual/performance tests pending; see QA_0.4.2.md.
+
 ## 0.4.1 — Audit hardening and Cadaver infected
 
 - Added the Cadaver horde archetype from strength/night 12: slow, durable infected with a visible spore trail and a short-range poison cloud when killed.
