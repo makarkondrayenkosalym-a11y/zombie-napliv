@@ -253,7 +253,7 @@ public final class HordeManager {
                 // One distant warning cue for the start of the night; reinforcements
                 // stay quiet so a long siege does not turn into constant horn spam.
                 if (!reinforcement) {
-                    level.playSound(null, BlockPos.containing(center), SoundEvents.RAID_HORN,
+                    level.playSound(null, BlockPos.containing(center), SoundEvents.RAID_HORN.value(),
                             SoundSource.HOSTILE, 0.72F, powerLevel >= 15 ? 0.72F : 0.92F);
                     level.sendParticles(ParticleTypes.ASH,
                             center.x, center.y + 0.45D, center.z, 14,
