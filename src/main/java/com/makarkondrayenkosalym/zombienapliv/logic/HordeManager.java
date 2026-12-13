@@ -316,6 +316,9 @@ public final class HordeManager {
         HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
         int spawned = 0;
         int regularGiantBrutes = 0;
+        int guaranteedRangedGunners = powerLevel >= 50
+                ? Math.min(6, Math.max(2, size / 12)) : 0;
+        int rangedGunnersAdded = 0;
 
         for (int i = 0; i < size; i++) {
             Mob mob = createHordeMob(level, powerLevel, random);
@@ -350,8 +353,16 @@ public final class HordeManager {
                 continue;
             }
 
+            boolean armedGunner = false;
             if (mob instanceof Zombie zombie) {
                 configureHordeZombie(zombie, powerLevel, data.getDifficulty(), random);
+                armedGunner = isRangedHordeZombie(zombie);
+                if (powerLevel >= 50 && !armedGunner
+                        && rangedGunnersAdded < guaranteedRangedGunners
+                        && canBecomeRangedGunner(zombie)) {
+                    equipGuaranteedRangedWeapon(zombie, powerLevel, random);
+                    armedGunner = isRangedHordeZombie(zombie);
+                }
             } else if (mob instanceof Giant giant) {
                 configureGiantBrute(giant, powerLevel);
             } else if (mob instanceof Ravager ravager) {
@@ -362,6 +373,9 @@ public final class HordeManager {
 
             if (level.addFreshEntity(mob)) {
                 spawned++;
+                if (armedGunner) {
+                    rangedGunnersAdded++;
+                }
                 if (mob instanceof Giant && !mob.getPersistentData().getBoolean(HordeZombieLogic.FINAL_BOSS_TAG)) {
                     regularGiantBrutes++;
                 }
@@ -376,6 +390,45 @@ public final class HordeManager {
         }
 
         return spawned;
+    }
+
+    private static boolean isRangedHordeZombie(Zombie zombie) {
+        return zombie.getPersistentData().getBoolean(TaczMobWeaponLogic.GUNNER_TAG)
+                || zombie.getMainHandItem().is(Items.BOW)
+                || zombie.getMainHandItem().is(Items.CROSSBOW);
+    }
+
+    private static boolean canBecomeRangedGunner(Zombie zombie) {
+        var data = zombie.getPersistentData();
+        return !data.getBoolean(HordeZombieLogic.BOMBER_TAG)
+                && !data.getBoolean(HordeZombieLogic.SPITTER_TAG)
+                && !data.getBoolean(HordeZombieLogic.FLYER_TAG)
+                && !data.getBoolean(HordeZombieLogic.PYRO_TAG)
+                && !data.getBoolean(HordeZombieLogic.CADAVER_TAG)
+                && !data.getBoolean(HordeZombieLogic.PLAGUE_TAG)
+                && !data.getBoolean(HordeZombieLogic.SHOCKWAVE_TAG)
+                && !data.getBoolean(HordeZombieLogic.SIEGE_BEAST_TAG);
+    }
+
+    private static void equipGuaranteedRangedWeapon(Zombie zombie, int wave, RandomSource random) {
+        if (wave >= 50) {
+            String[] lateGuns = {"m4a1", "ak47", "hk_mp5a5", "p90", "m249", "rpk", "svd"};
+            String gunId = lateGuns[random.nextInt(lateGuns.length)];
+            boolean automatic = !gunId.equals("svd");
+            int magazine = gunId.equals("m249") || gunId.equals("rpk") ? 60
+                    : gunId.equals("svd") ? 10 : 30;
+            if (TaczMobWeaponLogic.equip(zombie, gunId, automatic, magazine)) {
+                zombie.setCustomName(Component.literal("Стрелок орды"));
+                zombie.setCustomNameVisible(true);
+                return;
+            }
+        }
+
+        Item weapon = wave >= 60 || random.nextFloat() < 0.65F ? Items.CROSSBOW : Items.BOW;
+        zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapon));
+        zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        zombie.setCustomName(Component.literal("Стрелок орды"));
+        zombie.setCustomNameVisible(true);
     }
 
     private static Mob createHordeMob(ServerLevel level, int night, RandomSource random) {
