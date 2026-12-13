@@ -14,8 +14,13 @@
 - QA checklist: QA_0.7.0.md.
 
 ## Validation status
-- GitHub Actions build: pending after push.
-- Runtime verification: not performed; see QA_0.7.0.md. Do not describe CI as proof of in-game balance.
+- GitHub Actions run #186: SUCCESS on code commit 82736adef8912a1f4048173c4ed9c49e38922d17. Java 17 compile, Forge reobfuscation and JAR artifact upload all passed.
+- Artifact: `zombie-napliv-forge-1.20.1`, artifact ID 16669572536, built JAR `zombie_napliv-0.7.0.jar` (161,004 bytes).
+- JAR inspected: manifest Implementation-Version is 0.7.0; HordeSavedData, HordeManager, CoinEconomy, SurvivorPerks and AchievementHandler classes are present.
+- JAR SHA-256: `4889ffb3e93613ee64030360285c87cebecae3cb07d3cc5b69c55f6003d69a6d`.
+- Build run: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv/actions/runs/49098333745
+- Draft PR #9: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv/pull/9, targets feature/0.6.0-siege-and-survivor-arsenal. Do not merge to main unless explicitly requested.
+- Runtime verification: not performed; see QA_0.7.0.md. CI proves compile/reobfuscation/packaging, not in-game balance or multiplayer behavior.
 - Main untouched. No merge performed.
 
 ---
