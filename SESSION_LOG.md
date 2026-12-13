@@ -1,3 +1,18 @@
+# Session handoff — Zombie Napliv 0.8.6 Combat Feedback
+
+## Current 0.8.6 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.8.6-combat-effects-polish`, based on `feature/0.8.5-wave-scaled-bounties`.
+- Version: 0.8.6; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; protocol remains 5.
+- Added low-frequency staggered visual auras for special zombie roles, distinct frost/electric/pyro hit feedback and a shield-block cue.
+- Added subtle horde-kill coin feedback, stronger elite/boss takedown effects, a final-boss aura and heavier giant stomp impact.
+- Initial horde arrival plays one warning horn and ash cue; reinforcements stay quiet.
+- No changes to coin math, spawn size, reinforcement pacing, mob stats except a short ignition effect from Pyro melee hits, SavedData schema, item IDs, shop, registry or protocol.
+- Build/runtime status: pending for this head. See QA_0.8.6.md. Do not equate CI success with in-game verification.
+- Main untouched. Intended PR target: `feature/0.8.5-wave-scaled-bounties`.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.5 Progressive Kill Bounties
 
 ## Current 0.8.5 update
