@@ -4,6 +4,7 @@ import com.makarkondrayenkosalym.zombienapliv.item.ModItems;
 import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
 import com.makarkondrayenkosalym.zombienapliv.logic.AchievementHandler;
 import com.makarkondrayenkosalym.zombienapliv.logic.SurvivorPerks;
+import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -11,6 +12,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.enchantment.Enchantments;
+import java.util.UUID;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -33,7 +39,10 @@ public final class SupplyExchange {
     public static final int CATEGORY_TACZ_ATTACHMENTS = 11;
     public static final int CATEGORY_PERKS = 12;
 
-    public record Offer(int cost, Supplier<List<ItemStack>> rewards, String description) {
+    public record Offer(int cost, Supplier<List<ItemStack>> rewards, String description, int unlockWave) {
+        public Offer(int cost, Supplier<List<ItemStack>> rewards, String description) {
+            this(cost, rewards, description, 0);
+        }
     }
 
     private static Offer single(int cost, Supplier<ItemStack> reward, String description) {
@@ -51,10 +60,12 @@ public final class SupplyExchange {
             single(80, () -> new ItemStack(Items.SHIELD), "80 коинов → щит"),
             single(100, () -> new ItemStack(Items.IRON_AXE), "100 коинов → железный топор"),
             single(350, () -> new ItemStack(ModItems.RIOT_SHIELD.get()), "350 коинов → усиленный щит бойца"),
-            single(650, () -> new ItemStack(ModItems.CHAINSAW.get()), "650 коинов → бензопила"),
+            single(850, () -> new ItemStack(ModItems.CHAINSAW.get()), "850 коинов → бензопила (держи ПКМ, чтобы включить цепь)"),
             single(75, () -> new ItemStack(ModItems.FIELD_MEDKIT.get()), "75 коинов → полевая аптечка"),
-            single(240, () -> new ItemStack(ModItems.BASEBALL_BAT.get()), "240 коинов → бейсбольная бита (оружие ближнего боя; отбрасывает заражённых)"),
-            single(320, () -> new ItemStack(ModItems.MACHETE.get()), "320 коинов → мачете (быстрый клинок ближнего боя)")
+            single(100, () -> new ItemStack(ModItems.BASEBALL_BAT.get()), "100 коинов → бейсбольная бита (отбрасывает заражённых)"),
+            single(200, () -> new ItemStack(ModItems.MACHETE.get()), "200 коинов → мачете (тонкий быстрый клинок)"),
+            single(950, () -> new ItemStack(ModItems.SLEDGEHAMMER.get()), "950 коинов → кувалда (ударная волна по толпе без разрушения блоков)"),
+            single(900, () -> new ItemStack(ModItems.PHOENIX_MEDKIT.get()), "900 коинов → аптечка «Феникс» (полное лечение и временная защита)")
     };
 
     private static final Offer[] ARMOR_OFFERS = new Offer[]{
@@ -81,7 +92,9 @@ public final class SupplyExchange {
                     new ItemStack(Items.DIAMOND_CHESTPLATE),
                     new ItemStack(Items.DIAMOND_LEGGINGS),
                     new ItemStack(Items.DIAMOND_BOOTS)
-            ), "2200 коинов → полный комплект алмазной брони")
+            ), "2200 коинов → полный комплект алмазной брони"),
+            new Offer(18_000, SupplyExchange::createTitanArmor,
+                    "18 000 коинов → комплект «Титан»: незерит, Защита IV, усиленная броня и прочность (от волны 50)", 50)
     };
 
     private static final Offer[] FOOD_OFFERS = new Offer[]{
@@ -230,7 +243,11 @@ public final class SupplyExchange {
     public static String getOfferDescription(int category, int index) {
         if (category == CATEGORY_PERKS) return SurvivorPerks.getPerkDescription(index);
         Offer[] offers = getOffers(category);
-        return index >= 0 && index < offers.length ? offers[index].description() : "";
+        if (index < 0 || index >= offers.length) return "";
+        Offer offer = offers[index];
+        return offer.unlockWave() > 0 && !offer.description().contains("от волны")
+                ? offer.description() + " (открывается с волны " + offer.unlockWave() + ")"
+                : offer.description();
     }
 
     public static void execute(ServerPlayer player, int category, int offerId) {
@@ -268,6 +285,12 @@ public final class SupplyExchange {
         player.getPersistentData().putLong("ZombieNaplivTradeTick", now);
 
         Offer offer = offers[offerId];
+        int currentWave = HordeSavedData.get(player.serverLevel().getServer().overworld()).getCurrentNight();
+        if (currentWave < offer.unlockWave()) {
+            player.sendSystemMessage(Component.literal("Этот комплект откроется с волны "
+                    + offer.unlockWave() + ". Сейчас волна " + currentWave + "."));
+            return;
+        }
         if (CoinEconomy.getBalance(player) < offer.cost()) {
             player.sendSystemMessage(Component.literal("Не хватает коинов. Нужно: " + offer.cost() + "."));
             return;
@@ -348,6 +371,36 @@ public final class SupplyExchange {
                 || category == CATEGORY_SNIPERS || category == CATEGORY_LMGS
                 || category == CATEGORY_HEAVY || category == CATEGORY_TACZ_AMMO
                 || category == CATEGORY_TACZ_ATTACHMENTS;
+    }
+
+    private static List<ItemStack> createTitanArmor() {
+        return List.of(
+                titanPiece(Items.NETHERITE_HELMET, EquipmentSlot.HEAD,
+                        "Шлем «Титан»", "d34b01d1-80dc-4c12-9df5-8e1671b23b01"),
+                titanPiece(Items.NETHERITE_CHESTPLATE, EquipmentSlot.CHEST,
+                        "Кираса «Титан»", "d34b01d1-80dc-4c12-9df5-8e1671b23b02"),
+                titanPiece(Items.NETHERITE_LEGGINGS, EquipmentSlot.LEGS,
+                        "Поножи «Титан»", "d34b01d1-80dc-4c12-9df5-8e1671b23b03"),
+                titanPiece(Items.NETHERITE_BOOTS, EquipmentSlot.FEET,
+                        "Сапоги «Титан»", "d34b01d1-80dc-4c12-9df5-8e1671b23b04")
+        );
+    }
+
+    private static ItemStack titanPiece(Item item, EquipmentSlot slot, String name, String uuidSuffix) {
+        ItemStack stack = new ItemStack(item);
+        stack.setHoverName(Component.literal(name));
+        UUID armorId = UUID.fromString(uuidSuffix);
+        UUID toughnessId = UUID.nameUUIDFromBytes((uuidSuffix + "-toughness").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        stack.addAttributeModifier(Attributes.ARMOR,
+                new AttributeModifier(armorId, "Zombie Napliv Titan Armor", 10.0D,
+                        AttributeModifier.Operation.ADDITION), slot);
+        stack.addAttributeModifier(Attributes.ARMOR_TOUGHNESS,
+                new AttributeModifier(toughnessId, "Zombie Napliv Titan Toughness", 6.0D,
+                        AttributeModifier.Operation.ADDITION), slot);
+        stack.enchant(Enchantments.PROTECTION, 4);
+        stack.enchant(Enchantments.UNBREAKING, 3);
+        stack.enchant(Enchantments.MENDING, 1);
+        return stack;
     }
 
     private static Offer[] getOffers(int category) {
