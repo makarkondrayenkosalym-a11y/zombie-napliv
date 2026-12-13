@@ -57,24 +57,25 @@ public final class HordeControlScreen extends Screen {
         int top = (height - panelHeight()) / 2;
 
         int tabGap = 4;
-        int tabWidth = (panelWidth - 24 - tabGap * 2) / 3;
+        int tabWidth = (panelWidth - 24 - tabGap * 3) / 4;
         int tabX = left + 12;
         String[] tabNames = {
                 "Снаряжение", "Броня", "Еда",
                 "Пистолеты", "ПП", "Автоматы",
                 "Дробовики", "Снайперки", "Пулемёты",
-                "Тяжёлое", "Патроны", "Обвесы"
+                "Тяжёлое", "Патроны", "Обвесы", "Улучшения"
         };
         int[] categories = {
                 SupplyExchange.CATEGORY_EQUIPMENT, SupplyExchange.CATEGORY_ARMOR, SupplyExchange.CATEGORY_FOOD,
                 SupplyExchange.CATEGORY_PISTOLS, SupplyExchange.CATEGORY_SMGS, SupplyExchange.CATEGORY_RIFLES,
                 SupplyExchange.CATEGORY_SHOTGUNS, SupplyExchange.CATEGORY_SNIPERS, SupplyExchange.CATEGORY_LMGS,
-                SupplyExchange.CATEGORY_HEAVY, SupplyExchange.CATEGORY_TACZ_AMMO, SupplyExchange.CATEGORY_TACZ_ATTACHMENTS
+                SupplyExchange.CATEGORY_HEAVY, SupplyExchange.CATEGORY_TACZ_AMMO, SupplyExchange.CATEGORY_TACZ_ATTACHMENTS,
+                SupplyExchange.CATEGORY_PERKS
         };
         for (int i = 0; i < tabNames.length; i++) {
             final int nextCategory = categories[i];
-            int column = i % 3;
-            int row = i / 3;
+            int column = i % 4;
+            int row = i / 4;
             addRenderableWidget(Button.builder(Component.literal(tabNames[i]), button ->
                             setCategory(nextCategory))
                     .bounds(tabX + column * (tabWidth + tabGap), top + 26 + row * 21, tabWidth, 18)
