@@ -3,7 +3,7 @@
 - Fixed equipment-shop and survivor-perk unlock checks: when a manual horde-strength override is active, its selected level is now used for store/perk unlocks. In automatic mode, unlocks still follow the real progression night. Setting strength to 300 therefore unlocks all current tier-gated shop offers and perks even while the world remains on wave 1; it does not advance the night counter or wave reward history.
 - Updated lock messages and shop descriptions to refer to the current horde level instead of incorrectly reporting only the actual wave.
 - Confirmed the Phoenix Medkit shop reward uses its own `zombie_napliv:phoenix_medkit` registry item. Reworked its model to a clearly different gold-and-white rescue case with a prominent red medical cross and flame marker.
-- Added Phoenix Medkit tooltips explaining full healing, debuff cleansing, Resistance I, Regeneration II and Absorption II, plus an activation message and flame particles. Its stronger full-heal behavior and one-use nature remain distinct from the ordinary Field Medkit.
+- Added Phoenix Medkit tooltips explaining full healing, debuff cleansing, Resistance I, Regeneration II and Absorption II, plus an activation message and flame particles. Its stronger full-heal behavior and one-use nature remain distinct from the ordinary Field Medkit. Added a contrasting Field Medkit tooltip showing its base 7 HP heal and its narrower cleanse.
 - Added QA coverage for manual override levels, automatic wave gating, separate Phoenix registry ID/model, Phoenix effects and coin purchase delivery.
 - CI build and in-game verification pending; see QA_0.8.4.md.
 
