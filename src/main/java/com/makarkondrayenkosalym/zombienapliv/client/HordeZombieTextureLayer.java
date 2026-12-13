@@ -49,6 +49,8 @@ public final class HordeZombieTextureLayer extends RenderLayer<Zombie, ZombieMod
             new ResourceLocation(ZombieNapliv.MOD_ID, "entity/zombie/berserker");
     private static final ResourceLocation SHADOW_TEXTURE =
             new ResourceLocation(ZombieNapliv.MOD_ID, "entity/zombie/shadow");
+    private static final org.slf4j.Logger LOGGER =
+            org.slf4j.LoggerFactory.getLogger("Zombie Napliv texture variants");
     private static boolean texturesReady;
 
     private HordeZombieTextureLayer(RenderLayerParent<Zombie, ZombieModel<Zombie>> parent) {
@@ -90,7 +92,7 @@ public final class HordeZombieTextureLayer extends RenderLayer<Zombie, ZombieMod
                     new DynamicTexture(recolorSkin(original, 0.72F, 0.78F, 0.72F, false)));
             return true;
         } catch (Exception exception) {
-            ZombieNapliv.LOGGER.error("Could not prepare Zombie Napliv variant textures", exception);
+            LOGGER.error("Could not prepare Zombie Napliv variant textures", exception);
             return false;
         }
     }
