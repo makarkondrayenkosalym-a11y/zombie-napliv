@@ -3,11 +3,11 @@
 - Added five permanent coin-purchased survivor perks: Field Medic, Scavenger, Reinforced Vest, Adrenaline and Second Wind. Unlocks are wave-gated, purchases are server-validated, each perk can be bought once, and player data survives death/relog.
 - Added a new Upgrades tab to the field shop. Weapon descriptions now identify their class, including Glock 17 (pistol), M4A1 (assault rifle), SMGs and sniper rifles.
 - Added a custom 3D Baseball Bat with vanilla block textures, 420 durability, a spruce-plank recipe and controlled knockback against undead.
-- Added the Plague Carrier infected from wave 24. Its melee hit applies brief Hunger and Weakness on a per-zombie cooldown; it has its own name, held item and bounty.
-- Fixed a late-game progression bug: every automatic, fallback and manual spawn path now passes the actual world wave into mob configuration instead of the capped 1–100 power display value.
+- Added the Plague Carrier infected from wave 24. Its melee hit applies brief Hunger and Weakness on a per-zombie cooldown; it has its own name, held item, sickly client skin tint, green warning particles and bounty.
+- Fixed late-game progression: automatic effective power now follows the actual world night beyond 100, and spawn paths pass world night and effective horde strength separately. Manual 1–100 overrides still affect mob strength, while milestone bosses remain tied to the real world night.
 - Added post-100 milestone boss evolution: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with increasing health, damage, movement speed and armor. Ordinary infected, giant brutes and skeletons also continue scaling beyond 100, while skeleton and Wither Skeleton shares rise in late waves.
 - Kept network protocol 5, existing SavedData format, old coin balances, existing shop IDs and optional TaCZ integration. New shop category uses the next free ID.
-- Build and runtime verification pending; see QA_0.5.0.md.
+- GitHub Actions Java 17 compilation, Forge reobfuscation and artifact upload passed for code head bd284097e301ed1bd5d5b289786d69ecf6b884ed. In-game verification remains pending; see QA_0.5.0.md.
 
 ## 0.4.2 — Performance, crowd control and subtle infected skins
 
