@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.DoorBlock;
@@ -67,6 +68,7 @@ public final class HordeZombieLogic {
     public static final String SKELETON_TAG = "ZombieNaplivHordeSkeleton";
     public static final String GIANT_TAG = "ZombieNaplivGiant";
     public static final String FINAL_BOSS_TAG = "ZombieNaplivFinalBoss";
+    public static final String SHOCKWAVE_TAG = "ZombieNaplivShockwave";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
@@ -84,6 +86,8 @@ public final class HordeZombieLogic {
     private static final String SHADOW_COOLDOWN = "ZombieNaplivShadowCooldown";
     private static final String BERSERKER_COOLDOWN = "ZombieNaplivBerserkerCooldown";
     private static final String PLAGUE_HIT_COOLDOWN = "ZombieNaplivPlagueHitCooldown";
+    private static final String SHOCKWAVE_COOLDOWN = "ZombieNaplivShockwaveCooldown";
+    private static final String SHOCKWAVE_WINDUP = "ZombieNaplivShockwaveWindup";
 
 
     @SubscribeEvent
@@ -120,6 +124,7 @@ public final class HordeZombieLogic {
         tickMedic(zombie, level);
         tickShadow(zombie, level);
         tickBerserker(zombie, level);
+        tickShockwave(zombie, level);
         tickScreamer(zombie, level);
         performSpitterAttack(zombie, level);
         boolean taczGunner = TaczMobWeaponLogic.tick(zombie);
@@ -228,20 +233,23 @@ public final class HordeZombieLogic {
         double distance = zombie.distanceToSqr(target);
         if (distance < 36.0D || distance > 400.0D || !zombie.hasLineOfSight(target)) return;
 
-        ItemStack poisonArrow = PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW), Potions.POISON);
-        Arrow arrow = new Arrow(level, zombie);
-        arrow.setEffectsFromItem(poisonArrow);
-        arrow.setBaseDamage(1.0D);
+        ItemStack acidPotion = PotionUtils.setCustomEffects(new ItemStack(Items.SPLASH_POTION), List.of(
+                new MobEffectInstance(MobEffects.POISON, 100, 0),
+                new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 0)));
+        ThrownPotion potion = new ThrownPotion(level, zombie);
+        potion.setItem(acidPotion);
         double dx = target.getX() - zombie.getX();
         double dz = target.getZ() - zombie.getZ();
         double horizontal = Math.sqrt(dx * dx + dz * dz);
-        double dy = target.getY(0.3333333333333333D) - arrow.getY() + horizontal * 0.12D;
-        arrow.shoot(dx, dy, dz, 1.35F, 5.0F);
-        level.addFreshEntity(arrow);
+        double dy = target.getY(0.3333333333333333D) - potion.getY() + horizontal * 0.10D;
+        potion.shoot(dx, dy, dz, 0.95F, 2.0F);
+        level.addFreshEntity(potion);
         level.sendParticles(ParticleTypes.SPIT, zombie.getX(), zombie.getY() + 1.1D, zombie.getZ(),
-                5, 0.18D, 0.18D, 0.18D, 0.03D);
-        zombie.playSound(SoundEvents.ZOMBIE_AMBIENT, 0.85F, 1.35F);
-        zombie.getPersistentData().putInt(SPITTER_COOLDOWN, 110);
+                7, 0.18D, 0.18D, 0.18D, 0.03D);
+        level.sendParticles(ParticleTypes.WITCH, zombie.getX(), zombie.getY() + 1.0D, zombie.getZ(),
+                6, 0.2D, 0.2D, 0.2D, 0.04D);
+        zombie.playSound(SoundEvents.SPLASH_POTION_THROW, 0.95F, 0.72F);
+        zombie.getPersistentData().putInt(SPITTER_COOLDOWN, 140);
     }
 
     private static void performRangedAttack(Zombie zombie) {
@@ -413,6 +421,82 @@ public final class HordeZombieLogic {
             zombie.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.55F, 0.65F);
         }
         zombie.getPersistentData().putInt(MEDIC_COOLDOWN, 200);
+    }
+
+    /** A heavy shockwave brute telegraphs its ground slam before dealing area damage. */
+    private static void tickShockwave(Zombie zombie, ServerLevel level) {
+        if (!zombie.getPersistentData().getBoolean(SHOCKWAVE_TAG)) {
+            return;
+        }
+
+        int windup = zombie.getPersistentData().getInt(SHOCKWAVE_WINDUP);
+        if (windup > 0) {
+            if (windup % 5 == 0) {
+                level.sendParticles(ParticleTypes.CRIT,
+                        zombie.getX(), zombie.getY() + 0.15D, zombie.getZ(),
+                        9, 0.7D, 0.08D, 0.7D, 0.03D);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        zombie.getX(), zombie.getY() + 0.4D, zombie.getZ(),
+                        5, 0.55D, 0.12D, 0.55D, 0.02D);
+            }
+            zombie.getPersistentData().putInt(SHOCKWAVE_WINDUP, windup - 1);
+            if (windup == 1) {
+                performShockwave(zombie, level);
+            }
+            return;
+        }
+
+        int cooldown = zombie.getPersistentData().getInt(SHOCKWAVE_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(SHOCKWAVE_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || zombie.distanceToSqr(target) > 64.0D) {
+            return;
+        }
+
+        zombie.getPersistentData().putInt(SHOCKWAVE_WINDUP, 24);
+        zombie.getPersistentData().putInt(SHOCKWAVE_COOLDOWN, 240);
+        zombie.playSound(SoundEvents.RAVAGER_ROAR, 1.0F, 0.62F);
+        level.sendParticles(ParticleTypes.CLOUD,
+                zombie.getX(), zombie.getY() + 0.1D, zombie.getZ(),
+                16, 0.7D, 0.12D, 0.7D, 0.035D);
+    }
+
+    private static void performShockwave(Zombie zombie, ServerLevel level) {
+        double radius = 4.5D;
+        int wave = Math.max(1, zombie.getPersistentData().getInt(NIGHT_TAG));
+        float damage = (float) Math.min(13.0D, 7.0D + wave * 0.025D);
+        List<LivingEntity> victims = level.getEntitiesOfClass(LivingEntity.class,
+                zombie.getBoundingBox().inflate(radius, 2.0D, radius),
+                entity -> entity != zombie && entity.isAlive()
+                        && (entity instanceof ServerPlayer || entity instanceof Villager)
+                        && entity.distanceToSqr(zombie) <= radius * radius);
+
+        for (LivingEntity victim : victims) {
+            victim.hurt(level.damageSources().mobAttack(zombie), damage);
+            victim.knockback(1.05D,
+                    victim.getX() - zombie.getX(), victim.getZ() - zombie.getZ());
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 0));
+        }
+
+        level.sendParticles(ParticleTypes.SONIC_BOOM,
+                zombie.getX(), zombie.getY() + 0.4D, zombie.getZ(), 1,
+                0.0D, 0.0D, 0.0D, 0.0D);
+        level.sendParticles(ParticleTypes.EXPLOSION,
+                zombie.getX(), zombie.getY() + 0.2D, zombie.getZ(), 2,
+                0.45D, 0.1D, 0.45D, 0.02D);
+        for (int i = 0; i < 20; i++) {
+            double angle = Math.PI * 2.0D * i / 20.0D;
+            level.sendParticles(ParticleTypes.CLOUD,
+                    zombie.getX() + Math.cos(angle) * 2.3D, zombie.getY() + 0.12D,
+                    zombie.getZ() + Math.sin(angle) * 2.3D,
+                    2, 0.12D, 0.05D, 0.12D, 0.015D);
+        }
+        level.playSound(null, zombie.blockPosition(), SoundEvents.GENERIC_EXPLODE,
+                SoundSource.HOSTILE, 1.2F, 0.58F);
     }
 
     /** Shadows periodically vanish while engaged, then reappear for a short attack window. */
