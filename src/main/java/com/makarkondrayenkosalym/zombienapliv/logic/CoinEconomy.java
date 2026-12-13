@@ -45,7 +45,10 @@ public final class CoinEconomy {
         if (wave <= 0) {
             return;
         }
-        int reward = (int) Math.min(Integer.MAX_VALUE, (long) wave * 10L);
+        // Keep the agreed 10 coins per wave through wave 50, then accelerate
+        // the survival payout so late-game gear is realistically affordable.
+        long scaledReward = wave <= 50 ? (long) wave * 10L : 500L + (long) (wave - 50) * 20L;
+        int reward = (int) Math.min(Integer.MAX_VALUE, scaledReward);
         int balance = addCoins(player, reward);
         AchievementHandler.awardCoinMilestones(player, balance);
         HordeNetwork.syncCoins(player);
