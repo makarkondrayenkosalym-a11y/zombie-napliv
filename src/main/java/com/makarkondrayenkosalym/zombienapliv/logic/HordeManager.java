@@ -38,6 +38,9 @@ public final class HordeManager {
     private static final double REINFORCEMENT_RATIO = 0.25D;
     private static final int MIN_REINFORCEMENT_SIZE = 3;
     private static final int MAX_REINFORCEMENT_SIZE = 10;
+    // Keep old hordes from accumulating forever and dragging down long-running worlds.
+    private static final int MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER = 48;
+    private static final double ACTIVE_CLUSTER_RADIUS = 96.0D;
 
     // Retry state is intentionally runtime-only. If the server restarts during
     // a failed attempt, the next tick simply tries again.
@@ -156,6 +159,15 @@ public final class HordeManager {
         }
     }
 
+    private static int countActiveHordeMobs(ServerLevel level, Vec3 center) {
+        AABB area = new AABB(
+                center.x - ACTIVE_CLUSTER_RADIUS, center.y - 48.0D, center.z - ACTIVE_CLUSTER_RADIUS,
+                center.x + ACTIVE_CLUSTER_RADIUS, center.y + 48.0D, center.z + ACTIVE_CLUSTER_RADIUS
+        );
+        return level.getEntitiesOfClass(Mob.class, area,
+                mob -> mob.isAlive() && mob.getPersistentData().getBoolean(HordeZombieLogic.HORDE_TAG)).size();
+    }
+
     private static int calculateReinforcementSize(int fullHordeSize) {
         int scaled = (int) Math.ceil(fullHordeSize * REINFORCEMENT_RATIO);
         return Math.max(MIN_REINFORCEMENT_SIZE, Math.min(MAX_REINFORCEMENT_SIZE, scaled));
@@ -174,12 +186,34 @@ public final class HordeManager {
             }
 
             usedCenters.add(center);
-            int spawned = spawnHorde(level, center, powerLevel, size);
+            int activeBefore = countActiveHordeMobs(level, center);
+            int available = Math.max(0, MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER - activeBefore);
+
+            // A cluster has a hard live-mob budget. At capacity, skip the
+            // reinforcement interval instead of retrying every five seconds.
+            if (available == 0) {
+                if (reinforcement) {
+                    HordeSavedData.get(level.getServer().overworld())
+                            .setLastReinforcementGameTime(level.getGameTime());
+                } else {
+                    // A previous night's survivors are already defending this
+                    // cluster; do not stall progression by demanding more mobs.
+                    totalSpawned += activeBefore;
+                }
+                continue;
+            }
+
+            int requested = Math.min(size, available);
+            int spawned = spawnHorde(level, center, powerLevel, requested);
 
             // If the village center has no usable terrain (for example, it is
             // boxed in by buildings), make a second attempt around the player.
             if (spawned == 0 && center.distanceToSqr(player.position()) > 4.0D) {
-                spawned = spawnHorde(level, player.position(), powerLevel, size);
+                int remaining = Math.max(0, MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER
+                        - countActiveHordeMobs(level, player.position()));
+                if (remaining > 0) {
+                    spawned = spawnHorde(level, player.position(), powerLevel, Math.min(size, remaining));
+                }
             }
             totalSpawned += spawned;
 
