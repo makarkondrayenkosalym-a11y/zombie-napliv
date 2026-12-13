@@ -63,10 +63,10 @@ public final class HordeManager {
 
         HordeSavedData data = HordeSavedData.get(overworld);
 
-        // A completed night pays once at dawn. If players sleep through the
-        // remaining horde window, the next daytime tick still pays the saved wave.
+        // Check the previous night before any new horde can advance progression.
+        // This also catches up safely when the server had no players at dawn.
+        rewardCompletedWave(server, data, worldDay, timeOfDay);
         if (timeOfDay < 12000L || timeOfDay >= 23000L) {
-            rewardCompletedWave(server, data, worldDay, timeOfDay);
             return;
         }
         if (!data.isEnabled() || !HordeConfig.ENABLED.get() || overworld.players().isEmpty()) {
