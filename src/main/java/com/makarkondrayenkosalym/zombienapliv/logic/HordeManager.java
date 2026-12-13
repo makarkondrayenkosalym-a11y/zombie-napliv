@@ -212,7 +212,7 @@ public final class HordeManager {
                 int remaining = Math.max(0, MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER
                         - countActiveHordeMobs(level, player.position()));
                 if (remaining > 0) {
-                    spawned = spawnHorde(level, player.position(), powerLevel, Math.min(size, remaining));
+                    spawned = spawnHorde(level, player.position(), night, Math.min(size, remaining));
                 }
             }
             totalSpawned += spawned;
@@ -812,7 +812,7 @@ public final class HordeManager {
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
         boolean special = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
-                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver;
+                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver || plague;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
             zombie.getPersistentData().putBoolean(HordeZombieLogic.SMALL_TAG, true);
