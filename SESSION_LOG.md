@@ -1,3 +1,30 @@
+# Session handoff — Zombie Napliv 0.8.0 Endgame Survival and Armory
+
+## Current 0.8.0 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv
+- Branch: feature/0.8.0-endgame-armory-mutants, based on feature/0.7.0-wave-rewards-veteran-perks. The 0.7.0 branch and main remain untouched.
+- Intended PR target: feature/0.7.0-wave-rewards-veteran-perks. Do not merge to main unless explicitly requested.
+- Version: 0.8.0; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol remains 5.
+- Economy: waves 1–50 pay wave × 10; from wave 51 onward pay 500 + (wave − 50) × 20. Wave 100 pays 1,500 coins; cumulative wave rewards through 100 = 63,250.
+- Added Infinite Ammo perk at wave 50 for 10,000 coins. It uses TaCZ IAmmoBox.setCreative(stack, true) on the universal ammo_box item; infinite reserve applies to compatible guns, but normal magazines and reload timing remain. The dependency is optional; the perk is blocked if TaCZ is absent. Box restoration checks inventory, offhand and nearby dropped items to avoid duplicate piles.
+- Added Titan netherite armor set at wave 50 / 18,000 coins. Each armor piece receives +10 armor and +6 toughness plus Protection IV, Unbreaking III and Mending.
+- Added Phoenix Medkit (full heal, debuff/fire cleanse, short Resistance/Regeneration/Absorption), Sledgehammer (area shockwave, no block damage) and a hold-right-click Chainsaw saw mode with repeated undead damage.
+- Reduced Baseball Bat to 100 coins and Machete to 200 coins; Chainsaw is 850, Sledgehammer 950 (wave 25), Phoenix Medkit 900 (wave 35).
+- Added Shockwave Brute from wave 30. It warns with a 24-tick windup, then damages/knocks back nearby players and villagers and applies Slowness; no blocks are broken. Spitters now throw a visible green splash potion with short Poison/Slowness.
+- Late hordes have more armed infected and skeletons. TaCZ gunners actively prioritize visible players; each large horde guarantees 2–6 armed zombie shooters from wave 50. Bow/crossbow damage is stronger and cadence slightly faster.
+- Raised active horde cluster limit from 48 to 60 and reinforcement group cap from 10 to 12. This is intentionally a bounded increase for TPS protection.
+- Manual horde strength is now 1–300. Manual zombie count is separately adjustable from 1–60, with 0 = automatic. Updated Horde Hub and server validation.
+- Shop offer descriptions wrap to up to five lines on a three-offer page. Added RU/EN names, models and recipes for Phoenix Medkit and Sledgehammer; slimmed Machete; refined Chainsaw chain geometry; removed Field Medkit intersections.
+- QA checklist: QA_0.8.0.md.
+
+## Validation status
+- GitHub Actions build: pending.
+- Runtime verification: not performed. Specifically test TaCZ ammo box behavior, shop transactions, armor attribute modifiers, chainsaw/sledgehammer combat, Shockwave Brute pathfinding/effects, potion trajectory, GUI at low resolutions, multiplayer and long-session TPS.
+- Test on a copy of the world first. CI cannot prove in-game balance.
+- No PR opened and no merge performed yet.
+
+---
+
 # Session handoff — Zombie Napliv 0.7.0 Wave Rewards and Veteran Perks
 
 ## Current 0.7.0 update
