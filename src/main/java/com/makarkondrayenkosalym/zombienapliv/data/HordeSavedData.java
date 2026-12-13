@@ -13,6 +13,8 @@ public final class HordeSavedData extends SavedData {
     private int lastGiantWaveSpawned;
     // 0 = automatic progression; 1..300 = manually selected horde strength level.
     private int powerOverride;
+    // Dedicated persisted shop/perk gate, separate from the displayed world-night counter.
+    private int shopUnlockOverride;
     private long lastTriggeredDay = -1L;
     // Persisted game-time of the last successful reinforcement wave; -1 means legacy/uninitialized.
     private long lastReinforcementGameTime = -1L;
@@ -34,6 +36,10 @@ public final class HordeSavedData extends SavedData {
         data.lastHordeSize = Math.max(0, tag.getInt("LastHordeSize"));
         data.lastGiantWaveSpawned = Math.max(0, tag.getInt("LastGiantWaveSpawned"));
         data.powerOverride = Math.max(0, Math.min(300, tag.getInt("PowerOverride")));
+        // Migrate old worlds: PowerOverride was the previous source for this tier.
+        data.shopUnlockOverride = tag.contains("ShopUnlockOverride")
+                ? Math.max(0, Math.min(300, tag.getInt("ShopUnlockOverride")))
+                : data.powerOverride;
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
         // Legacy worlds start at the current wave to avoid a surprise back-payment on upgrade.
         data.lastWaveRewardedNight = tag.contains("LastWaveRewardedNight")
@@ -59,6 +65,7 @@ public final class HordeSavedData extends SavedData {
         tag.putInt("LastHordeSize", lastHordeSize);
         tag.putInt("LastGiantWaveSpawned", lastGiantWaveSpawned);
         tag.putInt("PowerOverride", powerOverride);
+        tag.putInt("ShopUnlockOverride", shopUnlockOverride);
         tag.putLong("LastTriggeredDay", lastTriggeredDay);
         tag.putInt("LastWaveRewardedNight", lastWaveRewardedNight);
         tag.putLong("LastReinforcementGameTime", lastReinforcementGameTime);
@@ -92,23 +99,33 @@ public final class HordeSavedData extends SavedData {
     }
     public int getPowerOverride() { return powerOverride; }
     public int getEffectivePowerLevel() {
-        return powerOverride > 0 ? powerOverride : Math.max(1, currentNight);
+        int manualLevel = Math.max(powerOverride, shopUnlockOverride);
+        return manualLevel > 0 ? manualLevel : Math.max(1, currentNight);
     }
 
     /**
-     * Shop and perk unlocks follow the same level the horde is currently tuned to.
-     * In automatic mode this is the real progression night; an active manual
-     * strength override deliberately acts as the unlock tier too.
+     * Shop/perk gates are independent of the displayed world-night counter.
+     * Manual strength 100 unlocks everything through tier 100 even while the
+     * actual survival progression is still on night 1.
      */
     public int getEffectiveUnlockLevel() {
-        return powerOverride > 0 ? powerOverride : currentNight;
+        int manualLevel = Math.max(powerOverride, shopUnlockOverride);
+        return manualLevel > 0 ? Math.max(manualLevel, currentNight) : Math.max(1, currentNight);
     }
+
+    public String getEffectiveUnlockSource() {
+        return Math.max(powerOverride, shopUnlockOverride) > 0 ? "ручная сила" : "авто, волна мира";
+    }
+
     public void setPowerOverride(int value) {
-        powerOverride = Math.max(0, Math.min(300, value));
+        int level = Math.max(0, Math.min(300, value));
+        powerOverride = level;
+        shopUnlockOverride = level;
         setDirty();
     }
     public void resetPowerOverride() {
         powerOverride = 0;
+        shopUnlockOverride = 0;
         setDirty();
     }
     public int advanceNight() { currentNight++; setDirty(); return currentNight; }
@@ -157,6 +174,7 @@ public final class HordeSavedData extends SavedData {
         lastReinforcementGameTime = -1L;
         sizeOverride = 0;
         powerOverride = 0;
+        shopUnlockOverride = 0;
         difficulty = "normal";
         setDirty();
     }
