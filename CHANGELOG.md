@@ -1,3 +1,14 @@
+## 0.5.0 — Survivor progression, Plague Carrier and post-century bosses
+
+- Added five permanent coin-purchased survivor perks: Field Medic, Scavenger, Reinforced Vest, Adrenaline and Second Wind. Unlocks are wave-gated, purchases are server-validated, each perk can be bought once, and player data survives death/relog.
+- Added a new Upgrades tab to the field shop. Weapon descriptions now identify their class, including Glock 17 (pistol), M4A1 (assault rifle), SMGs and sniper rifles.
+- Added a custom 3D Baseball Bat with vanilla block textures, 420 durability, a spruce-plank recipe and controlled knockback against undead.
+- Added the Plague Carrier infected from wave 24. Its melee hit applies brief Hunger and Weakness on a per-zombie cooldown; it has its own name, held item and bounty.
+- Fixed a late-game progression bug: every automatic, fallback and manual spawn path now passes the actual world wave into mob configuration instead of the capped 1–100 power display value.
+- Added post-100 milestone boss evolution: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with increasing health, damage, movement speed and armor.
+- Kept network protocol 5, existing SavedData format, old coin balances, existing shop IDs and optional TaCZ integration. New shop category uses the next free ID.
+- Build and runtime verification pending; see QA_0.5.0.md.
+
 ## 0.4.2 — Performance, crowd control and subtle infected skins
 
 - Added a per-player-cluster live horde budget of 48 tagged mobs. Reinforcements stop adding entities when a cluster is full and resume on a later interval as old infected are defeated or despawned; a full cluster no longer causes repeated five-second failed-spawn retries.
