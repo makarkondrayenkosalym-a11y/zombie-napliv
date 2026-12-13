@@ -1,9 +1,9 @@
 # QA checklist — Zombie Napliv 0.8.0
 
 ## Build and resources
-- [ ] Java 17 / Minecraft 1.20.1 / Forge 47.2.0 clean build, reobfuscation and JAR upload.
-- [ ] Manifest and JAR filename report 0.8.0.
-- [ ] Parse all changed/added JSON: machete, chainsaw, field medkit, Phoenix medkit, sledgehammer, recipes and RU/EN language files.
+- [x] Java 17 / Minecraft 1.20.1 / Forge 47.2.0 clean build, reobfuscation and JAR upload (GitHub Actions run #237).
+- [x] Manifest and JAR filename report 0.8.0 (artifact inspected).
+- [x] Parse all changed/added JSON: machete, chainsaw, field medkit, Phoenix medkit, sledgehammer, recipes and RU/EN language files.
 - [ ] Confirm old registry IDs, protocol 5, player coin keys, perk persistent keys and world SavedData load from 0.7.0 saves.
 
 ## Economy and wave progression
