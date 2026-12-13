@@ -507,7 +507,7 @@ public final class HordeManager {
 
         data.setLastGiantWaveSpawned(wave);
         String warning = finalBoss
-                ? "[Zombie Napliv] ФИНАЛЬНЫЙ БОСС! КОЛОСС ОРДЫ ВЫШЕЛ НА ОХОТУ!"
+                ? "[Zombie Napliv] ФИНАЛЬНЫЙ БОСС! " + bossName + " ВЫШЕЛ НА ОХОТУ!"
                 : "[Zombie Napliv] ОПАСНОСТЬ! Появился огромный " + giant.getCustomName().getString() + ".";
         for (ServerPlayer player : level.players()) {
             player.sendSystemMessage(Component.literal(warning));
