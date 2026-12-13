@@ -12,7 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 public final class HordeControlScreen extends Screen {
     private static final int MAX_PANEL_WIDTH = 560;
     private static final int MAX_PANEL_HEIGHT = 370;
-    private static final int OFFERS_PER_PAGE = 5;
+    private static final int OFFERS_PER_PAGE = 3;
 
     private int category = SupplyExchange.CATEGORY_EQUIPMENT;
     private int page;
@@ -94,7 +94,7 @@ public final class HordeControlScreen extends Screen {
         int end = Math.min(SupplyExchange.getOfferCount(category), start + OFFERS_PER_PAGE);
         for (int offer = start; offer < end; offer++) {
             final int offerId = offer;
-            int y = top + 126 + (offer - start) * 36;
+            int y = top + 126 + (offer - start) * 60;
             addRenderableWidget(Button.builder(Component.literal("Купить"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.TradeRequestC2S(category, offerId)))
                     .bounds(left + panelWidth - 108, y, 96, 20).build());
@@ -164,8 +164,8 @@ public final class HordeControlScreen extends Screen {
                 String description = SupplyExchange.getOfferDescription(category, offer);
                 java.util.List<FormattedCharSequence> wrapped =
                         font.split(Component.literal(description), descriptionMaxWidth);
-                int y = top + 130 + row * 36;
-                int visibleLines = Math.min(3, wrapped.size());
+                int y = top + 130 + row * 60;
+                int visibleLines = Math.min(5, wrapped.size());
                 for (int line = 0; line < visibleLines; line++) {
                     graphics.drawString(font, wrapped.get(line), left + 18, y + line * 10,
                             0xFFE2E5E8, false);
