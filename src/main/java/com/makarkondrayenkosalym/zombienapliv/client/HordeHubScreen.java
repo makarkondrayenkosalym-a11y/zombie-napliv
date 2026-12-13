@@ -115,7 +115,7 @@ public final class HordeHubScreen extends Screen {
             powerInput.setMaxLength(3);
             powerInput.setFilter(value -> value.isEmpty()
                     || value.chars().allMatch(Character::isDigit));
-            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : effectivePowerLevel));
+            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : Math.min(100, effectivePowerLevel)));
             addRenderableWidget(powerInput);
 
             addRenderableWidget(Button.builder(Component.literal("Применить"), button -> applyPowerLevel())
