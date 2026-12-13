@@ -281,7 +281,9 @@ public final class HordeZombieLogic {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         double dy = target.getY(0.3333333333333333D) - arrow.getY() + horizontal * 0.20D;
         int night = zombie.getPersistentData().getInt(NIGHT_TAG);
-        arrow.setBaseDamage(crossbow ? 3.0D + night * 0.08D : 2.0D + night * 0.06D);
+        arrow.setBaseDamage(crossbow
+                ? Math.min(28.0D, 5.0D + night * 0.12D)
+                : Math.min(20.0D, 3.5D + night * 0.10D));
         if (zombie.getPersistentData().getBoolean(PYRO_TAG)) {
             arrow.setSecondsOnFire(3);
         }
@@ -289,7 +291,7 @@ public final class HordeZombieLogic {
         zombie.level().addFreshEntity(arrow);
         zombie.level().playSound(null, zombie.blockPosition(), SoundEvents.ARROW_SHOOT,
                 SoundSource.HOSTILE, 0.85F, crossbow ? 0.85F : 1.05F);
-        zombie.getPersistentData().putInt(RANGED_COOLDOWN, crossbow ? 54 : 38);
+        zombie.getPersistentData().putInt(RANGED_COOLDOWN, crossbow ? 46 : 30);
     }
 
     /** Keeps the flying archer airborne and at a useful bow range. */
