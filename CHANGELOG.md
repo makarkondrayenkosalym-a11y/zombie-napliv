@@ -1,3 +1,11 @@
+## 0.8.5 — Progressive kill-bounty bonus
+
+- Added a universal horde-kill progression bonus: every horde member now pays an extra +1 coin for each four levels of horde strength (`floor(level / 4)`). This applies to normal infected, skeletons and special horde roles, and uses the level recorded on the mob at spawn time.
+- The bonus is added before Survivor Perks multipliers, so Scavenger and War Profiteer continue to scale the full reward. Non-horde vanilla mobs and passive animals keep their existing bounty and do not receive the new bonus.
+- An ordinary horde zombie now pays 3 coins at level 1, 25 at level 50, 48 at level 100, 93 at level 200 and 138 at level 300 (base reward plus the new progression bonus).
+- This increases late-game purchasing power without changing existing item prices, player balances, wave-completion rewards, SavedData schema or network protocol 5.
+- CI build and gameplay checks pending; see QA_0.8.5.md.
+
 ## 0.8.4 — Manual-level shop unlocks and Phoenix Medkit clarity
 
 - Fixed equipment-shop and survivor-perk unlock checks: when a manual horde-strength override is active, its selected level is now used for store/perk unlocks. In automatic mode, unlocks still follow the real progression night. Setting strength to 300 therefore unlocks all current tier-gated shop offers and perks even while the world remains on wave 1; it does not advance the night counter or wave reward history.

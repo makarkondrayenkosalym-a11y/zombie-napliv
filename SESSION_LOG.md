@@ -1,3 +1,21 @@
+# Session handoff — Zombie Napliv 0.8.5 Progressive Kill Bounties
+
+## Current 0.8.5 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.8.5-wave-scaled-bounties`, based on `feature/0.8.4-shop-unlocks-phoenix-medkit`.
+- Version: 0.8.5; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; protocol remains 5.
+- Every horde-tagged kill now adds `floor(horde level / 4)` coins to that mob's existing type-specific reward. Normal zombies, skeletons and all specialist horde roles get it. Non-horde vanilla mobs, animals and villagers keep their previous bounty.
+- The bonus is applied before SurvivorPerks coin multipliers, so Scavenger/War Profiteer continue to scale the full reward. HordeManager passes the effective horde strength to the role configurators, which stamp the same level into NIGHT_TAG. Manual strength 300 therefore uses level 300 bounty values.
+- Ordinary horde zombie total: level 1 = 3; 10 = 7; 50 = 25; 100 = 48; 200 = 93; 300 = 138 coins. Formula: old base `3 + level / 5` plus new `floor(level / 4)`.
+- No change to coin balance NBT key, existing balances, item prices, survival wave payouts, world SavedData schema or protocol.
+- 0.8.4 baseline shop-unlock and Phoenix presentation fix is retained; 0.8.3 admin coin commands are retained through ancestry.
+- 0.8.4 baseline CI run #49107794579 passed Java 17 build, reobfuscation and artifact upload for 0.8.4. Artifact ID 16673219216. It did not receive runtime testing.
+- Updated README, CHANGELOG, version metadata; added QA_0.8.5.md and HANDOFF_0.8.5.md.
+- 0.8.5 build/runtime verification pending. See QA_0.8.5.md. Do not claim a tested 0.8.5 JAR until CI succeeds and exact artifact is inspected.
+- Main untouched. Intended PR target: `feature/0.8.4-shop-unlocks-phoenix-medkit`.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.4 Shop Unlocks and Phoenix Medkit
 
 ## Current 0.8.4 update

@@ -41,7 +41,7 @@ Earn personal coins for kills. Rewards now depend on the creature and the wave:
 - Cow, pig, sheep, chicken or rabbit → 2 coins
 - Villager or wandering trader → 3 coins
 - Pillager → 6 coins; Vindicator → 8; Evoker → 14; Ravager → 25
-- Ordinary horde zombie starts at 3 coins and gains +1 every five waves.
+- Ordinary horde zombie starts at 3 coins and gains +1 every five horde levels, plus a universal kill bonus of +1 coin per four horde levels. That means an ordinary infected pays 3 at level 1, 25 at level 50, 48 at level 100, 93 at level 200 and 138 at level 300. The same +level/4 bonus applies to every special horde enemy, before Survivor Perks coin multipliers; passive mobs and unrelated vanilla enemies are unchanged.
 - Wave 20 Tank or milestone Giant → 85 coins; later Tanks and giants pay more. The wave-100 Colossus pays 1,000 coins.
 
 At the end of each successfully started horde night, every online non-spectator player receives a separate survival reward. Waves 1–50 pay **wave × 10 coins**; after wave 50 the reward accelerates to **500 + (wave − 50) × 20**. Wave 1 = 10, wave 10 = 100, wave 50 = 500, wave 100 = 1,500, and wave 300 = 5,500. The reward is issued once, is saved against duplicate payouts, and is still granted when players sleep through the remaining night. Kill-bounty perks do not multiply this fixed wave reward. Completing waves 1–100 grants 63,250 coins in total from wave rewards alone.
