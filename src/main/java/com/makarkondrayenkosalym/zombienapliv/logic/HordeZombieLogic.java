@@ -461,7 +461,8 @@ public final class HordeZombieLogic {
 
         List<ServerPlayer> victims = level.getEntitiesOfClass(ServerPlayer.class,
                 cadaver.getBoundingBox().inflate(3.5D, 2.0D, 3.5D),
-                player -> player.isAlive() && !player.isSpectator());
+                player -> player.isAlive() && !player.isSpectator()
+                        && player.distanceToSqr(cadaver) <= 12.25D);
         for (ServerPlayer player : victims) {
             player.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
         }
