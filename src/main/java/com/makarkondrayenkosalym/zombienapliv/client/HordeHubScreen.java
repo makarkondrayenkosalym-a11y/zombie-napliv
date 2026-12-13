@@ -256,9 +256,9 @@ public final class HordeHubScreen extends Screen {
 
             graphics.drawString(font, settingsLoaded ? nextUnlockText()
                             : "План открытий загрузится после ответа сервера.",
-                    left + 18, top + 298, 0xFFFFD18A, false);
+                    left + 18, top + 316, 0xFFFFD18A, false);
             graphics.drawString(font, "Сила орды задаётся отдельно; число зомби — отдельной настройкой.",
-                    left + 18, top + 320, 0xFFB0B7C0, false);
+                    left + 18, top + 336, 0xFFB0B7C0, false);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
