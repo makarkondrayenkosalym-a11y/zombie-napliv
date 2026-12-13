@@ -3,6 +3,7 @@ package com.makarkondrayenkosalym.zombienapliv.trade;
 import com.makarkondrayenkosalym.zombienapliv.item.ModItems;
 import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
 import com.makarkondrayenkosalym.zombienapliv.logic.AchievementHandler;
+import com.makarkondrayenkosalym.zombienapliv.logic.SurvivorPerks;
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +31,7 @@ public final class SupplyExchange {
     public static final int CATEGORY_HEAVY = 9;
     public static final int CATEGORY_TACZ_AMMO = 10;
     public static final int CATEGORY_TACZ_ATTACHMENTS = 11;
+    public static final int CATEGORY_PERKS = 12;
 
     public record Offer(int cost, Supplier<List<ItemStack>> rewards, String description) {
     }
@@ -50,7 +52,8 @@ public final class SupplyExchange {
             single(100, () -> new ItemStack(Items.IRON_AXE), "100 коинов → железный топор"),
             single(350, () -> new ItemStack(ModItems.RIOT_SHIELD.get()), "350 коинов → усиленный щит бойца"),
             single(650, () -> new ItemStack(ModItems.CHAINSAW.get()), "650 коинов → бензопила"),
-            single(95, () -> new ItemStack(ModItems.FIELD_MEDKIT.get()), "95 коинов → полевая аптечка")
+            single(95, () -> new ItemStack(ModItems.FIELD_MEDKIT.get()), "95 коинов → полевая аптечка"),
+            single(240, () -> new ItemStack(ModItems.BASEBALL_BAT.get()), "240 коинов → бейсбольная бита (оружие ближнего боя; отбрасывает заражённых)")
     };
 
     private static final Offer[] ARMOR_OFFERS = new Offer[]{
@@ -96,9 +99,9 @@ public final class SupplyExchange {
     };
 
     private static final Offer[] TACZ_PISTOL_OFFERS = new Offer[]{
-            single(220, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "220 коинов → пистолет M1911"),
-            single(240, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "240 коинов → Glock 17"),
-            single(260, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p320", 1), "260 коинов → SIG P320"),
+            single(220, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m1911", 1), "220 коинов → M1911 (пистолет)"),
+            single(240, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "glock_17", 1), "240 коинов → Glock 17 (пистолет)"),
+            single(260, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "p320", 1), "260 коинов → SIG P320 (пистолет)"),
             single(360, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "deagle", 1), "360 коинов → Desert Eagle"),
             single(280, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m9a4", 1), "280 коинов → Beretta M9A4"),
             single(330, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "b93r", 1), "330 коинов → Beretta B93R"),
@@ -220,15 +223,31 @@ public final class SupplyExchange {
     }
 
     public static int getOfferCount(int category) {
-        return getOffers(category).length;
+        return category == CATEGORY_PERKS ? SurvivorPerks.getPerkCount() : getOffers(category).length;
     }
 
     public static String getOfferDescription(int category, int index) {
+        if (category == CATEGORY_PERKS) return SurvivorPerks.getPerkDescription(index);
         Offer[] offers = getOffers(category);
         return index >= 0 && index < offers.length ? offers[index].description() : "";
     }
 
     public static void execute(ServerPlayer player, int category, int offerId) {
+        if (category == CATEGORY_PERKS) {
+            if (offerId < 0 || offerId >= SurvivorPerks.getPerkCount()) {
+                player.sendSystemMessage(Component.literal("Неизвестное улучшение."));
+                return;
+            }
+            long now = player.serverLevel().getGameTime();
+            if (player.getPersistentData().contains("ZombieNaplivTradeTick")
+                    && now - player.getPersistentData().getLong("ZombieNaplivTradeTick") < 4L) return;
+            player.getPersistentData().putLong("ZombieNaplivTradeTick", now);
+            if (SurvivorPerks.purchase(player, offerId)) {
+                HordeNetwork.syncCoins(player);
+                AchievementHandler.awardPurchase(player);
+            }
+            return;
+        }
         Offer[] offers = getOffers(category);
         if (offerId < 0 || offerId >= offers.length) {
             player.sendSystemMessage(Component.literal("Неизвестный товар."));
