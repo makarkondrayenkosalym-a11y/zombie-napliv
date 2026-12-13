@@ -115,7 +115,7 @@ public final class HordeHubScreen extends Screen {
             powerInput.setMaxLength(3);
             powerInput.setFilter(value -> value.isEmpty()
                     || value.chars().allMatch(Character::isDigit));
-            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : Math.min(100, effectivePowerLevel)));
+            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : Math.min(300, effectivePowerLevel)));
             addRenderableWidget(powerInput);
 
             addRenderableWidget(Button.builder(Component.literal("Применить"), button -> applyPowerLevel())
@@ -132,7 +132,7 @@ public final class HordeHubScreen extends Screen {
         }
         try {
             int value = Integer.parseInt(powerInput.getValue());
-            if (value >= 1 && value <= 100) {
+            if (value >= 1 && value <= 300) {
                 HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(7, value));
             }
         } catch (NumberFormatException exception) {
@@ -183,7 +183,7 @@ public final class HordeHubScreen extends Screen {
                             ? effectivePowerLevel + " (АВТО)"
                             : powerOverride + " (РУЧНАЯ)"),
                     left + 18, top + 218, 0xFFFFD18A, false);
-            graphics.drawString(font, "Введите уровень 1–100. «Авто» — сила растёт каждую ночь.",
+            graphics.drawString(font, "Введите уровень 1–300. «Авто» — сила растёт каждую ночь.",
                     left + 18, top + 254, 0xFFB0B7C0, false);
             graphics.drawCenteredString(font, settingsLoaded
                     ? "Настройки сохраняются в данных текущего мира."
@@ -220,7 +220,7 @@ public final class HordeHubScreen extends Screen {
             graphics.drawString(font, settingsLoaded ? nextUnlockText()
                             : "План открытий загрузится после ответа сервера.",
                     left + 18, top + 298, 0xFFFFD18A, false);
-            graphics.drawString(font, "Сила и численность орды зависят от уровня волны.",
+            graphics.drawString(font, "Сила орды задаётся отдельно; число зомби — отдельной настройкой.",
                     left + 18, top + 320, 0xFFB0B7C0, false);
         }
 
