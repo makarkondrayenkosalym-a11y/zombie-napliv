@@ -11,7 +11,7 @@
 ## Weak points found and addressed in 0.8.1
 
 1. **Titan armor overpowered the endgame.** Four pieces each granting +10 armor and +6 toughness added +40 armor and +24 toughness on top of netherite. The bonus is now +2 armor and +1 toughness per piece (+8/+4 total), with the existing enchantments retained.
-2. **Persistent named horde mobs could accumulate.** Some skeletons, giants and ravagers are explicitly persistence-required; special zombies may also stay because they have custom names. A safe cleanup now starts a five-minute timer only when the mob has no living target and no non-spectator player within 128 blocks. A nearby player or live target resets the timer. Checks are staggered to avoid a single large cleanup spike.
+2. **Persistent named horde mobs could accumulate.** Some skeletons, giants and ravagers are explicitly persistence-required; special zombies may also stay because they have custom names. A safe cleanup now starts a five-minute timer only when the mob has no living target and no non-spectator player within 48 blocks. A nearby player or live target resets the timer. Checks are staggered to avoid a single large cleanup spike.
 3. **TaCZ shooting performed repeated reflective lookups.** Gunner tick logic previously resolved API methods during each shot and bolt/reload path, and retargeted every 10 ticks. API classes/Method handles are now cached per loader and retarget checks are spaced to 20 ticks with entity-ID staggering.
 
 ## Strengths deliberately retained

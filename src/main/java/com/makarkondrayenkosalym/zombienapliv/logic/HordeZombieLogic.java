@@ -174,7 +174,7 @@ public final class HordeZombieLogic {
         LivingEntity target = mob.getTarget();
         boolean hasLiveTarget = target != null && target.isAlive() && target.level() == level;
         boolean hasNearbyPlayer = !level.getEntitiesOfClass(ServerPlayer.class,
-                mob.getBoundingBox().inflate(128.0D, 64.0D, 128.0D),
+                mob.getBoundingBox().inflate(48.0D, 32.0D, 48.0D),
                 player -> player.isAlive() && !player.isSpectator()).isEmpty();
 
         if (hasLiveTarget || hasNearbyPlayer) {

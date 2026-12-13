@@ -16,7 +16,7 @@
 ## Abandoned horde cleanup
 - [ ] Mobs with Horde tag are checked at a staggered 200-tick cadence; non-horde mobs are never affected.
 - [ ] A mob with a living target is never cleaned up.
-- [ ] A non-spectator player within 128 blocks resets/clears the abandonment timer.
+- [ ] A non-spectator player within 48 blocks resets/clears the abandonment timer.
 - [ ] A targetless mob outside the player radius is removed only after 6,000 game ticks (five minutes) of continuous abandonment.
 - [ ] A player returning before the grace period expires resets the timer and the mob remains.
 - [ ] Live villager attacks continue while players are temporarily outside the area if the mob still has a live villager target.
