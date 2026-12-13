@@ -12,7 +12,8 @@
 - Wood destruction speeds up after level20; ordinary zombies slowly attack the safe stone whitelist starting level20; specialist demolition remains faster.
 - Added Extra Hearts (+4 max HP, level25, 4,500) and Field Regeneration (Regeneration I for 4s after a credited horde kill, 12s cooldown, level45, 6,500).
 - No changes to player balances, kill-bounty math, survival payouts, SavedData schema, registry/item IDs or network protocol6.
-- Build status pending for this head. Runtime tests remain required; see QA_0.8.8.md.
+- CI SUCCESS on code/documentation head `da0cf5e0ec43a93cbdf1d1a62731efd1dfb3cf09`, run #49121365523; Java 17 compile, Forge reobfuscation and artifact upload passed. Artifact ID `16679142186`.
+- Verified JAR `zombie_napliv-0.8.8.jar` manifest version 0.8.8; 200,918 bytes; SHA-256 `dfd33572f70490fb0a80147faf961b24ae14f8d8701c8ff23d1717fe13506444`. Runtime checks remain required; see QA_0.8.8.md.
 - Main untouched. Intended PR target: `feature/0.8.7-shop-unlocks-and-survival-payouts`.
 
 ---
