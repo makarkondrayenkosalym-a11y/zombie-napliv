@@ -61,13 +61,14 @@ public final class HordeManager {
         long worldDay = dayTime / 24000L;
         long timeOfDay = Math.floorMod(dayTime, 24000L);
 
-        // The horde window runs from dusk until dawn. Sleeping through the night
-        // naturally skips the remaining waves.
+        HordeSavedData data = HordeSavedData.get(overworld);
+
+        // Check the previous night before any new horde can advance progression.
+        // This also catches up safely when the server had no players at dawn.
+        rewardCompletedWave(server, data, worldDay, timeOfDay);
         if (timeOfDay < 12000L || timeOfDay >= 23000L) {
             return;
         }
-
-        HordeSavedData data = HordeSavedData.get(overworld);
         if (!data.isEnabled() || !HordeConfig.ENABLED.get() || overworld.players().isEmpty()) {
             return;
         }
@@ -157,6 +158,33 @@ public final class HordeManager {
             // Keep retrying failed reinforcement placement every five seconds;
             // the successful-wave timestamp is not advanced until mobs spawn.
             nextAttemptGameTime = gameTime + SPAWN_RETRY_TICKS;
+        }
+    }
+
+
+    private static void rewardCompletedWave(MinecraftServer server, HordeSavedData data,
+                                             long worldDay, long timeOfDay) {
+        int wave = data.getCurrentNight();
+        long lastTriggeredDay = data.getLastTriggeredDay();
+        boolean nightEnded = lastTriggeredDay >= 0L
+                && (worldDay > lastTriggeredDay
+                || (worldDay == lastTriggeredDay && timeOfDay >= 23000L));
+        if (!nightEnded || wave <= 0 || data.getLastWaveRewardedNight() >= wave) {
+            return;
+        }
+
+        boolean paidAtLeastOnePlayer = false;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            CoinEconomy.awardWaveCompletion(player, wave);
+            paidAtLeastOnePlayer = true;
+        }
+
+        // Empty or spectator-only servers do not consume the saved reward.
+        if (paidAtLeastOnePlayer) {
+            data.setLastWaveRewardedNight(wave);
         }
     }
 

@@ -1,3 +1,13 @@
+## 0.7.0 — Wave rewards and veteran progression
+
+- Added a once-per-night survival reward for every online non-spectator player: world wave × 10 coins. The marker is saved, the payout works after sleeping through the night, and kill-bounty perks do not multiply it.
+- Added three late-game survivor perks: Assault Training (+15% damage to horde enemies), Veteran Heart (+4 max health) and Veteran Armor (additional 8% damage reduction).
+- Rebalanced the permanent upgrade ladder and high-tier armor, machine guns, heavy weapons and TaCZ ammunition. Early weapons remain reachable; heavy gear now costs more in line with its impact; attachments remain inexpensive.
+- Reduced repeat medkit price and made ammo packs a little cheaper.
+- Fixed high-tier perk unlocks to use the real world wave, not the manual 1–100 horde-strength override; wave-125+ upgrades can now be purchased in automatic progression.
+- Hardened coin arithmetic against integer overflow. Added one backward-compatible SavedData field; existing player coin balances, perk keys, item IDs, shop category IDs and network protocol 5 remain unchanged.
+- GitHub Actions run #186 passed Java 17 compilation, Forge reobfuscation and JAR packaging. Runtime balance, multiplayer and gameplay checks remain required; see QA_0.7.0.md.
+
 ## 0.6.0 — Siege Beast and veteran survivor upgrades
 
 - Added five late-game coin perks unlocked at waves 60, 75, 90, 100 and 125: Tactical Sprint, Combat Reflexes, Blood Harvest, Field Surgeon and War Profiteer.

@@ -48,6 +48,10 @@ public final class AchievementHandler {
 
         if (totalKills >= 100L) award(player, "hundred_kills");
         if (totalKills >= 500L) award(player, "five_hundred_kills");
+        awardCoinMilestones(player, balance);
+    }
+
+    public static void awardCoinMilestones(ServerPlayer player, int balance) {
         if (balance >= 1000) award(player, "coin_saver");
         if (balance >= 5000) award(player, "coin_tycoon");
     }

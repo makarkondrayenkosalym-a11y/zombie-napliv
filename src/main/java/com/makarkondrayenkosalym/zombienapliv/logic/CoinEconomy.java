@@ -31,6 +31,29 @@ public final class CoinEconomy {
         return true;
     }
 
+    private static int addCoins(ServerPlayer player, int amount) {
+        if (amount <= 0) {
+            return getBalance(player);
+        }
+        int balance = (int) Math.min(Integer.MAX_VALUE, (long) getBalance(player) + amount);
+        player.getPersistentData().putInt(BALANCE_KEY, balance);
+        return balance;
+    }
+
+    /** Pays a completed horde night once per player, without kill-bounty multipliers. */
+    public static void awardWaveCompletion(ServerPlayer player, int wave) {
+        if (wave <= 0) {
+            return;
+        }
+        int reward = (int) Math.min(Integer.MAX_VALUE, (long) wave * 10L);
+        int balance = addCoins(player, reward);
+        AchievementHandler.awardCoinMilestones(player, balance);
+        HordeNetwork.syncCoins(player);
+        player.displayClientMessage(Component.literal(
+                "ВОЛНА " + wave + " ПЕРЕЖИТА!  +" + reward + " коинов  •  Баланс: " + balance
+        ), true);
+    }
+
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
@@ -51,8 +74,7 @@ public final class CoinEconomy {
 
         reward = SurvivorPerks.applyCoinBonus(killer, reward);
         victim.getPersistentData().putBoolean(BOUNTY_PAID_KEY, true);
-        int balance = (int) Math.min(Integer.MAX_VALUE, (long) getBalance(killer) + reward);
-        killer.getPersistentData().putInt(BALANCE_KEY, balance);
+        int balance = addCoins(killer, reward);
         long kills = killer.getPersistentData().getLong(KILLS_KEY) + 1L;
         killer.getPersistentData().putLong(KILLS_KEY, kills);
 
@@ -91,7 +113,7 @@ public final class CoinEconomy {
         int wave = Math.max(1, data.getInt(HordeZombieLogic.NIGHT_TAG));
 
         if (data.getBoolean(HordeZombieLogic.FINAL_BOSS_TAG)) {
-            return 500 + wave * 5;
+            return (int) Math.min(Integer.MAX_VALUE, 500L + (long) wave * 5L);
         }
         if (data.getBoolean(HordeZombieLogic.PLAGUE_TAG)) {
             return 10 + wave / 3;
