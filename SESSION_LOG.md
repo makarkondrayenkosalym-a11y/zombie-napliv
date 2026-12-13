@@ -1,3 +1,32 @@
+# Session handoff — Zombie Napliv 0.4.1 Audit Hardening
+
+## Current 0.4.1 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.4.1-audit-hardening`, created from `feature/0.4.0-survivor-gear` at 0.4.0 head `3e16aacad8d9b17386bd9d9883e6d7ef48c6d3a6`.
+- PR target should remain `feature/0.3.0-apocalypse-progression`; do not merge to `main` unless explicitly requested.
+- Version bumped to 0.4.1; Minecraft 1.20.1 / Forge 47.2.0 / Java 17.
+- Added Cadaver infected at horde strength/night 12: slow and durable, faint witch-particle spore trail, and on death a short-range (3.5 block) Poison cloud affecting nearby non-spectator players only. Cadaver pays `12 + wave / 3` coins.
+- Fixed role classification so Runners and Breachers are excluded from the baby-zombie roll; Cadavers are excluded too.
+- Existing protocol 5, SavedData schema, shop category IDs, item registry and optional TaCZ integration are unchanged.
+- Updated README, CHANGELOG, gradle.properties and added QA_0.4.1.md.
+- Build status: pending for this branch head. Do not call the branch release-ready until GitHub Actions passes.
+- Runtime status: not tested in Minecraft. CI cannot validate AI, poison radius, rendering, networking, balance or long-session performance.
+
+## Audit findings / honest assessment
+- Strengths: broad progression and enemy variety; horde-only NBT tagging keeps vanilla mobs mostly untouched; server-authoritative coins/shop/settings; SavedData persists night progression and reinforcement timing; optional TaCZ integration avoids a hard dependency; safe block whitelist avoids containers/ores/bedrock.
+- Risks requiring runtime tests: horde mobs are persistent and reinforcements can accumulate over many nights; long-session entity count/TPS needs measurement. Spawn placement is sampled and may fail on unusual terrain, although retry logic exists. Giant AI and no-gravity flyer behavior need actual world tests. TaCZ reflection depends on the exact API/content IDs of the installed pack. Shield/Chainsaw models and blocking pose require client tests.
+- No claim of exhaustive runtime verification is made. See QA_0.4.1.md for the exact checklist.
+
+## Required next steps
+- [ ] Wait for / inspect latest Actions run on the 0.4.1 branch.
+- [ ] Fix any compile/resource errors before adding further features.
+- [ ] Test first horde, retries, night-long reinforcements and manual power override in a copied world.
+- [ ] Test Cadaver spawn frequency, spore telegraph, poison radius and once-only coin reward.
+- [ ] Run at least five in-game nights and monitor entity count/TPS.
+- [ ] Test with TaCZ installed and absent, and with Village Reputation installed alongside it.
+
+---
+
 # Session handoff — Zombie Napliv 0.4.0 Survivor Gear
 
 ## Current 0.4.0 update
