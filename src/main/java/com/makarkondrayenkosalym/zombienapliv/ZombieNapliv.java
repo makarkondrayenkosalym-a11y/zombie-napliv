@@ -9,6 +9,7 @@ import com.makarkondrayenkosalym.zombienapliv.logic.HordeManager;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeNoiseTracker;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeZombieLogic;
 import com.makarkondrayenkosalym.zombienapliv.logic.GiantBossLogic;
+import com.makarkondrayenkosalym.zombienapliv.logic.SurvivorPerks;
 import com.makarkondrayenkosalym.zombienapliv.network.HordeNetwork;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -33,6 +34,7 @@ public final class ZombieNapliv {
         MinecraftForge.EVENT_BUS.register(new CoinEconomy());
         MinecraftForge.EVENT_BUS.register(new HordeZombieLogic());
         MinecraftForge.EVENT_BUS.register(new HordeNoiseTracker());
+        MinecraftForge.EVENT_BUS.register(new SurvivorPerks());
         MinecraftForge.EVENT_BUS.register(new HordeCommands());
     }
 }

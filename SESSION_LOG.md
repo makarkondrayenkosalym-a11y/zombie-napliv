@@ -1,3 +1,31 @@
+# Session handoff — Zombie Napliv 0.5.0 Survivor Progression
+
+## Current 0.5.0 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv.
+- Branch: feature/0.5.0-survivor-progression, created from feature/0.4.2-performance-and-variants at 0.4.2 head 8bb82af4ecc158a004625aad81911a86b49023f3.
+- PR #7: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv/pull/7 (OPEN, DRAFT), base feature/0.4.2-performance-and-variants. Do not merge to main unless explicitly requested.
+- Version: 0.5.0; Minecraft 1.20.1 / Forge 47.2.0 / Java 17. Network protocol remains 5.
+- Added SurvivorPerks: Field Medic (350 coins, strength 5, +3 medkit healing), Scavenger (700, strength 10, +20% kill rewards), Reinforced Vest (1,200, strength 20, -10% incoming damage), Adrenaline (1,800, strength 35, short Speed I after horde kill), Second Wind (2,800, strength 50, cancels one lethal hit with 10-minute cooldown). Server validates effective strength, balance and one-time purchase. Player persistent NBT stores ownership/cooldowns and clone handler copies it on death.
+- Added shop category 12, Улучшения, without changing existing category IDs or network protocol. The new tab reuses the existing trade request packet and server-side validation.
+- Added baseball_bat item: iron-tier sword stats tuned for moderate damage, 420 durability, custom 3D model using vanilla spruce/dark-oak block textures, spruce-plank recipe and controlled knockback against undead. Russian/English translations and Equipment shop offer included.
+- Added Plague Carrier zombie from wave 24: 4.5% starting chance scaling gently to 10%, custom name and fermented spider eye, 50–120 HP by wave, a sickly yellow-green skin tint, visible green warning particles, Hunger/Weakness on player melee hit with an 8-second per-zombie cooldown, and 10+wave/3 bounty. Baby-zombie randomization excludes this special role.
+- Fixed late-wave scaling without breaking manual overrides: automatic effective power now follows the uncapped current night, and all spawn paths pass world night and effective power separately. Mob stats honor a manual 1–100 override; milestone bosses remain tied to the real world night. Before this, getEffectivePowerLevel() capped at 100 and caused automatic late waves to stop scaling.
+- Milestone bosses continue after wave 100: wave 120 Titan of the Swarm, 140 Hive Colossus, 160 Swarm Archon, 180+ Prime Colossus. Ordinary infected, giant brutes and skeletons also gain capped health/damage/speed multipliers after 100, and late waves contain more skeletons/Wither Skeletons. Horde Hub now lists 36 enemy/boss unlocks through wave 180. Post-century tiers add 400 HP, 3 damage, 1.5 armor and 1 toughness per 20 waves, with speed capped at 0.42.
+- Updated weapon shop labels to identify types (Glock 17 — pistol, M4A1 — assault rifle, etc.), README, CHANGELOG, version metadata and QA checklist.
+- Existing protocol 5, coin key, SavedData schema, shop category IDs 0–11, TaCZ optional integration and prior item IDs are unchanged. Main untouched.
+- Build status: SUCCESS on code/PR head bd284097e301ed1bd5d5b289786d69ecf6b884ed. GitHub Actions run #49093649360 completed Java 17 compilation, Forge reobfuscation and artifact upload successfully. Artifact ID 16667781619; ZIP name zombie-napliv-forge-1.20.1; JAR size 155,812 bytes; manifest Implementation-Version 0.5.0; SHA-256 f25e5c23545e6fba1c596b8ca0493d883f5f3379f3c7af5e655e45cf32ad5c45. JSON model, recipe and language resources were parsed successfully. JAR inspected: SurvivorPerks, HordeManager, HordeZombieLogic, client texture layer, Baseball Bat model and recipe are present.
+- Runtime status: not tested in Minecraft. Perk persistence, second-wind timing, bat model/knockback, Plague Carrier frequency/effects, boss pathfinding and 100+ wave balance need in-game testing. The CI artifact proves compilation/reobfuscation/packaging only.
+
+## 0.5.0 QA and known risks
+- See QA_0.5.0.md for the complete checklist.
+- Second Wind is deliberately strong but once per 10 minutes; test lethal damage sources, absorption, fire and multiplayer.
+- Adrenaline currently triggers for direct player kills credited by the damage source; test projectile kills too.
+- The Baseball Bat uses a 3D block-texture model; inspect hand transforms and model orientation in first/third person.
+- Post-100 bosses scale each 20-wave milestone; check the 48-mob cluster cap and whether the boss can spawn when the cluster is near capacity.
+- CI only proves compilation, reobfuscation and packaging, not runtime gameplay or balance.
+
+---
+
 # Session handoff — Zombie Napliv 0.4.2 Performance and Variants
 
 ## Current 0.4.2 update

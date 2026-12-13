@@ -49,6 +49,8 @@ public final class HordeZombieTextureLayer extends RenderLayer<Zombie, ZombieMod
             new ResourceLocation(ZombieNapliv.MOD_ID, "entity/zombie/berserker");
     private static final ResourceLocation SHADOW_TEXTURE =
             new ResourceLocation(ZombieNapliv.MOD_ID, "entity/zombie/shadow");
+    private static final ResourceLocation PLAGUE_TEXTURE =
+            new ResourceLocation(ZombieNapliv.MOD_ID, "entity/zombie/plague");
     private static final org.slf4j.Logger LOGGER =
             org.slf4j.LoggerFactory.getLogger("Zombie Napliv texture variants");
     private static boolean texturesReady;
@@ -90,6 +92,8 @@ public final class HordeZombieTextureLayer extends RenderLayer<Zombie, ZombieMod
                     new DynamicTexture(recolorSkin(original, 1.12F, 0.82F, 0.78F, true)));
             minecraft.getTextureManager().register(SHADOW_TEXTURE,
                     new DynamicTexture(recolorSkin(original, 0.72F, 0.78F, 0.72F, false)));
+            minecraft.getTextureManager().register(PLAGUE_TEXTURE,
+                    new DynamicTexture(recolorSkin(original, 1.12F, 1.08F, 0.62F, true)));
             return true;
         } catch (Exception exception) {
             LOGGER.error("Could not prepare Zombie Napliv variant textures", exception);
@@ -138,6 +142,7 @@ public final class HordeZombieTextureLayer extends RenderLayer<Zombie, ZombieMod
         if (name.contains("морозник")) return FROST_TEXTURE;
         if (name.contains("берсерк")) return BERSERKER_TEXTURE;
         if (name.contains("теневой")) return SHADOW_TEXTURE;
+        if (name.contains("чумной")) return PLAGUE_TEXTURE;
         return null;
     }
 

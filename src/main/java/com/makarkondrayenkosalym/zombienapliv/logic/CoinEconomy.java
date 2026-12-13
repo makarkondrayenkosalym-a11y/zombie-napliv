@@ -49,6 +49,7 @@ public final class CoinEconomy {
             return;
         }
 
+        reward = SurvivorPerks.applyCoinBonus(killer, reward);
         victim.getPersistentData().putBoolean(BOUNTY_PAID_KEY, true);
         int balance = (int) Math.min(Integer.MAX_VALUE, (long) getBalance(killer) + reward);
         killer.getPersistentData().putInt(BALANCE_KEY, balance);
@@ -91,6 +92,9 @@ public final class CoinEconomy {
 
         if (data.getBoolean(HordeZombieLogic.FINAL_BOSS_TAG)) {
             return 500 + wave * 5;
+        }
+        if (data.getBoolean(HordeZombieLogic.PLAGUE_TAG)) {
+            return 10 + wave / 3;
         }
         if (data.getBoolean(HordeZombieLogic.CADAVER_TAG)) {
             return 12 + wave / 3;

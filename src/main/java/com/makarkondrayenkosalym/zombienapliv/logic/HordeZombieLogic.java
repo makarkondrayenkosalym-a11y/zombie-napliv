@@ -61,6 +61,7 @@ public final class HordeZombieLogic {
     public static final String FLYER_TAG = "ZombieNaplivFlyer";
     public static final String BERSERKER_TAG = "ZombieNaplivBerserker";
     public static final String CADAVER_TAG = "ZombieNaplivCadaver";
+    public static final String PLAGUE_TAG = "ZombieNaplivPlagueCarrier";
     public static final String SMALL_TAG = "ZombieNaplivSmall";
     public static final String SKELETON_TAG = "ZombieNaplivHordeSkeleton";
     public static final String GIANT_TAG = "ZombieNaplivGiant";
@@ -81,6 +82,7 @@ public final class HordeZombieLogic {
     private static final String MEDIC_COOLDOWN = "ZombieNaplivMedicCooldown";
     private static final String SHADOW_COOLDOWN = "ZombieNaplivShadowCooldown";
     private static final String BERSERKER_COOLDOWN = "ZombieNaplivBerserkerCooldown";
+    private static final String PLAGUE_HIT_COOLDOWN = "ZombieNaplivPlagueHitCooldown";
 
 
     @SubscribeEvent
@@ -100,6 +102,11 @@ public final class HordeZombieLogic {
             level.sendParticles(ParticleTypes.WITCH,
                     zombie.getX(), zombie.getY() + 0.7D, zombie.getZ(),
                     3, 0.28D, 0.35D, 0.28D, 0.015D);
+        }
+        if (zombie.getPersistentData().getBoolean(PLAGUE_TAG) && zombie.tickCount % 28 == 0) {
+            level.sendParticles(ParticleTypes.COMPOSTER,
+                    zombie.getX(), zombie.getY() + 0.8D, zombie.getZ(),
+                    2, 0.24D, 0.35D, 0.24D, 0.01D);
         }
 
         if (tickBomber(zombie, level)) {
@@ -481,10 +488,23 @@ public final class HordeZombieLogic {
             event.setAmount(Math.max(0.5F, event.getAmount() * 0.55F));
         }
 
-        if (event.getSource().getEntity() instanceof Zombie attacker
-                && attacker.getPersistentData().getBoolean(FROST_TAG)
-                && event.getEntity().isAlive()) {
-            event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+        if (event.getSource().getEntity() instanceof Zombie attacker && event.getEntity().isAlive()) {
+            if (attacker.getPersistentData().getBoolean(FROST_TAG)) {
+                event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+            }
+            if (attacker.getPersistentData().getBoolean(PLAGUE_TAG)
+                    && event.getEntity() instanceof ServerPlayer player
+                    && attacker.level() instanceof ServerLevel level) {
+                long now = level.getGameTime();
+                long nextHit = attacker.getPersistentData().getLong(PLAGUE_HIT_COOLDOWN);
+                if (now >= nextHit) {
+                    player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 100, 0));
+                    player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+                    level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0D,
+                            player.getZ(), 10, 0.35D, 0.45D, 0.35D, 0.03D);
+                    attacker.getPersistentData().putLong(PLAGUE_HIT_COOLDOWN, now + 160L);
+                }
+            }
         }
     }
 

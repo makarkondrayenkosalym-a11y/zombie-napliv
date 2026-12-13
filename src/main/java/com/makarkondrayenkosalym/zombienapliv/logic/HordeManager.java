@@ -204,7 +204,7 @@ public final class HordeManager {
             }
 
             int requested = Math.min(size, available);
-            int spawned = spawnHorde(level, center, powerLevel, requested);
+            int spawned = spawnHorde(level, center, night, powerLevel, requested);
 
             // If the village center has no usable terrain (for example, it is
             // boxed in by buildings), make a second attempt around the player.
@@ -212,7 +212,7 @@ public final class HordeManager {
                 int remaining = Math.max(0, MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER
                         - countActiveHordeMobs(level, player.position()));
                 if (remaining > 0) {
-                    spawned = spawnHorde(level, player.position(), powerLevel, Math.min(size, remaining));
+                    spawned = spawnHorde(level, player.position(), night, powerLevel, Math.min(size, remaining));
                 }
             }
             totalSpawned += spawned;
@@ -247,7 +247,7 @@ public final class HordeManager {
         int size = calculateHordeSize(data, powerLevel);
         // Manual test spawns must not overwrite the saved automatic-wave
         // result; the night migration uses that value to detect old failed waves.
-        return spawnHorde(level, findVillageCenter(level, player), powerLevel, size);
+        return spawnHorde(level, findVillageCenter(level, player), night, powerLevel, size);
     }
 
     private static int calculateHordeSize(HordeSavedData data, int powerLevel) {
@@ -282,14 +282,14 @@ public final class HordeManager {
         return nearest == null ? player.position() : nearest.position();
     }
 
-    private static int spawnHorde(ServerLevel level, Vec3 center, int night, int size) {
+    private static int spawnHorde(ServerLevel level, Vec3 center, int worldNight, int powerLevel, int size) {
         RandomSource random = level.random;
         HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
         int spawned = 0;
         int regularGiantBrutes = 0;
 
         for (int i = 0; i < size; i++) {
-            Mob mob = createHordeMob(level, night, random);
+            Mob mob = createHordeMob(level, powerLevel, random);
             if (mob == null) {
                 continue;
             }
@@ -322,11 +322,11 @@ public final class HordeManager {
             }
 
             if (mob instanceof Zombie zombie) {
-                configureHordeZombie(zombie, night, data.getDifficulty(), random);
+                configureHordeZombie(zombie, powerLevel, data.getDifficulty(), random);
             } else if (mob instanceof Giant giant) {
-                configureGiantBrute(giant, night);
+                configureGiantBrute(giant, powerLevel);
             } else {
-                configureHordeSkeleton(mob, night, random);
+                configureHordeSkeleton(mob, powerLevel, random);
             }
 
             if (level.addFreshEntity(mob)) {
@@ -339,8 +339,8 @@ public final class HordeManager {
 
         // Every twentieth wave brings one huge siege giant. The saved marker
         // prevents reinforcements or a server restart from duplicating it.
-        if (night >= 20 && night % 20 == 0 && data.getLastGiantWaveSpawned() < night
-                && spawnMilestoneGiant(level, center, night, random, data)) {
+        if (worldNight >= 20 && worldNight % 20 == 0 && data.getLastGiantWaveSpawned() < worldNight
+                && spawnMilestoneGiant(level, center, worldNight, random, data)) {
             spawned++;
         }
 
@@ -358,10 +358,12 @@ public final class HordeManager {
             }
         }
 
-        float skeletonChance = night >= 50 ? 0.28F : night >= 20 ? 0.19F : night >= 8 ? 0.12F : 0.0F;
+        float skeletonChance = night >= 50 ? Math.min(0.42F, 0.28F + (night - 50) * 0.0014F)
+                : night >= 20 ? 0.19F : night >= 8 ? 0.12F : 0.0F;
         if (random.nextFloat() < skeletonChance) {
             EntityType<? extends Mob> skeletonType;
-            if (night >= 40 && random.nextFloat() < 0.28F) {
+            float witherChance = night >= 40 ? Math.min(0.60F, 0.28F + (night - 40) * 0.0025F) : 0.0F;
+            if (night >= 40 && random.nextFloat() < witherChance) {
                 skeletonType = EntityType.WITHER_SKELETON;
             } else if (night >= 20 && random.nextFloat() < 0.42F) {
                 skeletonType = EntityType.STRAY;
@@ -385,12 +387,19 @@ public final class HordeManager {
         giant.setPersistenceRequired();
         giant.setCanPickUpLoot(false);
 
-        double maxHealth = Math.min(420.0D, 150.0D + wave * 2.4D);
+        double postCenturyTier = Math.max(0.0D, (wave - 100) / 20.0D);
+        double maxHealth = Math.min(420.0D, 150.0D + wave * 2.4D)
+                * (1.0D + Math.min(1.5D, postCenturyTier * 0.06D));
         setAttribute(giant, Attributes.MAX_HEALTH, maxHealth);
-        setAttribute(giant, Attributes.ATTACK_DAMAGE, 14.0D + wave * 0.22D);
-        setAttribute(giant, Attributes.MOVEMENT_SPEED, 0.16D + Math.min(0.05D, wave * 0.0005D));
-        setAttribute(giant, Attributes.ARMOR, 10.0D + Math.min(16.0D, wave * 0.18D));
-        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, 3.0D + Math.min(7.0D, wave * 0.08D));
+        setAttribute(giant, Attributes.ATTACK_DAMAGE, (14.0D + wave * 0.22D)
+                * (1.0D + Math.min(0.75D, postCenturyTier * 0.05D)));
+        setAttribute(giant, Attributes.MOVEMENT_SPEED,
+                (0.16D + Math.min(0.05D, wave * 0.0005D))
+                        * (1.0D + Math.min(0.20D, postCenturyTier * 0.015D)));
+        setAttribute(giant, Attributes.ARMOR, 10.0D + Math.min(16.0D, wave * 0.18D)
+                + Math.min(8.0D, postCenturyTier * 0.5D));
+        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, 3.0D + Math.min(7.0D, wave * 0.08D)
+                + Math.min(4.0D, postCenturyTier * 0.3D));
         setAttribute(giant, Attributes.KNOCKBACK_RESISTANCE, 0.85D);
         setAttribute(giant, Attributes.FOLLOW_RANGE, 64.0D);
         giant.setHealth((float) maxHealth);
@@ -414,12 +423,18 @@ public final class HordeManager {
         skeleton.setCustomNameVisible(true);
         skeleton.setPersistenceRequired();
 
-        double maxHealth = wither ? Math.min(110.0D, 35.0D + night * 0.75D)
+        double postCenturyTier = Math.max(0.0D, (night - 100) / 20.0D);
+        double lateHealthMultiplier = 1.0D + Math.min(1.5D, postCenturyTier * 0.08D);
+        double lateDamageMultiplier = 1.0D + Math.min(0.75D, postCenturyTier * 0.05D);
+        double maxHealth = (wither ? Math.min(110.0D, 35.0D + night * 0.75D)
                 : stray ? Math.min(75.0D, 26.0D + night * 0.42D)
-                : Math.min(60.0D, 22.0D + night * 0.30D);
+                : Math.min(60.0D, 22.0D + night * 0.30D)) * lateHealthMultiplier;
         setAttribute(skeleton, Attributes.MAX_HEALTH, maxHealth);
-        setAttribute(skeleton, Attributes.ATTACK_DAMAGE, wither ? 8.0D + night * 0.12D : 2.5D + night * 0.08D);
-        setAttribute(skeleton, Attributes.MOVEMENT_SPEED, 0.25D + Math.min(0.12D, night * 0.0012D));
+        setAttribute(skeleton, Attributes.ATTACK_DAMAGE,
+                (wither ? 8.0D + night * 0.12D : 2.5D + night * 0.08D) * lateDamageMultiplier);
+        setAttribute(skeleton, Attributes.MOVEMENT_SPEED,
+                (0.25D + Math.min(0.12D, night * 0.0012D))
+                        * (1.0D + Math.min(0.20D, postCenturyTier * 0.015D)));
         skeleton.setHealth((float) maxHealth);
 
         Item weapon = wither ? (night >= 60 ? Items.NETHERITE_SWORD : Items.IRON_SWORD) : Items.BOW;
@@ -461,28 +476,34 @@ public final class HordeManager {
         giant.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
                 random.nextFloat() * 360.0F, 0.0F);
         boolean finalBoss = wave >= 100;
+        double postCenturyTier = Math.max(0.0D, (wave - 100) / 20.0D);
         giant.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
         giant.getPersistentData().putBoolean(HordeZombieLogic.GIANT_TAG, true);
         giant.getPersistentData().putBoolean(HordeZombieLogic.FINAL_BOSS_TAG, finalBoss);
         giant.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, wave);
-        giant.setCustomName(Component.literal(finalBoss ? "КОЛОСС ОРДЫ"
+        String bossName = wave >= 180 ? "ПРАЙМ-КОЛОСС"
+                : wave >= 160 ? "АРХОНТ РОЯ"
+                : wave >= 140 ? "УЛЬЕВОЙ КОЛОСС"
+                : wave >= 120 ? "ТИТАН РОЯ"
+                : finalBoss ? "КОЛОСС ОРДЫ"
                 : wave >= 80 ? "Громила-предвестник"
                 : wave >= 60 ? "Осадный разрушитель"
                 : wave >= 40 ? "Бронированный гигант"
-                : "ГРОМИЛА-ТАНК"));
+                : "ГРОМИЛА-ТАНК";
+        giant.setCustomName(Component.literal(bossName));
         giant.setCustomNameVisible(true);
         giant.setPersistenceRequired();
         giant.setCanPickUpLoot(false);
 
-        double maxHealth = finalBoss ? 2400.0D : 280.0D + wave * 7.0D;
-        double attackDamage = finalBoss ? 48.0D : 17.0D + wave * 0.38D;
-        double movementSpeed = finalBoss ? 0.31D : 0.17D + wave * 0.0007D;
-        double armorValue = finalBoss ? 28.0D : 12.0D + wave * 0.18D;
+        double maxHealth = finalBoss ? 2400.0D + postCenturyTier * 400.0D : 280.0D + wave * 7.0D;
+        double attackDamage = finalBoss ? 48.0D + postCenturyTier * 3.0D : 17.0D + wave * 0.38D;
+        double movementSpeed = finalBoss ? Math.min(0.42D, 0.31D + postCenturyTier * 0.012D) : 0.17D + wave * 0.0007D;
+        double armorValue = finalBoss ? Math.min(40.0D, 28.0D + postCenturyTier * 1.5D) : 12.0D + wave * 0.18D;
         setAttribute(giant, Attributes.MAX_HEALTH, maxHealth);
         setAttribute(giant, Attributes.ATTACK_DAMAGE, attackDamage);
         setAttribute(giant, Attributes.MOVEMENT_SPEED, movementSpeed);
         setAttribute(giant, Attributes.ARMOR, armorValue);
-        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, finalBoss ? 12.0D : 4.0D + wave * 0.06D);
+        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, finalBoss ? Math.min(20.0D, 12.0D + postCenturyTier) : 4.0D + wave * 0.06D);
         setAttribute(giant, Attributes.KNOCKBACK_RESISTANCE, 1.0D);
         setAttribute(giant, Attributes.FOLLOW_RANGE, 80.0D);
         giant.setHealth((float) maxHealth);
@@ -501,7 +522,7 @@ public final class HordeManager {
 
         data.setLastGiantWaveSpawned(wave);
         String warning = finalBoss
-                ? "[Zombie Napliv] ФИНАЛЬНЫЙ БОСС! КОЛОСС ОРДЫ ВЫШЕЛ НА ОХОТУ!"
+                ? "[Zombie Napliv] ФИНАЛЬНЫЙ БОСС! " + bossName + " ВЫШЕЛ НА ОХОТУ!"
                 : "[Zombie Napliv] ОПАСНОСТЬ! Появился огромный " + giant.getCustomName().getString() + ".";
         for (ServerPlayer player : level.players()) {
             player.sendSystemMessage(Component.literal(warning));
@@ -577,6 +598,10 @@ public final class HordeManager {
 
         double difficultySpeed = difficulty.equals("hard") ? 1.10D : difficulty.equals("easy") ? 0.92D : 1.0D;
         double difficultyDamage = difficulty.equals("hard") ? 1.20D : difficulty.equals("easy") ? 0.85D : 1.0D;
+        double postCenturyTier = Math.max(0.0D, (night - 100) / 20.0D);
+        double lateHealthMultiplier = 1.0D + Math.min(1.5D, postCenturyTier * 0.08D);
+        double lateDamageMultiplier = 1.0D + Math.min(0.75D, postCenturyTier * 0.05D);
+        double lateSpeedMultiplier = 1.0D + Math.min(0.20D, postCenturyTier * 0.015D);
 
         // Existing variants keep their established chances and unlock nights.
         boolean leader = night >= 12 && random.nextFloat() < Math.min(0.045F, 0.010F + (night - 12) * 0.0025F);
@@ -620,6 +645,9 @@ public final class HordeManager {
         // Cadavers are slow, durable infected whose death releases a short-range toxic cloud.
         boolean cadaver = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
                 && !shadow && !flyer && !berserker && night >= 12 && random.nextFloat() < 0.045F;
+        boolean plague = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && !shadow && !flyer && !berserker && !cadaver && night >= 24
+                && random.nextFloat() < Math.min(0.10F, 0.045F + (night - 24) * 0.0007F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
@@ -642,6 +670,7 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.FLYER_TAG, flyer);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BERSERKER_TAG, berserker);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.CADAVER_TAG, cadaver);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.PLAGUE_TAG, plague);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -649,8 +678,8 @@ public final class HordeManager {
             double roleSpeed = runner ? 1.42D : hunter ? 1.55D : shadow ? 1.42D
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
-                    : tank ? 0.48D : cadaver ? 0.62D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
-            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
+                    : tank ? 0.48D : cadaver ? 0.62D : plague ? 0.84D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
+            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed * lateSpeedMultiplier);
         }
 
         AttributeInstance followRange = zombie.getAttribute(Attributes.FOLLOW_RANGE);
@@ -664,14 +693,15 @@ public final class HordeManager {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
             double roleDamage = leader ? 1.45D : tank ? 1.82D : berserker ? 1.60D
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
-                    : cadaver ? 1.12D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
+                    : cadaver ? 1.12D : plague ? 1.18D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
-            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
+            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage * lateDamageMultiplier);
         }
 
         double maxHealth = leader ? 76.0D
                 : tank ? Math.min(280.0D, 100.0D + night * 2.2D)
                 : cadaver ? Math.min(115.0D, 58.0D + night * 0.9D)
+                : plague ? Math.min(120.0D, 50.0D + night * 0.9D)
                 : shield ? 52.0D : berserker ? 46.0D
                 : heavy ? 70.0D + Math.min(80.0D, night * 0.9D) : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
                 : medic ? 30.0D : acid ? 30.0D : leaper ? 30.0D : flyer ? 26.0D
@@ -689,7 +719,9 @@ public final class HordeManager {
                 : shield ? Math.min(60.0D, maxHealth)
                 : berserker ? Math.min(54.0D, maxHealth)
                 : cadaver ? Math.min(115.0D, maxHealth)
+                : plague ? Math.min(120.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
+        maxHealth *= lateHealthMultiplier;
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
@@ -718,7 +750,7 @@ public final class HordeManager {
             zombie.setCustomNameVisible(true);
             equipArmor(zombie, night, elite, random);
         } else {
-            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer && !cadaver) {
+            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer && !cadaver && !plague) {
                 equipArmor(zombie, night, elite, random);
             }
             if (heavy) {
@@ -753,9 +785,11 @@ public final class HordeManager {
                 zombie.setCustomName(Component.literal("Берсерк"));
             } else if (cadaver) {
                 zombie.setCustomName(Component.literal("Кадавр"));
+            } else if (plague) {
+                zombie.setCustomName(Component.literal("Чумной носитель"));
             }
             if (heavy || runner || breacher || bomber || screamer || spitter
-                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver) {
+                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver || plague) {
                 zombie.setCustomNameVisible(true);
             }
         }
@@ -778,6 +812,9 @@ public final class HordeManager {
         } else if (cadaver) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ROTTEN_FLESH));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (plague) {
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.FERMENTED_SPIDER_EYE));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         }
 
         AttributeInstance armor = zombie.getAttribute(Attributes.ARMOR);
@@ -795,7 +832,7 @@ public final class HordeManager {
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
         boolean special = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
-                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver;
+                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver || plague;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
             zombie.getPersistentData().putBoolean(HordeZombieLogic.SMALL_TAG, true);
