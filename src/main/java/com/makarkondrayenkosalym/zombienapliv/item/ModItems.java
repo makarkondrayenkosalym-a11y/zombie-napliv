@@ -3,6 +3,7 @@ package com.makarkondrayenkosalym.zombienapliv.item;
 import com.makarkondrayenkosalym.zombienapliv.ZombieNapliv;
 import com.makarkondrayenkosalym.zombienapliv.logic.SurvivorPerks;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -10,6 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
@@ -36,6 +39,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.List;
 
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
@@ -77,6 +82,10 @@ public final class ModItems {
     public static final RegistryObject<Item> PHOENIX_MEDKIT =
             ITEMS.register("phoenix_medkit", () -> new PhoenixMedkitItem(new Item.Properties().stacksTo(1)));
 
+    // Reusable tactical scanner: outlines hostile mobs through walls for 10 seconds.
+    public static final RegistryObject<Item> SCOUT_GOGGLES =
+            ITEMS.register("scout_goggles", () -> new ScoutGogglesItem(new Item.Properties().stacksTo(1)));
+
     // A hand-built vanilla-textured melee weapon with a reliable knockback hit.
     public static final RegistryObject<Item> BASEBALL_BAT =
             ITEMS.register("baseball_bat", () -> new SwordItem(
@@ -111,6 +120,7 @@ public final class ModItems {
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FIELD_MEDKIT);
             event.accept(PHOENIX_MEDKIT);
+            event.accept(SCOUT_GOGGLES);
         }
     }
 
@@ -170,6 +180,68 @@ public final class ModItems {
                 }
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+    }
+
+    private static final class ScoutGogglesItem extends Item {
+        private static final double SCAN_RADIUS = 48.0D;
+        private static final double SCAN_RADIUS_SQR = SCAN_RADIUS * SCAN_RADIUS;
+        private static final int GLOW_DURATION_TICKS = 200; // 10 seconds
+        private static final int COOLDOWN_TICKS = 600; // 30 seconds
+
+        private ScoutGogglesItem(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (player.getCooldowns().isOnCooldown(this)) {
+                return InteractionResultHolder.fail(stack);
+            }
+
+            // Client predicts the use animation; the server performs the scan
+            // and applies the synced vanilla Glowing effect to every target.
+            if (level.isClientSide) {
+                return InteractionResultHolder.sidedSuccess(stack, true);
+            }
+
+            AABB scanArea = player.getBoundingBox().inflate(SCAN_RADIUS, 24.0D, SCAN_RADIUS);
+            List<LivingEntity> threats = level.getEntitiesOfClass(LivingEntity.class, scanArea,
+                    entity -> entity instanceof Enemy && entity.isAlive()
+                            && player.distanceToSqr(entity) <= SCAN_RADIUS_SQR);
+            if (threats.isEmpty()) {
+                player.displayClientMessage(Component.translatable(
+                        "item.zombie_napliv.scout_goggles.scan.none"), true);
+                return InteractionResultHolder.fail(stack);
+            }
+
+            int highlighted = 0;
+            for (LivingEntity threat : threats) {
+                threat.addEffect(new MobEffectInstance(
+                        MobEffects.GLOWING, GLOW_DURATION_TICKS, 0, false, false, false));
+                highlighted++;
+            }
+
+            // The scanner is reusable: it has a cooldown instead of consuming
+            // itself. No durability is spent, and it never damages or slows mobs.
+            player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+            level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 1.0F, 0.72F);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        player.getX(), player.getY() + 1.0D, player.getZ(),
+                        22, 0.7D, 0.55D, 0.7D, 0.035D);
+            }
+            player.displayClientMessage(Component.translatable(
+                    "item.zombie_napliv.scout_goggles.scan.success", highlighted), true);
+            return InteractionResultHolder.sidedSuccess(stack, false);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable("item.zombie_napliv.scout_goggles.tooltip.range"));
+            tooltip.add(Component.translatable("item.zombie_napliv.scout_goggles.tooltip.cooldown"));
         }
     }
 

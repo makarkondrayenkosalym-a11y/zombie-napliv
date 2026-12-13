@@ -62,6 +62,8 @@ public final class SupplyExchange {
             single(350, () -> new ItemStack(ModItems.RIOT_SHIELD.get()), "350 коинов → усиленный щит бойца"),
             single(850, () -> new ItemStack(ModItems.CHAINSAW.get()), "850 коинов → бензопила (держи ПКМ, чтобы включить цепь)"),
             single(75, () -> new ItemStack(ModItems.FIELD_MEDKIT.get()), "75 коинов → полевая аптечка"),
+            new Offer(250, () -> List.of(new ItemStack(ModItems.SCOUT_GOGGLES.get())),
+                    "250 коинов → очки разведчика (подсветка всех враждебных мобов в радиусе 48 блоков на 10 секунд; перезарядка 30 секунд)", 5),
             single(100, () -> new ItemStack(ModItems.BASEBALL_BAT.get()), "100 коинов → бейсбольная бита (отбрасывает заражённых)"),
             single(200, () -> new ItemStack(ModItems.MACHETE.get()), "200 коинов → мачете (тонкий быстрый клинок)"),
             new Offer(950, () -> List.of(new ItemStack(ModItems.SLEDGEHAMMER.get())),

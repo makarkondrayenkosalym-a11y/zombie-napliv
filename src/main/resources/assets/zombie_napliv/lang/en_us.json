@@ -11,5 +11,10 @@
   "key.categories.zombie_napliv": "Zombie Napliv",
   "item.zombie_napliv.machete": "Machete",
   "item.zombie_napliv.sledgehammer": "Sledgehammer",
-  "item.zombie_napliv.phoenix_medkit": "Phoenix Medkit"
+  "item.zombie_napliv.phoenix_medkit": "Phoenix Medkit",
+  "item.zombie_napliv.scout_goggles": "Scout Goggles",
+  "item.zombie_napliv.scout_goggles.tooltip.range": "Right-click: highlight hostile mobs within 48 blocks for 10 seconds.",
+  "item.zombie_napliv.scout_goggles.tooltip.cooldown": "Cooldown: 30 seconds. Reusable item.",
+  "item.zombie_napliv.scout_goggles.scan.none": "Scan complete: no threats within 48 blocks.",
+  "item.zombie_napliv.scout_goggles.scan.success": "SCOUT SCAN: %s threats highlighted (10 seconds)."
 }
