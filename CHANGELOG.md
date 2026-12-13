@@ -13,7 +13,7 @@
 - Cadavers award a higher bounty than ordinary infected; the cloud applies brief Poison only to nearby players and is telegraphed with particles and sound.
 - Fixed a role-classification edge case: Runners and Breachers no longer randomly inherit the baby-zombie variant, preserving their intended movement and siege behavior.
 - Preserved the existing network protocol, SavedData schema, shop category IDs and optional TaCZ integration.
-- CI compilation/reobfuscation and all in-game tests are pending for this update; see QA_0.4.1.md.
+- CI Java 17 compilation, Forge reobfuscation and artifact upload passed for the 0.4.1 code head. In-game tests remain pending; see QA_0.4.1.md.
 
 ## 0.4.0 — Survivor equipment
 
