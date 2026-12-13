@@ -1,3 +1,24 @@
+# Session handoff — Zombie Napliv 0.6.0 Siege and Survivor Arsenal
+
+## Current 0.6.0 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv
+- Branch: feature/0.6.0-siege-and-survivor-arsenal, based on feature/0.5.0-survivor-progression at 09ec611461727ed497326621956361ebcbf7b096.
+- Version: 0.6.0; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; protocol remains 5.
+- Added five late-game perks: Tactical Sprint (60), Combat Reflex (75), Blood Harvest (90), Field Surgeon (100), War Profiteer (125). Server validates unlock wave, one-time ownership and coin payment; flags/cooldowns copy on death and persist in player NBT.
+- Field Surgeon stacks with Field Medic for +7 HP total and reduces medkit cooldown to 3 seconds. Scavenger and War Profiteer add +20 percentage points each, for +40% when both are owned.
+- Added rare vanilla Ravager Siege Beast from wave 60 with Horde/Siege tags, custom stats/name and bounty; it counts toward the existing 48-mob cluster cap and scales beyond 100.
+- Added vanilla-textured 3D Machete, iron-and-stick recipe, 320-coin equipment offer, creative tab registration and RU/EN names.
+- Fixed initial automatic horde spawn strength to use uncapped world wave; manual override still stays within 1–100.
+- Existing protocol 5, SavedData schema, coin key, previous item IDs and shop category IDs are unchanged.
+- See QA_0.6.0.md for the full checklist.
+
+## Validation status
+- GitHub Actions build and artifact: pending for this branch.
+- Runtime testing in Minecraft: pending. Specifically test perk cooldowns, Ravager AI/spawn rate, model transforms, wave 100+ stats, multiplayer, dedicated server, TaCZ and Village Reputation combinations.
+- Do not claim runtime validation from CI alone. Main is untouched; PR should target feature/0.5.0-survivor-progression.
+
+---
+
 # Session handoff — Zombie Napliv 0.5.0 Survivor Progression
 
 ## Current 0.5.0 update
