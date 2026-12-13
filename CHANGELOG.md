@@ -9,7 +9,7 @@
 - Increased late-wave ranged infected and skeleton frequency, improved bow/crossbow damage, made TaCZ gunners actively prioritize visible players, and guaranteed 2–6 armed zombie shooters per large horde from wave 50. Increased the live mob cap from 48 to 60 and reinforcement group cap from 10 to 12.
 - Extended manual horde strength from 100 to 300 in the Horde Hub, commands and saved data. Added a separate manual horde-size field (1–60; 0 = automatic).
 - Improved shop descriptions to wrap over multiple lines, added new item translations/models/recipes, and retained existing item IDs, coin data, shop category IDs and network protocol 5.
-- CI build/reobfuscation and artifact packaging: pending. Runtime combat, TaCZ behavior, UI layout and balance checks remain required; see QA_0.8.0.md.
+- GitHub Actions run #237 passed Java 17 compilation, Forge reobfuscation and JAR packaging. Runtime combat, TaCZ behavior, UI layout and balance checks remain required; see QA_0.8.0.md.
 
 ## 0.7.0 — Wave rewards and veteran progression
 
