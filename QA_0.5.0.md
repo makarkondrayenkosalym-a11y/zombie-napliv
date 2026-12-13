@@ -23,11 +23,13 @@
 - [ ] Baseball Bat has the intended damage, 420 durability, knockback, particles and sound; no excessive knockback loop.
 - [ ] Crafting recipe works and item name is correct in Russian and English.
 - [ ] Plague Carrier begins appearing at wave 24, is not converted into a baby zombie, and has the correct name/hand item.
-- [ ] Plague Carrier applies Hunger and Weakness only on player hits, with a 8-second per-zombie cooldown.
+- [ ] Plague Carrier applies Hunger and Weakness only on player hits, with an 8-second per-zombie cooldown.
+- [ ] Plague Carrier has its own sickly skin tint and visible green particle warning; other zombie textures remain unchanged.
 - [ ] Plague Carrier bounty is paid once.
 - [ ] Automatic, fallback and manual horde spawn paths all pass the real current wave to mob configuration.
 - [ ] Wave 100 Colossus remains at 2,400 HP.
 - [ ] Waves 120/140/160/180 spawn their distinct post-century boss names and increasing stats; no duplicate boss per milestone.
+- [ ] Horde Hub shows the Plague Carrier at wave 24 and post-century bosses at 120/140/160/180; next-unlock text remains correctly ordered.
 - [ ] Confirm horde cap still bounds active horde mobs and reinforcement pacing remains stable.
 
 ## Regression and compatibility
