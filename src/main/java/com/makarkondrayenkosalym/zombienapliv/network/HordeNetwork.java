@@ -178,8 +178,8 @@ public final class HordeNetwork {
                     }
                     case 8 -> data.resetPowerOverride();
                     case 9 -> {
-                        if (message.value < 0 || message.value > 300) {
-                            sender.sendSystemMessage(Component.literal("Число зомби должно быть от 0 до 300 (0 — авто)."));
+                        if (message.value < 0 || message.value > 60) {
+                            sender.sendSystemMessage(Component.literal("Число зомби должно быть от 0 до 60 (0 — авто)."));
                             return;
                         }
                         data.setSizeOverride(message.value);
