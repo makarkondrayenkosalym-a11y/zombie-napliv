@@ -6,7 +6,7 @@
 - Intended PR target: feature/0.6.0-siege-and-survivor-arsenal. Do not merge to main unless explicitly requested.
 - Version: 0.7.0; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol remains 5.
 - Added once-per-night completion reward: actual world wave × 10 coins per online non-spectator player. Reward is saved, sleep-safe and not affected by kill-bounty perks.
-- Added persisted SavedData marker for the last wave rewarded; old worlds load with marker 0.
+- Added persisted SavedData marker for the last wave rewarded; old worlds initialize it to their current wave to prevent retroactive payouts.
 - Rebalanced perk costs and gates. Gates now use actual world progression rather than manual 1–100 horde strength.
 - Added Assault Training (+15% damage to Horde-tagged mobs), Veteran Heart (+4 maximum health with a stable attribute UUID) and Veteran Armor (additional 8% damage reduction; vest + armor = 18%).
 - Repriced armor sets, high-tier machine guns/heavy weapons, repeat medkits and TaCZ ammunition; cheap attachments remain unchanged.
