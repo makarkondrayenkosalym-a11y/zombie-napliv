@@ -778,7 +778,7 @@ public final class HordeManager {
         boolean anotherExistingRole = oldSpecial || leaper || frost || acid || medic || shield || pyro
                 || electric || shadow || flyer || berserker || cadaver || plague || shockwave;
         int extraMutantIndex = -1;
-        float extraMutantChance = Math.min(0.27F, 0.14F + Math.max(0, night - 20) * 0.0015F);
+        float extraMutantChance = Math.min(0.20F, 0.07F + Math.max(0, night - 20) * 0.0017F);
         if (!anotherExistingRole && night >= 20 && random.nextFloat() < extraMutantChance) {
             int unlockedMutants = Math.min(HordeZombieLogic.EXTRA_MUTANT_COUNT,
                     1 + Math.max(0, night - 20) / 4);
