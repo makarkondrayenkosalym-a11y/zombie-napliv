@@ -193,12 +193,18 @@ public final class HordeHubScreen extends Screen {
     }
 
     private String nextUnlockText() {
+        int nextLevel = Integer.MAX_VALUE;
+        int nextIndex = -1;
         for (int i = 0; i < UNLOCK_LEVELS.length; i++) {
-            if (effectivePowerLevel < UNLOCK_LEVELS[i]) {
-                return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
+            if (UNLOCK_LEVELS[i] > effectivePowerLevel && UNLOCK_LEVELS[i] < nextLevel) {
+                nextLevel = UNLOCK_LEVELS[i];
+                nextIndex = i;
             }
         }
-        return "Все 58 классов и боссов уже открыты.";
+        if (nextIndex < 0) {
+            return "Все 58 классов и боссов уже открыты.";
+        }
+        return "Следующее открытие: " + VARIANTS[nextIndex] + " — сила " + nextLevel + ".";
     }
 
     @Override
