@@ -31,6 +31,7 @@
 - [ ] Perk unlocks follow effective horde strength (automatic wave or manual override), not only the saved world-night counter.
 - [ ] Wave 100 Colossus remains at 2,400 HP.
 - [ ] Waves 120/140/160/180 spawn their distinct post-century boss names and increasing stats; no duplicate boss per milestone.
+- [ ] Ordinary zombies, Plague Carriers, giant brutes and skeletons become progressively tougher after wave 100; skeleton and Wither Skeleton share rises without eliminating normal zombies.
 - [ ] Horde Hub shows the Plague Carrier at wave 24 and post-century bosses at 120/140/160/180; next-unlock text remains correctly ordered.
 - [ ] Confirm horde cap still bounds active horde mobs and reinforcement pacing remains stable.
 
