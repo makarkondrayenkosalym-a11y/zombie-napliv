@@ -16,7 +16,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.lang.reflect.Method;
 import java.util.function.Supplier;
 import java.util.Comparator;
-import java.util.List;
 
 /**
  * Optional TaCZ integration for horde gunners.
@@ -35,6 +34,59 @@ public final class TaczMobWeaponLogic {
     private static final String OPERATOR_API = "com.tacz.guns.api.entity.IGunOperator";
     private static final String FIRE_MODE_API = "com.tacz.guns.api.item.gun.FireMode";
 
+    private record Api(
+            ClassLoader loader,
+            Class<?> gunApi,
+            Class<?> operatorApi,
+            Class<?> fireModeApi,
+            Method setGunId,
+            Method setFireMode,
+            Method setCurrentAmmoCount,
+            Method setBulletInBarrel,
+            Method setDummyAmmoAmount,
+            Method setHeatAmount,
+            Method fromLivingEntity,
+            Method draw,
+            Method shoot,
+            Method bolt
+    ) {
+    }
+
+    private static volatile Api cachedApi;
+
+    /** Lazily resolve TaCZ's optional API and cache method handles per class loader. */
+    private static Api apiFor(ClassLoader loader) throws ReflectiveOperationException {
+        Api cached = cachedApi;
+        if (cached != null && cached.loader() == loader) {
+            return cached;
+        }
+        synchronized (TaczMobWeaponLogic.class) {
+            cached = cachedApi;
+            if (cached != null && cached.loader() == loader) {
+                return cached;
+            }
+
+            Class<?> gunApi = Class.forName(GUN_API, false, loader);
+            Class<?> operatorApi = Class.forName(OPERATOR_API, false, loader);
+            Class<?> fireModeApi = Class.forName(FIRE_MODE_API, false, loader);
+            Api resolved = new Api(
+                    loader, gunApi, operatorApi, fireModeApi,
+                    gunApi.getMethod("setGunId", ItemStack.class, ResourceLocation.class),
+                    gunApi.getMethod("setFireMode", ItemStack.class, fireModeApi),
+                    gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class),
+                    gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class),
+                    gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class),
+                    gunApi.getMethod("setHeatAmount", ItemStack.class, float.class),
+                    operatorApi.getMethod("fromLivingEntity", LivingEntity.class),
+                    operatorApi.getMethod("draw", Supplier.class),
+                    operatorApi.getMethod("shoot", Supplier.class, Supplier.class),
+                    operatorApi.getMethod("bolt")
+            );
+            cachedApi = resolved;
+            return resolved;
+        }
+    }
+
     private TaczMobWeaponLogic() {
     }
 
@@ -50,33 +102,24 @@ public final class TaczMobWeaponLogic {
         }
 
         try {
-            ClassLoader loader = gunItem.getClass().getClassLoader();
-            Class<?> gunApi = Class.forName(GUN_API, false, loader);
-            Class<?> fireModeApi = Class.forName(FIRE_MODE_API, false, loader);
-            Class<?> operatorApi = Class.forName(OPERATOR_API, false, loader);
-            if (!gunApi.isInstance(gunItem) || !operatorApi.isInstance(zombie)) {
+            Api api = apiFor(gunItem.getClass().getClassLoader());
+            if (!api.gunApi().isInstance(gunItem) || !api.operatorApi().isInstance(zombie)) {
                 return false;
             }
 
             ItemStack stack = new ItemStack(gunItem);
             ResourceLocation id = new ResourceLocation("tacz", gunId);
-            Object fireMode = Enum.valueOf((Class<? extends Enum>) fireModeApi.asSubclass(Enum.class),
+            Object fireMode = Enum.valueOf((Class<? extends Enum>) api.fireModeApi().asSubclass(Enum.class),
                     automatic ? "AUTO" : "SEMI");
 
-            gunApi.getMethod("setGunId", ItemStack.class, ResourceLocation.class)
-                    .invoke(gunItem, stack, id);
-            gunApi.getMethod("setFireMode", ItemStack.class, fireModeApi)
-                    .invoke(gunItem, stack, fireMode);
+            api.setGunId().invoke(gunItem, stack, id);
+            api.setFireMode().invoke(gunItem, stack, fireMode);
             int clipSize = magazineSizeFor(gunId, magazineSize);
-            gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class)
-                    .invoke(gunItem, stack, clipSize);
-            gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class)
-                    .invoke(gunItem, stack, true);
+            api.setCurrentAmmoCount().invoke(gunItem, stack, clipSize);
+            api.setBulletInBarrel().invoke(gunItem, stack, true);
             // Dummy ammo also supports inventory-fed TaCZ weapons used by mobs.
-            gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class)
-                    .invoke(gunItem, stack, Math.max(120, clipSize * 3));
-            gunApi.getMethod("setHeatAmount", ItemStack.class, float.class)
-                    .invoke(gunItem, stack, 0.0F);
+            api.setDummyAmmoAmount().invoke(gunItem, stack, Math.max(120, clipSize * 3));
+            api.setHeatAmount().invoke(gunItem, stack, 0.0F);
 
             zombie.setItemSlot(EquipmentSlot.MAINHAND, stack);
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
@@ -85,12 +128,10 @@ public final class TaczMobWeaponLogic {
             zombie.getPersistentData().putLong(NEXT_SHOT_KEY, 0L);
             zombie.getPersistentData().putInt(FAILED_SHOTS_KEY, 0);
 
-            Object operator = operatorApi.getMethod("fromLivingEntity", LivingEntity.class)
-                    .invoke(null, zombie);
+            Object operator = api.fromLivingEntity().invoke(null, zombie);
             // draw() initializes TaCZ's per-living-entity shooter state and
             // broadcasts the weapon draw to clients tracking this zombie.
-            operatorApi.getMethod("draw", Supplier.class)
-                    .invoke(operator, (Supplier<ItemStack>) zombie::getMainHandItem);
+            api.draw().invoke(operator, (Supplier<ItemStack>) zombie::getMainHandItem);
             return true;
         } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
             zombie.getPersistentData().putBoolean(GUNNER_TAG, false);
@@ -116,7 +157,7 @@ public final class TaczMobWeaponLogic {
 
         // Armed infected deliberately engage visible players, not only villagers.
         // This makes the late-game gunner roles readable and actually dangerous in combat.
-        if (zombie.tickCount % 10 == Math.floorMod(zombie.getId(), 10)) {
+        if (zombie.tickCount % 20 == Math.floorMod(zombie.getId(), 20)) {
             ServerPlayer visiblePlayer = level.getEntitiesOfClass(ServerPlayer.class,
                             zombie.getBoundingBox().inflate(32.0D),
                             player -> player.isAlive() && !player.isSpectator() && zombie.hasLineOfSight(player))
@@ -177,12 +218,9 @@ public final class TaczMobWeaponLogic {
         }
 
         try {
-            ClassLoader loader = zombie.getMainHandItem().getItem().getClass().getClassLoader();
-            Class<?> operatorApi = Class.forName(OPERATOR_API, false, loader);
-            Object operator = operatorApi.getMethod("fromLivingEntity", LivingEntity.class)
-                    .invoke(null, zombie);
-            Method shoot = operatorApi.getMethod("shoot", Supplier.class, Supplier.class);
-            Object result = shoot.invoke(operator, (Supplier<Float>) zombie::getXRot,
+            Api api = apiFor(zombie.getMainHandItem().getItem().getClass().getClassLoader());
+            Object operator = api.fromLivingEntity().invoke(null, zombie);
+            Object result = api.shoot().invoke(operator, (Supplier<Float>) zombie::getXRot,
                     (Supplier<Float>) zombie::getYRot);
             String resultName = result instanceof Enum<?> value ? value.name() : String.valueOf(result);
 
@@ -192,10 +230,10 @@ public final class TaczMobWeaponLogic {
                 zombie.getPersistentData().putInt(FAILED_SHOTS_KEY, 0);
                 zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 1L);
             } else if ("NO_AMMO".equals(resultName)) {
-                refillGun(zombie);
+                refillGun(zombie, api);
                 zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 12L);
             } else if ("NEED_BOLT".equals(resultName)) {
-                operatorApi.getMethod("bolt").invoke(operator);
+                api.bolt().invoke(operator);
                 zombie.getPersistentData().putLong(NEXT_SHOT_KEY, now + 8L);
             } else if ("UNKNOWN_FAIL".equals(resultName) || "NOT_DRAW".equals(resultName)
                     || "NOT_GUN".equals(resultName) || "ID_NOT_EXIST".equals(resultName)) {
@@ -253,16 +291,13 @@ public final class TaczMobWeaponLogic {
         };
     }
 
-    private static void refillGun(Zombie zombie) throws ReflectiveOperationException {
+    private static void refillGun(Zombie zombie, Api api) throws ReflectiveOperationException {
         ItemStack stack = zombie.getMainHandItem();
-        ClassLoader loader = stack.getItem().getClass().getClassLoader();
-        Class<?> gunApi = Class.forName(GUN_API, false, loader);
         Object gun = stack.getItem();
         int clipSize = magazineSizeFor(zombie.getPersistentData().getString(GUN_ID_KEY), 60);
-        gunApi.getMethod("setCurrentAmmoCount", ItemStack.class, int.class).invoke(gun, stack, clipSize);
-        gunApi.getMethod("setDummyAmmoAmount", ItemStack.class, int.class).invoke(gun, stack,
-                Math.max(120, clipSize * 3));
-        gunApi.getMethod("setBulletInBarrel", ItemStack.class, boolean.class).invoke(gun, stack, true);
+        api.setCurrentAmmoCount().invoke(gun, stack, clipSize);
+        api.setDummyAmmoAmount().invoke(gun, stack, Math.max(120, clipSize * 3));
+        api.setBulletInBarrel().invoke(gun, stack, true);
     }
 
     private static void fallbackToCrossbow(Zombie zombie) {

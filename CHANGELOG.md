@@ -1,3 +1,11 @@
+## 0.8.1 — Balance and long-session hardening
+
+- Audited 0.8.0 combat, economy and performance. Reduced Titan armor bonuses from +10 armor / +6 toughness to +2 armor / +1 toughness per piece (+8/+4 for the full set), retaining its late-game enchantments.
+- Added safe abandoned-horde cleanup: horde mobs in loaded chunks are removed only after five minutes without a nearby player (48-block radius) and without any living target. Active player fights and live village attacks are preserved. Cleanup checks are staggered.
+- Cached optional TaCZ API classes and Method handles per class loader, removing repeated reflective method lookups from the gunner firing/reload loop. Player retarget scans now run every 20 ticks per staggered gunner instead of every 10.
+- Kept TaCZ optional, retained the crossbow fallback, and preserved item registry IDs, coin data, saved wave progress and network protocol 5.
+- GitHub Actions run #246 passed Java 17 compilation, Forge reobfuscation and JAR packaging (artifact ID 16670979603). In-game combat feel, TaCZ runtime compatibility and long-session TPS still require testing; see QA_0.8.1.md and AUDIT_0.8.1.md.
+
 ## 0.8.0 — Endgame survival, armory and mutant abilities
 
 - Reworked survival payouts: waves 1–50 pay wave × 10; from wave 51 onward the payout is 500 + (wave − 50) × 20. Wave 100 now pays 1,500 coins; waves 1–100 yield 63,250 coins in survival rewards alone.

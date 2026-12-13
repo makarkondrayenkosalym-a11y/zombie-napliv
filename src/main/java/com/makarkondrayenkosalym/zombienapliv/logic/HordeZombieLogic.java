@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.monster.Zombie;
@@ -88,17 +89,27 @@ public final class HordeZombieLogic {
     private static final String PLAGUE_HIT_COOLDOWN = "ZombieNaplivPlagueHitCooldown";
     private static final String SHOCKWAVE_COOLDOWN = "ZombieNaplivShockwaveCooldown";
     private static final String SHOCKWAVE_WINDUP = "ZombieNaplivShockwaveWindup";
+    private static final String ABANDONED_SINCE = "ZombieNaplivAbandonedSince";
+    private static final int ABANDONED_CHECK_INTERVAL = 200;
+    private static final long ABANDONED_GRACE_TICKS = 6_000L;
 
 
     @SubscribeEvent
     public void onLivingTick(LivingEvent.LivingTickEvent event) {
-        if (!(event.getEntity() instanceof Zombie zombie)
-                || zombie.level().isClientSide
-                || !zombie.getPersistentData().getBoolean(HORDE_TAG)) {
+        if (event.getEntity().level().isClientSide
+                || !(event.getEntity() instanceof Mob mob)
+                || !(mob.level() instanceof ServerLevel level)
+                || !mob.getPersistentData().getBoolean(HORDE_TAG)) {
             return;
         }
 
-        if (!(zombie.level() instanceof ServerLevel level)) {
+        // Named skeletons and siege giants are persistence-required so an
+        // active attack can survive chunk transitions. Only truly abandoned
+        // horde mobs are forgotten; live targets and nearby fights are safe.
+        if (tickAbandonedCleanup(mob, level)) {
+            return;
+        }
+        if (!(mob instanceof Zombie zombie)) {
             return;
         }
 
@@ -146,6 +157,44 @@ public final class HordeZombieLogic {
         }
 
         tryBuildUpward(zombie, level);
+    }
+
+    /**
+     * Removes horde mobs left behind in loaded chunks after a fight moves on.
+     * Each mob performs the nearby-player query only once every 10 seconds;
+     * entity IDs stagger checks across ticks. A live target, including a
+     * villager being attacked, always protects the mob from cleanup.
+     */
+    private static boolean tickAbandonedCleanup(Mob mob, ServerLevel level) {
+        int phase = Math.floorMod(mob.getId(), ABANDONED_CHECK_INTERVAL);
+        if (Math.floorMod(mob.tickCount, ABANDONED_CHECK_INTERVAL) != phase) {
+            return false;
+        }
+
+        LivingEntity target = mob.getTarget();
+        boolean hasLiveTarget = target != null && target.isAlive() && target.level() == level;
+        boolean hasNearbyPlayer = !level.getEntitiesOfClass(ServerPlayer.class,
+                mob.getBoundingBox().inflate(48.0D, 32.0D, 48.0D),
+                player -> player.isAlive() && !player.isSpectator()).isEmpty();
+
+        if (hasLiveTarget || hasNearbyPlayer) {
+            mob.getPersistentData().remove(ABANDONED_SINCE);
+            return false;
+        }
+
+        long now = level.getGameTime();
+        if (!mob.getPersistentData().contains(ABANDONED_SINCE)) {
+            mob.getPersistentData().putLong(ABANDONED_SINCE, now);
+            return false;
+        }
+
+        long abandonedSince = mob.getPersistentData().getLong(ABANDONED_SINCE);
+        if (now < abandonedSince || now - abandonedSince < ABANDONED_GRACE_TICKS) {
+            return false;
+        }
+
+        mob.discard();
+        return true;
     }
 
     /** Returns true while this zombie is acting as a suicide bomber. */

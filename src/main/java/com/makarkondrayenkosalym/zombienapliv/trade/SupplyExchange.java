@@ -394,10 +394,10 @@ public final class SupplyExchange {
         UUID armorId = UUID.fromString(uuidSuffix);
         UUID toughnessId = UUID.nameUUIDFromBytes((uuidSuffix + "-toughness").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         stack.addAttributeModifier(Attributes.ARMOR,
-                new AttributeModifier(armorId, "Zombie Napliv Titan Armor", 10.0D,
+                new AttributeModifier(armorId, "Zombie Napliv Titan Armor", 2.0D,
                         AttributeModifier.Operation.ADDITION), slot);
         stack.addAttributeModifier(Attributes.ARMOR_TOUGHNESS,
-                new AttributeModifier(toughnessId, "Zombie Napliv Titan Toughness", 6.0D,
+                new AttributeModifier(toughnessId, "Zombie Napliv Titan Toughness", 1.0D,
                         AttributeModifier.Operation.ADDITION), slot);
         stack.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 4);
         stack.enchant(Enchantments.UNBREAKING, 3);
