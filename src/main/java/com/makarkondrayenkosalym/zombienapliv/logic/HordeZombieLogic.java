@@ -504,7 +504,7 @@ public final class HordeZombieLogic {
         for (ServerPlayer player : victims) {
             switch (kind) {
                 case 1 -> {
-                    player.hurt(level.damageSources().fireball(projectile, projectile.getOwner()), 4.0F);
+                    player.hurt(level.damageSources().magic(), 4.0F);
                     player.setSecondsOnFire(3);
                 }
                 case 2 -> {
@@ -517,7 +517,7 @@ public final class HordeZombieLogic {
                     player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
                 }
                 case 4 -> {
-                    player.hurt(level.damageSources().fireball(projectile, projectile.getOwner()), 6.0F);
+                    player.hurt(level.damageSources().magic(), 6.0F);
                     player.setSecondsOnFire(5);
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
                 }
@@ -1179,6 +1179,7 @@ public final class HordeZombieLogic {
         }
 
         boolean stone = isStoneTarget(obstructionState, zombie);
+        int night = zombie.getPersistentData().getInt(NIGHT_TAG);
         long packed = obstruction.asLong();
         if (zombie.getPersistentData().getLong(BREAK_TARGET) != packed) {
             zombie.getPersistentData().putLong(BREAK_TARGET, packed);
@@ -1202,7 +1203,6 @@ public final class HordeZombieLogic {
 
         int requiredTicks;
         if (stone) {
-            int night = zombie.getPersistentData().getInt(NIGHT_TAG);
             if (zombie.getPersistentData().getBoolean(BREACHER_TAG)) {
                 requiredTicks = Math.max(80, 160 - Math.max(0, night - 15) * 4);
             } else if (zombie.getPersistentData().getBoolean(TANK_TAG)
@@ -1213,7 +1213,6 @@ public final class HordeZombieLogic {
                 requiredTicks = Math.max(120, 360 - Math.max(0, night - 20) * 4);
             }
         } else {
-            int night = zombie.getPersistentData().getInt(NIGHT_TAG);
             int woodBase = obstructionState.is(BlockTags.LOGS) ? 105
                     : obstructionState.is(BlockTags.PLANKS) ? 78 : 92;
             // After wave 20 the horde becomes much better at coordinated
