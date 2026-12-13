@@ -204,7 +204,7 @@ public final class HordeManager {
             }
 
             int requested = Math.min(size, available);
-            int spawned = spawnHorde(level, center, powerLevel, requested);
+            int spawned = spawnHorde(level, center, night, requested);
 
             // If the village center has no usable terrain (for example, it is
             // boxed in by buildings), make a second attempt around the player.
@@ -247,7 +247,7 @@ public final class HordeManager {
         int size = calculateHordeSize(data, powerLevel);
         // Manual test spawns must not overwrite the saved automatic-wave
         // result; the night migration uses that value to detect old failed waves.
-        return spawnHorde(level, findVillageCenter(level, player), powerLevel, size);
+        return spawnHorde(level, findVillageCenter(level, player), night, size);
     }
 
     private static int calculateHordeSize(HordeSavedData data, int powerLevel) {
@@ -461,28 +461,34 @@ public final class HordeManager {
         giant.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
                 random.nextFloat() * 360.0F, 0.0F);
         boolean finalBoss = wave >= 100;
+        double postCenturyTier = Math.max(0.0D, (wave - 100) / 20.0D);
         giant.getPersistentData().putBoolean(HordeZombieLogic.HORDE_TAG, true);
         giant.getPersistentData().putBoolean(HordeZombieLogic.GIANT_TAG, true);
         giant.getPersistentData().putBoolean(HordeZombieLogic.FINAL_BOSS_TAG, finalBoss);
         giant.getPersistentData().putInt(HordeZombieLogic.NIGHT_TAG, wave);
-        giant.setCustomName(Component.literal(finalBoss ? "КОЛОСС ОРДЫ"
+        String bossName = wave >= 180 ? "ПРАЙМ-КОЛОСС"
+                : wave >= 160 ? "АРХОНТ РОЯ"
+                : wave >= 140 ? "УЛЬЕВОЙ КОЛОСС"
+                : wave >= 120 ? "ТИТАН РОЯ"
+                : finalBoss ? "КОЛОСС ОРДЫ"
                 : wave >= 80 ? "Громила-предвестник"
                 : wave >= 60 ? "Осадный разрушитель"
                 : wave >= 40 ? "Бронированный гигант"
-                : "ГРОМИЛА-ТАНК"));
+                : "ГРОМИЛА-ТАНК";
+        giant.setCustomName(Component.literal(bossName));
         giant.setCustomNameVisible(true);
         giant.setPersistenceRequired();
         giant.setCanPickUpLoot(false);
 
-        double maxHealth = finalBoss ? 2400.0D : 280.0D + wave * 7.0D;
-        double attackDamage = finalBoss ? 48.0D : 17.0D + wave * 0.38D;
-        double movementSpeed = finalBoss ? 0.31D : 0.17D + wave * 0.0007D;
-        double armorValue = finalBoss ? 28.0D : 12.0D + wave * 0.18D;
+        double maxHealth = finalBoss ? 2400.0D + postCenturyTier * 400.0D : 280.0D + wave * 7.0D;
+        double attackDamage = finalBoss ? 48.0D + postCenturyTier * 3.0D : 17.0D + wave * 0.38D;
+        double movementSpeed = finalBoss ? Math.min(0.42D, 0.31D + postCenturyTier * 0.012D) : 0.17D + wave * 0.0007D;
+        double armorValue = finalBoss ? Math.min(40.0D, 28.0D + postCenturyTier * 1.5D) : 12.0D + wave * 0.18D;
         setAttribute(giant, Attributes.MAX_HEALTH, maxHealth);
         setAttribute(giant, Attributes.ATTACK_DAMAGE, attackDamage);
         setAttribute(giant, Attributes.MOVEMENT_SPEED, movementSpeed);
         setAttribute(giant, Attributes.ARMOR, armorValue);
-        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, finalBoss ? 12.0D : 4.0D + wave * 0.06D);
+        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, finalBoss ? Math.min(20.0D, 12.0D + postCenturyTier) : 4.0D + wave * 0.06D);
         setAttribute(giant, Attributes.KNOCKBACK_RESISTANCE, 1.0D);
         setAttribute(giant, Attributes.FOLLOW_RANGE, 80.0D);
         giant.setHealth((float) maxHealth);
@@ -620,6 +626,9 @@ public final class HordeManager {
         // Cadavers are slow, durable infected whose death releases a short-range toxic cloud.
         boolean cadaver = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
                 && !shadow && !flyer && !berserker && night >= 12 && random.nextFloat() < 0.045F;
+        boolean plague = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && !shadow && !flyer && !berserker && !cadaver && night >= 24
+                && random.nextFloat() < Math.min(0.10F, 0.045F + (night - 24) * 0.0007F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
@@ -642,6 +651,7 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.FLYER_TAG, flyer);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BERSERKER_TAG, berserker);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.CADAVER_TAG, cadaver);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.PLAGUE_TAG, plague);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -649,7 +659,7 @@ public final class HordeManager {
             double roleSpeed = runner ? 1.42D : hunter ? 1.55D : shadow ? 1.42D
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
-                    : tank ? 0.48D : cadaver ? 0.62D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
+                    : tank ? 0.48D : cadaver ? 0.62D : plague ? 0.84D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
@@ -664,7 +674,7 @@ public final class HordeManager {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
             double roleDamage = leader ? 1.45D : tank ? 1.82D : berserker ? 1.60D
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
-                    : cadaver ? 1.12D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
+                    : cadaver ? 1.12D : plague ? 1.18D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
@@ -672,6 +682,7 @@ public final class HordeManager {
         double maxHealth = leader ? 76.0D
                 : tank ? Math.min(280.0D, 100.0D + night * 2.2D)
                 : cadaver ? Math.min(115.0D, 58.0D + night * 0.9D)
+                : plague ? Math.min(120.0D, 50.0D + night * 0.9D)
                 : shield ? 52.0D : berserker ? 46.0D
                 : heavy ? 70.0D + Math.min(80.0D, night * 0.9D) : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
                 : medic ? 30.0D : acid ? 30.0D : leaper ? 30.0D : flyer ? 26.0D
@@ -689,6 +700,7 @@ public final class HordeManager {
                 : shield ? Math.min(60.0D, maxHealth)
                 : berserker ? Math.min(54.0D, maxHealth)
                 : cadaver ? Math.min(115.0D, maxHealth)
+                : plague ? Math.min(120.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
@@ -718,7 +730,7 @@ public final class HordeManager {
             zombie.setCustomNameVisible(true);
             equipArmor(zombie, night, elite, random);
         } else {
-            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer && !cadaver) {
+            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer && !cadaver && !plague) {
                 equipArmor(zombie, night, elite, random);
             }
             if (heavy) {
@@ -753,9 +765,11 @@ public final class HordeManager {
                 zombie.setCustomName(Component.literal("Берсерк"));
             } else if (cadaver) {
                 zombie.setCustomName(Component.literal("Кадавр"));
+            } else if (plague) {
+                zombie.setCustomName(Component.literal("Чумной носитель"));
             }
             if (heavy || runner || breacher || bomber || screamer || spitter
-                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver) {
+                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver || plague) {
                 zombie.setCustomNameVisible(true);
             }
         }
@@ -777,6 +791,9 @@ public final class HordeManager {
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         } else if (cadaver) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ROTTEN_FLESH));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (plague) {
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.FERMENTED_SPIDER_EYE));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         }
 
