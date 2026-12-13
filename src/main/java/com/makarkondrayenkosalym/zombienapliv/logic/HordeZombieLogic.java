@@ -33,6 +33,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.List;
@@ -59,6 +60,7 @@ public final class HordeZombieLogic {
     public static final String SHADOW_TAG = "ZombieNaplivShadow";
     public static final String FLYER_TAG = "ZombieNaplivFlyer";
     public static final String BERSERKER_TAG = "ZombieNaplivBerserker";
+    public static final String CADAVER_TAG = "ZombieNaplivCadaver";
     public static final String SMALL_TAG = "ZombieNaplivSmall";
     public static final String SKELETON_TAG = "ZombieNaplivHordeSkeleton";
     public static final String GIANT_TAG = "ZombieNaplivGiant";
@@ -91,6 +93,13 @@ public final class HordeZombieLogic {
 
         if (!(zombie.level() instanceof ServerLevel level)) {
             return;
+        }
+
+        // A faint spore trail warns players that this infected will burst when killed.
+        if (zombie.getPersistentData().getBoolean(CADAVER_TAG) && zombie.tickCount % 30 == 0) {
+            level.sendParticles(ParticleTypes.WITCH,
+                    zombie.getX(), zombie.getY() + 0.7D, zombie.getZ(),
+                    3, 0.28D, 0.35D, 0.28D, 0.015D);
         }
 
         if (tickBomber(zombie, level)) {
@@ -427,6 +436,33 @@ public final class HordeZombieLogic {
                 zombie.getX(), zombie.getY() + 1.4D, zombie.getZ(), 8,
                 0.35D, 0.4D, 0.35D, 0.02D);
         zombie.getPersistentData().putInt(BERSERKER_COOLDOWN, 240);
+    }
+
+    /**
+     * Cadavers burst into a small toxic spore cloud when killed.
+     * The warning particles and short poison duration make the effect readable and avoid instant-kill traps.
+     */
+    @SubscribeEvent
+    public void onLivingDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Zombie cadaver)
+                || cadaver.level().isClientSide
+                || !cadaver.getPersistentData().getBoolean(CADAVER_TAG)
+                || !(cadaver.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        List<ServerPlayer> victims = level.getEntitiesOfClass(ServerPlayer.class,
+                cadaver.getBoundingBox().inflate(3.5D, 2.0D, 3.5D),
+                player -> player.isAlive() && !player.isSpectator());
+        for (ServerPlayer player : victims) {
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
+        }
+
+        level.sendParticles(ParticleTypes.WITCH,
+                cadaver.getX(), cadaver.getY() + 0.8D, cadaver.getZ(),
+                28, 1.0D, 0.55D, 1.0D, 0.06D);
+        level.playSound(null, cadaver.blockPosition(), SoundEvents.ZOMBIE_AMBIENT,
+                SoundSource.HOSTILE, 1.1F, 0.55F);
     }
 
     @SubscribeEvent

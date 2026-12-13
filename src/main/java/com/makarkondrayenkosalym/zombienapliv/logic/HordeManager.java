@@ -583,6 +583,9 @@ public final class HordeManager {
                 && !shadow && night >= 16 && random.nextFloat() < 0.05F;
         boolean berserker = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
                 && !shadow && !flyer && night >= 18 && random.nextFloat() < 0.05F;
+        // Cadavers are slow, durable infected whose death releases a short-range toxic cloud.
+        boolean cadaver = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && !shadow && !flyer && !berserker && night >= 12 && random.nextFloat() < 0.045F;
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
@@ -604,6 +607,7 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.SHADOW_TAG, shadow);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.FLYER_TAG, flyer);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BERSERKER_TAG, berserker);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.CADAVER_TAG, cadaver);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -611,7 +615,7 @@ public final class HordeManager {
             double roleSpeed = runner ? 1.42D : hunter ? 1.55D : shadow ? 1.42D
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
-                    : tank ? 0.48D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
+                    : tank ? 0.48D : cadaver ? 0.62D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
         }
 
@@ -626,13 +630,14 @@ public final class HordeManager {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
             double roleDamage = leader ? 1.45D : tank ? 1.82D : berserker ? 1.60D
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
-                    : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
+                    : cadaver ? 1.12D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
         }
 
         double maxHealth = leader ? 76.0D
                 : tank ? Math.min(280.0D, 100.0D + night * 2.2D)
+                : cadaver ? Math.min(115.0D, 58.0D + night * 0.9D)
                 : shield ? 52.0D : berserker ? 46.0D
                 : heavy ? 70.0D + Math.min(80.0D, night * 0.9D) : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
                 : medic ? 30.0D : acid ? 30.0D : leaper ? 30.0D : flyer ? 26.0D
@@ -649,6 +654,7 @@ public final class HordeManager {
                 : heavy ? Math.min(170.0D, maxHealth)
                 : shield ? Math.min(60.0D, maxHealth)
                 : berserker ? Math.min(54.0D, maxHealth)
+                : cadaver ? Math.min(115.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
@@ -678,7 +684,7 @@ public final class HordeManager {
             zombie.setCustomNameVisible(true);
             equipArmor(zombie, night, elite, random);
         } else {
-            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer) {
+            if (!runner && !bomber && !screamer && !spitter && !medic && !pyro && !shadow && !flyer && !cadaver) {
                 equipArmor(zombie, night, elite, random);
             }
             if (heavy) {
@@ -711,9 +717,11 @@ public final class HordeManager {
                 zombie.setCustomName(Component.literal("Летун-стрелок"));
             } else if (berserker) {
                 zombie.setCustomName(Component.literal("Берсерк"));
+            } else if (cadaver) {
+                zombie.setCustomName(Component.literal("Кадавр"));
             }
             if (heavy || runner || breacher || bomber || screamer || spitter
-                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker) {
+                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver) {
                 zombie.setCustomNameVisible(true);
             }
         }
@@ -733,6 +741,9 @@ public final class HordeManager {
         } else if (medic) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GHAST_TEAR));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (cadaver) {
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ROTTEN_FLESH));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         }
 
         AttributeInstance armor = zombie.getAttribute(Attributes.ARMOR);
@@ -742,12 +753,15 @@ public final class HordeManager {
             if (toughness != null) toughness.setBaseValue(3.0D);
             zombie.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
             zombie.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        } else if (cadaver) {
+            if (armor != null) armor.setBaseValue(6.0D);
+            if (toughness != null) toughness.setBaseValue(1.0D);
         }
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
-        boolean special = leader || tank || hunter || heavy || bomber || screamer || spitter
-                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker;
+        boolean special = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
+                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
             zombie.getPersistentData().putBoolean(HordeZombieLogic.SMALL_TAG, true);
