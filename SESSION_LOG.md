@@ -18,10 +18,16 @@
 - QA checklist: QA_0.8.0.md.
 
 ## Validation status
-- GitHub Actions build: pending.
+- GitHub Actions run #237 SUCCESS: Java 17 compile, Forge reobfuscation and JAR packaging passed.
+- Build run: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv/actions/runs/49101042869
+- Artifact ID: 16670980770, archive: `zombie-napliv-forge-1.20.1`.
+- Extracted JAR: `zombie_napliv-0.8.0.jar`, 179,345 bytes. Manifest Implementation-Version: 0.8.0.
+- JAR SHA-256: `4889ffb3e93613ee64030360285c87cebecae3cb07d3cc5b69c55f6003d69a6d`.
+- JAR inspected: ModItems, ChainsawItem, ChainsawCombatHandler, PhoenixMedkitItem, SledgehammerCombatHandler, CoinEconomy, HordeManager, HordeZombieLogic and SurvivorPerks classes are present; new item models and recipes are packaged.
+- Draft PR #10: https://github.com/makarkondrayenkosalym-a11y/zombie-napliv/pull/10; head `feature/0.8.0-endgame-armory-mutants` → base `feature/0.7.0-wave-rewards-veteran-perks`. PR is open and mergeable; not merged.
 - Runtime verification: not performed. Specifically test TaCZ ammo box behavior, shop transactions, armor attribute modifiers, chainsaw/sledgehammer combat, Shockwave Brute pathfinding/effects, potion trajectory, GUI at low resolutions, multiplayer and long-session TPS.
-- Test on a copy of the world first. CI cannot prove in-game balance.
-- No PR opened and no merge performed yet.
+- Test on a copy of the world first. CI proves compile/reobfuscation/packaging, not in-game balance.
+- Main and the 0.7.0 base branch remain untouched.
 
 ---
 
