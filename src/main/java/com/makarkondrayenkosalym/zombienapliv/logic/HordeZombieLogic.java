@@ -76,6 +76,13 @@ public final class HordeZombieLogic {
     public static final String SHOCKWAVE_TAG = "ZombieNaplivShockwave";
     public static final String MUTANT_INDEX_TAG = "ZombieNaplivExtraMutantIndex";
     public static final int EXTRA_MUTANT_COUNT = 20;
+    public static final String[] EXTRA_MUTANT_NAMES = {
+            "Станнер", "Ядовитый плевальщик", "Огненный плевальщик", "Шоковый плевальщик",
+            "Морозная тварь", "Электропрыгун", "Паутинник", "Кровосос", "Ослепитель",
+            "Дымовик", "Едкий коготь", "Чумной громила", "Сокрушитель щитов", "Сирена",
+            "Разломник", "Напалмовый плевальщик", "Кислотный мешок", "Дисруптор",
+            "Осадный подрывник", "Вой роя"
+    };
     private static final String MUTANT_COOLDOWN = "ZombieNaplivExtraMutantCooldown";
     private static final String MUTANT_PROJECTILE_KIND = "ZombieNaplivMutantProjectileKind";
 
@@ -185,7 +192,7 @@ public final class HordeZombieLogic {
         double x = zombie.getX();
         double y = zombie.getY() + 0.85D;
         double z = zombie.getZ();
-        int mutantIndex = data.getInt(MUTANT_INDEX_TAG);
+        int mutantIndex = data.contains(MUTANT_INDEX_TAG) ? data.getInt(MUTANT_INDEX_TAG) : -1;
         if (mutantIndex >= 0 && mutantIndex < EXTRA_MUTANT_COUNT) {
             switch (mutantIndex) {
                 case 0, 17 -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 4, 0.3D, 0.4D, 0.3D, 0.04D);
@@ -255,7 +262,8 @@ public final class HordeZombieLogic {
      * call Level.explode, so they cannot damage village blocks.
      */
     private static void tickExtraMutantAbilities(Zombie zombie, ServerLevel level) {
-        int id = zombie.getPersistentData().getInt(MUTANT_INDEX_TAG);
+        int id = zombie.getPersistentData().contains(MUTANT_INDEX_TAG)
+                ? zombie.getPersistentData().getInt(MUTANT_INDEX_TAG) : -1;
         if (id < 0 || id >= EXTRA_MUTANT_COUNT) return;
 
         int cooldown = zombie.getPersistentData().getInt(MUTANT_COOLDOWN);
@@ -335,7 +343,7 @@ public final class HordeZombieLogic {
                 buffNearbyHorde(zombie, level, MobEffects.MOVEMENT_SPEED, 0, 100, 8.0D);
                 level.sendParticles(ParticleTypes.NOTE, zombie.getX(), zombie.getY() + 1.4D, zombie.getZ(),
                         18, 0.5D, 0.5D, 0.5D, 0.12D);
-                zombie.playSound(SoundEvents.GOAT_HORN_SOUNDS.get(0).value(), 1.0F, 0.75F);
+                zombie.playSound(SoundEvents.RAVAGER_ROAR, 1.0F, 1.15F);
                 zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 240);
             }
             case 14 -> { // Rift Stalker.
@@ -988,6 +996,7 @@ public final class HordeZombieLogic {
     public void onExtraMutantDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof Zombie zombie) || zombie.level().isClientSide
                 || !(zombie.level() instanceof ServerLevel level)
+                || !zombie.getPersistentData().contains(MUTANT_INDEX_TAG)
                 || zombie.getPersistentData().getInt(MUTANT_INDEX_TAG) != 16) {
             return;
         }
@@ -1039,12 +1048,15 @@ public final class HordeZombieLogic {
                         event.getEntity().getZ(), 7, 0.3D, 0.42D, 0.3D, 0.025D);
             }
 
-            int mutantId = attacker.getPersistentData().getInt(MUTANT_INDEX_TAG);
+            int mutantId = attacker.getPersistentData().contains(MUTANT_INDEX_TAG)
+                    ? attacker.getPersistentData().getInt(MUTANT_INDEX_TAG) : -1;
             switch (mutantId) {
                 case 7 -> {
                     attacker.heal(3.0F);
-                    attacker.level().addParticle(ParticleTypes.HEART,
-                            attacker.getX(), attacker.getY() + 1.1D, attacker.getZ(), 0.0D, 0.08D, 0.0D);
+                    if (attacker.level() instanceof ServerLevel level) {
+                        level.sendParticles(ParticleTypes.HEART, attacker.getX(), attacker.getY() + 1.1D,
+                                attacker.getZ(), 3, 0.25D, 0.3D, 0.25D, 0.01D);
+                    }
                 }
                 case 8 -> event.getEntity().addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
                 case 10 -> {
