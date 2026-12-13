@@ -26,7 +26,9 @@
 - [ ] Plague Carrier applies Hunger and Weakness only on player hits, with an 8-second per-zombie cooldown.
 - [ ] Plague Carrier has its own sickly skin tint and visible green particle warning; other zombie textures remain unchanged.
 - [ ] Plague Carrier bounty is paid once.
-- [ ] Automatic, fallback and manual horde spawn paths all pass the real current wave to mob configuration.
+- [ ] Automatic mode scales beyond wave 100 in initial, fallback and reinforcement spawns.
+- [ ] Manual 1–100 strength override still changes mob stats and unlocks perks, but does not prematurely mark a world-night milestone boss as defeated.
+- [ ] Perk unlocks follow effective horde strength (automatic wave or manual override), not only the saved world-night counter.
 - [ ] Wave 100 Colossus remains at 2,400 HP.
 - [ ] Waves 120/140/160/180 spawn their distinct post-century boss names and increasing stats; no duplicate boss per milestone.
 - [ ] Horde Hub shows the Plague Carrier at wave 24 and post-century bosses at 120/140/160/180; next-unlock text remains correctly ordered.
