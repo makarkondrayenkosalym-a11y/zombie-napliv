@@ -94,6 +94,15 @@ public final class HordeSavedData extends SavedData {
     public int getEffectivePowerLevel() {
         return powerOverride > 0 ? powerOverride : Math.max(1, currentNight);
     }
+
+    /**
+     * Shop and perk unlocks follow the same level the horde is currently tuned to.
+     * In automatic mode this is the real progression night; an active manual
+     * strength override deliberately acts as the unlock tier too.
+     */
+    public int getEffectiveUnlockLevel() {
+        return powerOverride > 0 ? powerOverride : currentNight;
+    }
     public void setPowerOverride(int value) {
         powerOverride = Math.max(0, Math.min(300, value));
         setDirty();
