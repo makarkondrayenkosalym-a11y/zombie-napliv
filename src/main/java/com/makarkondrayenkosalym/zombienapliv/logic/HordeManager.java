@@ -412,7 +412,8 @@ public final class HordeManager {
 
     private static boolean canBecomeRangedGunner(Zombie zombie) {
         var data = zombie.getPersistentData();
-        return !data.contains(HordeZombieLogic.MUTANT_INDEX_TAG)
+        return (!data.contains(HordeZombieLogic.MUTANT_INDEX_TAG)
+                || data.getInt(HordeZombieLogic.MUTANT_INDEX_TAG) < 0)
                 && !data.getBoolean(HordeZombieLogic.BOMBER_TAG)
                 && !data.getBoolean(HordeZombieLogic.SPITTER_TAG)
                 && !data.getBoolean(HordeZombieLogic.FLYER_TAG)
@@ -777,7 +778,8 @@ public final class HordeManager {
         boolean anotherExistingRole = oldSpecial || leaper || frost || acid || medic || shield || pyro
                 || electric || shadow || flyer || berserker || cadaver || plague || shockwave;
         int extraMutantIndex = -1;
-        if (!anotherExistingRole && night >= 20 && random.nextFloat() < 0.34F) {
+        float extraMutantChance = Math.min(0.27F, 0.14F + Math.max(0, night - 20) * 0.0015F);
+        if (!anotherExistingRole && night >= 20 && random.nextFloat() < extraMutantChance) {
             int unlockedMutants = Math.min(HordeZombieLogic.EXTRA_MUTANT_COUNT,
                     1 + Math.max(0, night - 20) / 4);
             extraMutantIndex = random.nextInt(unlockedMutants);
