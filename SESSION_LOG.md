@@ -12,7 +12,7 @@
 - Tightened Cadaver poison to a true 3.5-block distance radius.
 - Protocol remains 5; SavedData schema, shop category IDs, item registry and optional TaCZ integration are unchanged.
 - Added `QA_0.4.2.md`; updated README, CHANGELOG and version metadata.
-- CI status for 0.4.2: pending latest branch head. Do not call release-ready until the build passes.
+- CI status for code head `f0b85df539c3fa2162999ca7f0c1d75d014b2d8c`: SUCCESS on PR run #49089764334; Java 17 compile, Forge reobfuscation and artifact upload all passed. Push run #49089685755 also passed build/reobfuscation and artifact upload. Artifact ID `16665394803`, name `zombie-napliv-forge-1.20.1`, JAR size 145,568 bytes, SHA-256 `00d890734ca09948d1a12198c56da7d564d13b6920749cdeea09598aff676d0f`. The JAR was downloaded and inspected; `HordeZombieTextureLayer.class`, HordeManager and HordeZombieLogic are present; manifest Implementation-Version is 0.4.2.
 - Runtime status: not tested in Minecraft. Texture rendering, multiplayer, AI responsiveness, population cap and TPS need in-game verification.
 
 ## Audit findings and remaining risks
@@ -25,7 +25,8 @@
 - CI cannot prove any of the above runtime behavior.
 
 ## Required next steps
-- [ ] Inspect latest GitHub Actions run for branch head.
+- [x] Inspect GitHub Actions run for code head and verify successful build/reobfuscation/artifact upload.
+- [x] Download the exact CI artifact, inspect JAR contents and verify the manifest reports version 0.4.2.
 - [ ] Fix any compile/resource errors before adding more content.
 - [ ] Confirm client-only texture class compiles and dedicated-server startup does not load it.
 - [ ] Test 4 visual variants in a real client; inspect F3+T reload and resource pack compatibility.
