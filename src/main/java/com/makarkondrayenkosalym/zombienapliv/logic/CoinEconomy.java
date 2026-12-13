@@ -65,9 +65,16 @@ public final class CoinEconomy {
         if (wave <= 0) {
             return;
         }
-        // Keep the agreed 10 coins per wave through wave 50, then accelerate
-        // the survival payout so late-game gear is realistically affordable.
-        long scaledReward = wave <= 50 ? (long) wave * 10L : 500L + (long) (wave - 50) * 20L;
+        // Keep the original early-game curve through wave 50. After that,
+        // add a quadratic component so each later night pays more than the one
+        // before it: the marginal increase itself grows with wave progression.
+        long scaledReward;
+        if (wave <= 50) {
+            scaledReward = (long) wave * 10L;
+        } else {
+            long afterFifty = (long) wave - 50L;
+            scaledReward = 500L + afterFifty * 20L + (afterFifty * afterFifty) / 5L;
+        }
         int reward = (int) Math.min(Integer.MAX_VALUE, scaledReward);
         int balance = addCoins(player, reward);
         AchievementHandler.awardCoinMilestones(player, balance);
