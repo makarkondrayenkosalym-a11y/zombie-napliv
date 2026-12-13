@@ -3,6 +3,12 @@ package com.makarkondrayenkosalym.zombienapliv.logic;
 import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.event.TickEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -36,6 +42,7 @@ public final class SurvivorPerks {
     public static final int ASSAULT_TRAINING = 10;
     public static final int VETERAN_HEART = 11;
     public static final int VETERAN_ARMOR = 12;
+    public static final int INFINITE_AMMO = 13;
 
     private static final String PREFIX = "ZombieNaplivPerk_";
     private static final String SECOND_WIND_READY = "ZombieNaplivSecondWindReady";
@@ -72,7 +79,10 @@ public final class SurvivorPerks {
             new Perk("VeteranHeart", "Крепкое сердце",
                     "+4 к максимальному здоровью (2 сердца)", 32_000, 130),
             new Perk("VeteranArmor", "Броня ветерана",
-                    "Дополнительно −8% входящего урона (до −18% вместе с жилетом)", 40_000, 150)
+                    "Дополнительно −8% входящего урона (до −18% вместе с жилетом)", 40_000, 150),
+            new Perk("InfiniteAmmo", "Бесконечный боезапас",
+                    "Бесконечный универсальный запас патронов TaCZ; перезарядка остаётся обычной",
+                    10_000, 50)
     };
 
     public static int getPerkCount() {
@@ -116,6 +126,11 @@ public final class SurvivorPerks {
         }
 
         Perk perk = PERKS[index];
+        if (index == INFINITE_AMMO && !ModList.get().isLoaded("tacz")) {
+            player.sendSystemMessage(Component.literal(
+                    "Для бесконечного боезапаса необходим TaCZ 1.20.1 на сервере и клиенте."));
+            return false;
+        }
         String key = PREFIX + perk.id();
         if (player.getPersistentData().getBoolean(key)) {
             player.sendSystemMessage(Component.literal("Это улучшение уже куплено: " + perk.name() + "."));
@@ -136,6 +151,9 @@ public final class SurvivorPerks {
         }
 
         player.getPersistentData().putBoolean(key, true);
+        if (index == INFINITE_AMMO) {
+            ensureInfiniteAmmoBox(player);
+        }
         if (index == VETERAN_HEART) {
             applyVeteranHeart(player, true);
         }
@@ -203,6 +221,69 @@ public final class SurvivorPerks {
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             applyVeteranHeart(player, false);
+            ensureInfiniteAmmoBox(player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END
+                || event.player.level().isClientSide
+                || !(event.player instanceof ServerPlayer player)
+                || player.tickCount % 100 != 0
+                || !hasPerk(player, INFINITE_AMMO)) {
+            return;
+        }
+        ensureInfiniteAmmoBox(player);
+    }
+
+    /**
+     * TaCZ exposes a universal creative ammo box. It supplies every compatible
+     * gun with an unlimited reserve while preserving normal magazine/reload timing.
+     * Reflection keeps TaCZ fully optional for servers without the dependency.
+     */
+    private static void ensureInfiniteAmmoBox(ServerPlayer player) {
+        if (!hasPerk(player, INFINITE_AMMO) || !ModList.get().isLoaded("tacz")) {
+            return;
+        }
+
+        Item ammoBoxItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tacz", "ammo_box"));
+        if (ammoBoxItem == null || ammoBoxItem == net.minecraft.world.item.Items.AIR) {
+            return;
+        }
+
+        try {
+            ClassLoader loader = ammoBoxItem.getClass().getClassLoader();
+            Class<?> ammoBoxApi = Class.forName("com.tacz.guns.api.item.IAmmoBox", false, loader);
+            if (!ammoBoxApi.isInstance(ammoBoxItem)) {
+                return;
+            }
+            var isAllTypeCreative = ammoBoxApi.getMethod("isAllTypeCreative", ItemStack.class);
+            for (ItemStack stack : player.getInventory().items) {
+                if (!stack.isEmpty() && stack.getItem() == ammoBoxItem
+                        && Boolean.TRUE.equals(isAllTypeCreative.invoke(ammoBoxItem, stack))) {
+                    return;
+                }
+            }
+            for (ItemStack stack : player.getInventory().offhand) {
+                if (!stack.isEmpty() && stack.getItem() == ammoBoxItem
+                        && Boolean.TRUE.equals(isAllTypeCreative.invoke(ammoBoxItem, stack))) {
+                    return;
+                }
+            }
+
+            ItemStack infiniteBox = new ItemStack(ammoBoxItem);
+            ammoBoxApi.getMethod("setCreative", ItemStack.class, boolean.class)
+                    .invoke(ammoBoxItem, infiniteBox, true);
+            if (!player.getInventory().add(infiniteBox)) {
+                player.drop(infiniteBox, false);
+            }
+            player.getInventory().setChanged();
+            player.sendSystemMessage(Component.literal(
+                    "Бесконечный боезапас готов: универсальный ящик TaCZ добавлен в инвентарь."));
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            player.sendSystemMessage(Component.literal(
+                    "Не удалось создать ящик TaCZ. Проверь версию TaCZ 1.20.1."));
         }
     }
 
