@@ -15,7 +15,9 @@
 - Added Survivor Perk Extra Hearts (+4 max HP / two hearts, 4,500 / level25) with a permanent UUID attribute modifier, and Field Regeneration (Regeneration I for 4s after a credited horde kill, 12s cooldown, 6,500 / level45). Extra Hearts modifier is restored on login/clone; Field Regeneration cooldown is copied during clone.
 - No changes to coin balance storage, survival reward formula, horde spawn cap, existing item IDs, registry IDs, SavedData schema or network protocol 6.
 - Updated README, CHANGELOG, gradle.properties, SESSION_LOG, QA checklist and handoff.
-- Build status pending for exact final branch head. In-game combat, projectile impacts, balance, block protection, performance and multiplayer still require testing; see QA_0.8.8.md.
+- CI build: SUCCESS on exact code/documentation head `da0cf5e0ec43a93cbdf1d1a62731efd1dfb3cf09`; GitHub Actions run #49121365523 passed Java 17 compilation, Forge reobfuscation and artifact upload. Artifact ID `16679142186`.
+- Verified JAR: `zombie_napliv-0.8.8.jar`, `Implementation-Version: 0.8.8`, size 200,918 bytes, SHA-256 `dfd33572f70490fb0a80147faf961b24ae14f8d8701c8ff23d1717fe13506444`. Build ZIP artifact digest: `44cdd8455b7bf163d7138dcdca8af013f9d84bbb7dab34c8d342258729b72728`.
+- Runtime status: not tested in Minecraft. Combat feel, projectile impacts, balance, block protection, performance and multiplayer still require in-game checks; see QA_0.8.8.md.
 
 ## Priority in-game checks
 1. At manual strength 100 and actual night1, verify all mutant types/shops unlock but night progression remains unchanged.
