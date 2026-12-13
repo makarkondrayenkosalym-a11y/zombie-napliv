@@ -103,6 +103,11 @@ public final class HordeZombieLogic {
                     zombie.getX(), zombie.getY() + 0.7D, zombie.getZ(),
                     3, 0.28D, 0.35D, 0.28D, 0.015D);
         }
+        if (zombie.getPersistentData().getBoolean(PLAGUE_TAG) && zombie.tickCount % 28 == 0) {
+            level.sendParticles(ParticleTypes.COMPOSTER,
+                    zombie.getX(), zombie.getY() + 0.8D, zombie.getZ(),
+                    2, 0.24D, 0.35D, 0.24D, 0.01D);
+        }
 
         if (tickBomber(zombie, level)) {
             return;
