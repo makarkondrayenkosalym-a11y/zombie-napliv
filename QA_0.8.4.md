@@ -18,6 +18,7 @@ Minecraft 1.20.1 · Forge 47.2.0 · Java 17
 - [ ] Buy Phoenix Medkit from the equipment tab and verify the inventory item is `zombie_napliv:phoenix_medkit`, not `zombie_napliv:field_medkit`.
 - [ ] Verify its model is visually distinct: gold outer shell, white central case, bright medical cross and orange flame marker.
 - [ ] Verify tooltip names the full-heal, cleansing, Resistance I, Regeneration II, Absorption II and 60-second cooldown behavior.
+- [ ] Verify the ordinary Field Medkit tooltip explicitly says 7 HP and its narrower cleanse, making it clearly distinct from Phoenix.
 - [ ] Use below maximum health: health becomes full, negative effects are removed, fire is extinguished, and the three defensive effects are applied.
 - [ ] Verify it is consumed in Survival and not consumed in Creative.
 - [ ] Verify the normal Field Medkit remains a separate item with its original +7 HP / perk bonus and does not receive Phoenix's stronger effects.
