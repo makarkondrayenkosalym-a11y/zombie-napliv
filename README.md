@@ -108,6 +108,10 @@ Requires permission level 2:
 - `/horde size <number|auto>`
 - `/horde difficulty <easy|normal|hard>`
 - `/horde spawn`
+- `/horde coins give <amount> [player]` — выдаёт коины себе или указанному игроку.
+- `/horde coins take <amount> [player]` — снимает коины; баланс не может стать отрицательным.
+
+Примеры: `/horde coins give 500`, `/horde coins take 100`, `/horde coins give 500 Steve`. Команды требуют уровень прав 2 (оператор).
 
 ## Build
 
