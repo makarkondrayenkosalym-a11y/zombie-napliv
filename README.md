@@ -66,8 +66,8 @@ Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
 - **Riot Shield** — 600 durability and the normal Minecraft shield block mechanic. It blocks frontal attacks and projectiles; craft it by reinforcing a regular shield with iron.
 - **Chainsaw** — a custom 3D saw with 650 durability. Hold right-click to engage the chain; while running, it deals repeated close-range damage every 8 ticks rather than behaving like a normal sword.
-- **Field Medkit** — restores 7 health points and removes Poison, Wither and Slowness. It is consumed on use, has a 5-second cooldown, and cannot be wasted at full health when no listed debuff is active.
-- **Phoenix Medkit** — restores the player to full health, clears several dangerous effects and fire, grants short Resistance/Regeneration and 20 seconds of Absorption. One-use item with a 60-second cooldown.
+- **Field Medkit** — the standard white-and-green kit. Restores 7 health points (before perk bonuses) and removes Poison, Wither and Slowness. It is consumed on use and cannot be wasted at full health when no listed debuff is active.
+- **Phoenix Medkit** — a separate gold-and-white rescue case with a flame marker. Restores the player to full health, clears several dangerous effects and fire, grants Resistance I, Regeneration II and Absorption II. One-use item with a 60-second cooldown.
 - **Scout Goggles** — reusable 3D tactical scanner. Right-click highlights all nearby hostile `Enemy` mobs (zombies, skeletons, creepers, pillagers and compatible modded enemies) through walls within 48 blocks for 10 seconds. The scanner has a 30-second cooldown and does not damage or slow targets.
 - **Sledgehammer** — heavy 3D melee weapon with a telegraphed area shockwave. It damages and knocks back nearby enemies; it never creates a world explosion or breaks blocks.
 - **Titan Armor** — a late-game enchanted netherite set available from wave 50. Each piece adds +2 armor and +1 toughness on top of netherite values (+8 armor / +4 toughness for the full set), with Protection IV, Unbreaking III and Mending.
