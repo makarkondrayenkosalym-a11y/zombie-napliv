@@ -399,7 +399,7 @@ public final class SupplyExchange {
         stack.addAttributeModifier(Attributes.ARMOR_TOUGHNESS,
                 new AttributeModifier(toughnessId, "Zombie Napliv Titan Toughness", 6.0D,
                         AttributeModifier.Operation.ADDITION), slot);
-        stack.enchant(Enchantments.PROTECTION, 4);
+        stack.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 4);
         stack.enchant(Enchantments.UNBREAKING, 3);
         stack.enchant(Enchantments.MENDING, 1);
         return stack;
