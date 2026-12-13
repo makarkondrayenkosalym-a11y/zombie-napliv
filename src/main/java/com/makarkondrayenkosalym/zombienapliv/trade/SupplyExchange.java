@@ -69,7 +69,13 @@ public final class SupplyExchange {
             new Offer(950, () -> List.of(new ItemStack(ModItems.SLEDGEHAMMER.get())),
                     "950 коинов → кувалда (ударная волна по толпе без разрушения блоков)", 25),
             new Offer(900, () -> List.of(new ItemStack(ModItems.PHOENIX_MEDKIT.get())),
-                    "900 коинов → аптечка «Феникс» (полное лечение и временная защита)", 35)
+                    "900 коинов → аптечка «Феникс» (полное лечение и временная защита)", 35),
+            new Offer(650, () -> List.of(new ItemStack(Items.IRON_BARS, 32)),
+                    "650 коинов → 32 железные решётки для оборонительных заграждений", 10),
+            new Offer(1500, () -> List.of(new ItemStack(Items.IRON_BLOCK, 8)),
+                    "1500 коинов → 8 железных блоков для укрепления стен", 20),
+            new Offer(1100, () -> List.of(new ItemStack(Items.IRON_DOOR, 4)),
+                    "1100 коинов → 4 железные двери для укреплённых проходов", 20)
     };
 
     private static final Offer[] ARMOR_OFFERS = new Offer[]{
@@ -209,7 +215,9 @@ public final class SupplyExchange {
     };
 
     private static final Offer[] TACZ_HEAVY_OFFERS = new Offer[]{
-            single(3500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "minigun", 1), "3500 коинов → миниган M134"),
+            new Offer(5000, () -> List.of(createTaczStack("modern_kinetic_gun",
+                    "com.tacz.guns.api.item.IGun", "setGunId", "minigun", 1)),
+                    "5000 коинов → миниган M134 (разблокируется на 50-м уровне орды)", 50),
             single(2500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpg7", 1), "2500 коинов → РПГ-7"),
             single(1900, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m320", 1), "1900 коинов → гранатомёт M320")
     };
