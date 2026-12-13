@@ -47,6 +47,7 @@ public final class CoinEconomy {
         }
         int reward = (int) Math.min(Integer.MAX_VALUE, (long) wave * 10L);
         int balance = addCoins(player, reward);
+        AchievementHandler.awardCoinMilestones(player, balance);
         HordeNetwork.syncCoins(player);
         player.displayClientMessage(Component.literal(
                 "ВОЛНА " + wave + " ПЕРЕЖИТА!  +" + reward + " коинов  •  Баланс: " + balance
