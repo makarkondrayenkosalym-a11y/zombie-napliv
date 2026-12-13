@@ -1,0 +1,10 @@
+{
+  "parent": "zombie_napliv:item/field_medkit",
+  "textures": {
+    "particle": "minecraft:block/quartz_block_side",
+    "bag": "minecraft:block/quartz_block_side",
+    "strap": "minecraft:block/gold_block",
+    "cross": "minecraft:block/redstone_block",
+    "handle": "minecraft:block/stripped_dark_oak_log"
+  }
+}
