@@ -78,7 +78,7 @@ public final class HordeSavedData extends SavedData {
     }
     public int getPowerOverride() { return powerOverride; }
     public int getEffectivePowerLevel() {
-        return powerOverride > 0 ? powerOverride : Math.min(100, Math.max(1, currentNight));
+        return powerOverride > 0 ? powerOverride : Math.max(1, currentNight);
     }
     public void setPowerOverride(int value) {
         powerOverride = Math.max(0, Math.min(100, value));
