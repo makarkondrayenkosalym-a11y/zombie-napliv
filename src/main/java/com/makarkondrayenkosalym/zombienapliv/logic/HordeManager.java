@@ -204,7 +204,7 @@ public final class HordeManager {
             }
 
             int requested = Math.min(size, available);
-            int spawned = spawnHorde(level, center, night, requested);
+            int spawned = spawnHorde(level, center, night, powerLevel, requested);
 
             // If the village center has no usable terrain (for example, it is
             // boxed in by buildings), make a second attempt around the player.
@@ -212,7 +212,7 @@ public final class HordeManager {
                 int remaining = Math.max(0, MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER
                         - countActiveHordeMobs(level, player.position()));
                 if (remaining > 0) {
-                    spawned = spawnHorde(level, player.position(), night, Math.min(size, remaining));
+                    spawned = spawnHorde(level, player.position(), night, powerLevel, Math.min(size, remaining));
                 }
             }
             totalSpawned += spawned;
@@ -247,7 +247,7 @@ public final class HordeManager {
         int size = calculateHordeSize(data, powerLevel);
         // Manual test spawns must not overwrite the saved automatic-wave
         // result; the night migration uses that value to detect old failed waves.
-        return spawnHorde(level, findVillageCenter(level, player), night, size);
+        return spawnHorde(level, findVillageCenter(level, player), night, powerLevel, size);
     }
 
     private static int calculateHordeSize(HordeSavedData data, int powerLevel) {
@@ -282,14 +282,14 @@ public final class HordeManager {
         return nearest == null ? player.position() : nearest.position();
     }
 
-    private static int spawnHorde(ServerLevel level, Vec3 center, int night, int size) {
+    private static int spawnHorde(ServerLevel level, Vec3 center, int worldNight, int powerLevel, int size) {
         RandomSource random = level.random;
         HordeSavedData data = HordeSavedData.get(level.getServer().overworld());
         int spawned = 0;
         int regularGiantBrutes = 0;
 
         for (int i = 0; i < size; i++) {
-            Mob mob = createHordeMob(level, night, random);
+            Mob mob = createHordeMob(level, powerLevel, random);
             if (mob == null) {
                 continue;
             }
@@ -322,11 +322,11 @@ public final class HordeManager {
             }
 
             if (mob instanceof Zombie zombie) {
-                configureHordeZombie(zombie, night, data.getDifficulty(), random);
+                configureHordeZombie(zombie, powerLevel, data.getDifficulty(), random);
             } else if (mob instanceof Giant giant) {
-                configureGiantBrute(giant, night);
+                configureGiantBrute(giant, powerLevel);
             } else {
-                configureHordeSkeleton(mob, night, random);
+                configureHordeSkeleton(mob, powerLevel, random);
             }
 
             if (level.addFreshEntity(mob)) {
@@ -339,8 +339,8 @@ public final class HordeManager {
 
         // Every twentieth wave brings one huge siege giant. The saved marker
         // prevents reinforcements or a server restart from duplicating it.
-        if (night >= 20 && night % 20 == 0 && data.getLastGiantWaveSpawned() < night
-                && spawnMilestoneGiant(level, center, night, random, data)) {
+        if (worldNight >= 20 && worldNight % 20 == 0 && data.getLastGiantWaveSpawned() < worldNight
+                && spawnMilestoneGiant(level, center, worldNight, random, data)) {
             spawned++;
         }
 
