@@ -170,8 +170,8 @@ public final class HordeNetwork {
                     case 5 -> data.toggleStoneBreach();
                     case 6 -> data.toggleNoise();
                     case 7 -> {
-                        if (message.value < 1 || message.value > 100) {
-                            sender.sendSystemMessage(Component.literal("Сила орды должна быть от 1 до 100."));
+                        if (message.value < 1 || message.value > 300) {
+                            sender.sendSystemMessage(Component.literal("Сила орды должна быть от 1 до 300."));
                             return;
                         }
                         data.setPowerOverride(message.value);
