@@ -48,11 +48,11 @@ At the end of each successfully started horde night, every online non-spectator 
 
 The H shop has separate tabs for Pistols, SMGs, Rifles, Shotguns, Snipers, Machine Guns and Heavy Weapons, alongside Equipment, Armor, Food, Ammo, Attachments and permanent Survivor Upgrades. Weapon names include their class—for example, “Glock 17 (пистолет)” and “M4A1 (штурмовая винтовка)”—so the purpose of each gun is clear.
 - Club → 20 coins; Iron Sword → 90 coins; Crossbow → 110 coins; Baseball Bat → 100 coins; Machete → 200 coins.
-- Sledgehammer → 950 coins (unlocks at wave 25); its block-safe shockwave hits nearby enemies and knocks them back.
+- Sledgehammer → 950 coins (unlocks at horde level 25); its block-safe shockwave hits nearby enemies and knocks them back.
 - Chainsaw → 850 coins; hold right-click to engage its saw and deal repeated close-range hits.
-- Phoenix Medkit → 900 coins (unlocks at wave 35); fully heals, cleanses common debuffs and grants a short defensive window.
-- Scout Goggles → 250 coins (unlocks at wave 5); right-click to outline hostile mobs through walls within 48 blocks for 10 seconds. Reusable, with a 30-second cooldown.
-- Armor sets: leather → 220 coins; chainmail → 480; iron → 900; diamond → 2,200; Titan netherite set → 18,000 coins (unlocks at wave 50).
+- Phoenix Medkit → 900 coins (unlocks at horde level 35); distinct gold-and-white rescue case, fully heals, cleanses common debuffs and grants Resistance, Regeneration II and Absorption II.
+- Scout Goggles → 250 coins (unlocks at horde level 5); right-click to outline hostile mobs through walls within 48 blocks for 10 seconds. Reusable, with a 30-second cooldown.
+- Armor sets: leather → 220 coins; chainmail → 480; iron → 900; diamond → 2,200; Titan netherite set → 18,000 coins (unlocks at horde level 50).
 - Machine Guns: M249 → 1,850 coins; RPK → 2,200; PKM → 2,600; FN Evolys → 2,400.
 - Heavy Weapons: Minigun → 3,500 coins; M320 → 1,900; RPG-7 → 2,500.
 - Food includes bread, cooked meat, baked potatoes, carrots, salmon, pumpkin pies, golden carrots, honey bottles, stew and golden apples.
@@ -93,7 +93,7 @@ Buy permanent upgrades with coins in the new **Улучшения** shop tab. Th
 - **Броня ветерана** — wave 150, 40,000 coins: an additional −8% incoming damage; stacks with Reinforced Vest for −18% total.
 - **Бесконечный боезапас** — wave 50, 10,000 coins: grants a universal TaCZ creative ammo box with unlimited reserve ammunition. Normal magazine capacity, reload animation and reload time remain; requires TaCZ on the server and client.
 
-All 14 perks are one-time purchases saved per player across death and relog. Unlocks use the real world progression wave rather than the temporary manual strength setting. The shop validates ownership, unlocks and coin payment on the server.
+All 14 perks are one-time purchases saved per player across death and relog. Unlock requirements use the real world wave in automatic mode, or the manually selected horde strength when an override is active. For example, setting horde strength to 300 immediately meets every current shop and perk unlock threshold, even if the world is still on wave 1. The setting does not advance the actual night counter or alter survival-wave reward history. The shop validates unlocks and coin payment on the server.
 
 In Creative mode, the singleplayer world owner or a dedicated-server operator can open the Settings tab to change horde activation, difficulty, wood breaking, stone breaching, dirt building and noise reaction. Manual horde strength can be set from 1 to 300; manual horde size can be set from 1 to 60, or 0 for automatic sizing. Settings are saved in the world and synchronized by the server.
 
