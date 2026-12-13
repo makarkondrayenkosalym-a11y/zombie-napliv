@@ -14,7 +14,8 @@ public final class HordeHubScreen extends Screen {
     private static final int[] UNLOCK_LEVELS = {
             1, 2, 4, 5, 5, 6, 7, 8, 8, 8,
             8, 8, 9, 9, 10, 10, 11, 12, 12, 13,
-            14, 15, 16, 18, 20, 20, 24, 30, 40, 40, 60, 60, 80, 100, 120, 140, 160, 180
+            14, 15, 16, 18, 20, 20, 24, 30, 40, 40, 60, 60, 80, 100, 120, 140, 160, 180,
+            20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96
     };
     private static final String[] VARIANTS = {
             "Обычные зомби", "Мелкие заражённые", "Громила", "Бегун", "Подрывник",
@@ -24,7 +25,12 @@ public final class HordeHubScreen extends Screen {
             "Танк", "Теневой", "Летун-стрелок", "Берсерк", "Скелеты-стужники",
             "Танк-гигант", "Чумной носитель", "Громила-сокрушитель", "Осадный гигант", "Визер-рыцари", "Разрушитель-гигант",
             "Осадный зверь", "Громила-предвестник", "Колосс 100-й волны", "Титан роя", "Ульевой колосс",
-            "Архонт роя", "Прайм-колосс"
+            "Архонт роя", "Прайм-колосс",
+            "Станнер", "Ядовитый плевальщик", "Огненный плевальщик", "Шоковый плевальщик",
+            "Морозная тварь", "Электропрыгун", "Паутинник", "Кровосос", "Ослепитель",
+            "Дымовик", "Едкий коготь", "Чумной громила", "Сокрушитель щитов", "Сирена",
+            "Разломник", "Напалмовый плевальщик", "Кислотный мешок", "Дисруптор",
+            "Осадный подрывник", "Вой роя"
     };
 
     private boolean settingsTab;
@@ -192,7 +198,7 @@ public final class HordeHubScreen extends Screen {
                 return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
             }
         }
-        return "Все 38 классов и боссов уже открыты.";
+        return "Все 58 классов и боссов уже открыты.";
     }
 
     @Override
@@ -231,7 +237,7 @@ public final class HordeHubScreen extends Screen {
                             ? effectivePowerLevel + (powerOverride == 0 ? " (авто)" : " (ручная)")
                             : "..."),
                     left + 18, top + 100, 0xFFFFD18A, false);
-            graphics.drawString(font, "РАЗБЛОКИРОВАННЫЕ ВИДЫ ЗОМБИ",
+            graphics.drawString(font, "РАЗБЛОКИРОВАННЫЕ ВИДЫ ЗОМБИ (58)",
                     left + 18, top + 122, 0xFFFFD18A, false);
 
             for (int i = 0; i < VARIANTS.length; i++) {
@@ -239,11 +245,11 @@ public final class HordeHubScreen extends Screen {
                 String state = unlocked ? "[+] " : "[-] ";
                 String label = state + VARIANTS[i] + " — "
                         + (unlocked ? "доступен" : "сила " + UNLOCK_LEVELS[i]);
-                int row = i / 4;
-                int column = i % 4;
-                int x = left + 18 + column * 150;
+                int row = i / 5;
+                int column = i % 5;
+                int x = left + 18 + column * 119;
                 int y = top + 145 + row * 14;
-                String visibleLabel = font.plainSubstrByWidth(label, 145);
+                String visibleLabel = font.plainSubstrByWidth(label, 116);
                 graphics.drawString(font, visibleLabel, x, y,
                         unlocked ? 0xFF91D49A : 0xFF929BA5, false);
             }
