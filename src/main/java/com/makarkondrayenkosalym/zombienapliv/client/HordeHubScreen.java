@@ -41,6 +41,7 @@ public final class HordeHubScreen extends Screen {
     private int powerOverride;
     private int effectivePowerLevel = 1;
     private EditBox powerInput;
+    private EditBox sizeInput;
 
     public HordeHubScreen() {
         super(Component.literal("Zombie Napliv — Horde Hub"));
@@ -73,6 +74,7 @@ public final class HordeHubScreen extends Screen {
     private void rebuildButtons() {
         clearWidgets();
         powerInput = null;
+        sizeInput = null;
 
         int left = (width - PANEL_WIDTH) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
@@ -123,6 +125,19 @@ public final class HordeHubScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Авто"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(8)))
                     .bounds(left + 310, top + 229, 70, 20).build());
+
+            sizeInput = new EditBox(font, left + 164, top + 258, 52, 20,
+                    Component.literal("Число зомби"));
+            sizeInput.setMaxLength(3);
+            sizeInput.setFilter(value -> value.isEmpty()
+                    || value.chars().allMatch(Character::isDigit));
+            sizeInput.setValue(Integer.toString(sizeOverride));
+            addRenderableWidget(sizeInput);
+            addRenderableWidget(Button.builder(Component.literal("Применить"), button -> applySizeOverride())
+                    .bounds(left + 222, top + 258, 82, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Авто"), button ->
+                            HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(9, 0)))
+                    .bounds(left + 310, top + 258, 70, 20).build());
         }
     }
 
@@ -137,6 +152,20 @@ public final class HordeHubScreen extends Screen {
             }
         } catch (NumberFormatException exception) {
             powerInput.setValue(Integer.toString(effectivePowerLevel));
+        }
+    }
+
+    private void applySizeOverride() {
+        if (sizeInput == null) {
+            return;
+        }
+        try {
+            int value = Integer.parseInt(sizeInput.getValue());
+            if (value >= 0 && value <= 300) {
+                HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(9, value));
+            }
+        } catch (NumberFormatException exception) {
+            sizeInput.setValue(Integer.toString(sizeOverride));
         }
     }
 
@@ -183,11 +212,13 @@ public final class HordeHubScreen extends Screen {
                             ? effectivePowerLevel + " (АВТО)"
                             : powerOverride + " (РУЧНАЯ)"),
                     left + 18, top + 218, 0xFFFFD18A, false);
-            graphics.drawString(font, "Введите уровень 1–300. «Авто» — сила растёт каждую ночь.",
-                    left + 18, top + 254, 0xFFB0B7C0, false);
+            graphics.drawString(font, "Число зомби: " + (sizeOverride == 0 ? "АВТО" : sizeOverride),
+                    left + 18, top + 254, 0xFFFFD18A, false);
+            graphics.drawString(font, "Введите силу и численность отдельно. 0 в численности = авто.",
+                    left + 18, top + 286, 0xFFB0B7C0, false);
             graphics.drawCenteredString(font, settingsLoaded
                     ? "Настройки сохраняются в данных текущего мира."
-                    : "Получаем настройки с сервера...", width / 2, top + 274, 0xFFB0B7C0);
+                    : "Получаем настройки с сервера...", width / 2, top + 306, 0xFFB0B7C0);
         } else {
             graphics.drawString(font, "Ночь мира: " + (settingsLoaded ? currentNight : "..."),
                     left + 18, top + 56, 0xFFF2E5C8, false);
