@@ -71,7 +71,16 @@ public final class HordeSavedData extends SavedData {
     }
 
     public int getCurrentNight() { return currentNight; }
-    public void setCurrentNight(int value) { currentNight = Math.max(0, value); setDirty(); }
+    public void setCurrentNight(int value) {
+        int nextNight = Math.max(0, value);
+        // An intentional progression reset also resets the payout boundary,
+        // so replaying a lower wave does not get stuck behind an old marker.
+        if (nextNight < currentNight) {
+            lastWaveRewardedNight = Math.min(lastWaveRewardedNight, nextNight);
+        }
+        currentNight = nextNight;
+        setDirty();
+    }
     public int getLastHordeSize() { return lastHordeSize; }
     public void setLastHordeSize(int value) { lastHordeSize = Math.max(0, Math.min(100, value)); setDirty(); }
     public int getLastGiantWaveSpawned() { return lastGiantWaveSpawned; }
