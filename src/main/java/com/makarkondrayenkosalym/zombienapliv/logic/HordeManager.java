@@ -38,9 +38,9 @@ public final class HordeManager {
     private static final long REINFORCEMENT_INTERVAL_TICKS = 1500L; // 75 seconds
     private static final double REINFORCEMENT_RATIO = 0.25D;
     private static final int MIN_REINFORCEMENT_SIZE = 3;
-    private static final int MAX_REINFORCEMENT_SIZE = 10;
+    private static final int MAX_REINFORCEMENT_SIZE = 12;
     // Keep old hordes from accumulating forever and dragging down long-running worlds.
-    private static final int MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER = 48;
+    private static final int MAX_ACTIVE_HORDE_MOBS_PER_CLUSTER = 60;
     private static final double ACTIVE_CLUSTER_RADIUS = 96.0D;
 
     // Retry state is intentionally runtime-only. If the server restarts during
@@ -395,7 +395,7 @@ public final class HordeManager {
             if (ravager != null) return ravager;
         }
 
-        float skeletonChance = night >= 50 ? Math.min(0.42F, 0.28F + (night - 50) * 0.0014F)
+        float skeletonChance = night >= 50 ? Math.min(0.55F, 0.36F + (night - 50) * 0.0014F)
                 : night >= 20 ? 0.19F : night >= 8 ? 0.12F : 0.0F;
         if (random.nextFloat() < skeletonChance) {
             EntityType<? extends Mob> skeletonType;
@@ -704,6 +704,9 @@ public final class HordeManager {
         boolean plague = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
                 && !shadow && !flyer && !berserker && !cadaver && night >= 24
                 && random.nextFloat() < Math.min(0.10F, 0.045F + (night - 24) * 0.0007F);
+        boolean shockwave = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
+                && !shadow && !flyer && !berserker && !cadaver && !plague && night >= 30
+                && random.nextFloat() < Math.min(0.10F, 0.055F + (night - 30) * 0.0005F);
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
@@ -727,6 +730,7 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.BERSERKER_TAG, berserker);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.CADAVER_TAG, cadaver);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.PLAGUE_TAG, plague);
+        zombie.getPersistentData().putBoolean(HordeZombieLogic.SHOCKWAVE_TAG, shockwave);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -734,7 +738,7 @@ public final class HordeManager {
             double roleSpeed = runner ? 1.42D : hunter ? 1.55D : shadow ? 1.42D
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
-                    : tank ? 0.48D : cadaver ? 0.62D : plague ? 0.84D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
+                    : tank ? 0.48D : cadaver ? 0.62D : shockwave ? 0.64D : plague ? 0.84D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
             speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed * lateSpeedMultiplier);
         }
 
@@ -749,7 +753,7 @@ public final class HordeManager {
             double nightDamage = 3.0D + Math.min(5.0D, Math.max(0, night - 1) * 0.18D);
             double roleDamage = leader ? 1.45D : tank ? 1.82D : berserker ? 1.60D
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
-                    : cadaver ? 1.12D : plague ? 1.18D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
+                    : cadaver ? 1.12D : shockwave ? 1.55D : plague ? 1.18D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
             damage.setBaseValue(nightDamage * difficultyDamage * roleDamage * lateDamageMultiplier);
         }
@@ -757,6 +761,7 @@ public final class HordeManager {
         double maxHealth = leader ? 76.0D
                 : tank ? Math.min(280.0D, 100.0D + night * 2.2D)
                 : cadaver ? Math.min(115.0D, 58.0D + night * 0.9D)
+                : shockwave ? Math.min(220.0D, 110.0D + night * 0.8D)
                 : plague ? Math.min(120.0D, 50.0D + night * 0.9D)
                 : shield ? 52.0D : berserker ? 46.0D
                 : heavy ? 70.0D + Math.min(80.0D, night * 0.9D) : hunter ? 32.0D : frost ? 34.0D : electric ? 34.0D
@@ -775,6 +780,7 @@ public final class HordeManager {
                 : shield ? Math.min(60.0D, maxHealth)
                 : berserker ? Math.min(54.0D, maxHealth)
                 : cadaver ? Math.min(115.0D, maxHealth)
+                : shockwave ? Math.min(230.0D, maxHealth)
                 : plague ? Math.min(120.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
         maxHealth *= lateHealthMultiplier;
@@ -843,9 +849,11 @@ public final class HordeManager {
                 zombie.setCustomName(Component.literal("Кадавр"));
             } else if (plague) {
                 zombie.setCustomName(Component.literal("Чумной носитель"));
+            } else if (shockwave) {
+                zombie.setCustomName(Component.literal("Громила-сокрушитель"));
             }
             if (heavy || runner || breacher || bomber || screamer || spitter
-                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver || plague) {
+                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver || plague || shockwave) {
                 zombie.setCustomNameVisible(true);
             }
         }
@@ -871,6 +879,9 @@ public final class HordeManager {
         } else if (plague) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.FERMENTED_SPIDER_EYE));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (shockwave) {
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ANVIL));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         }
 
         AttributeInstance armor = zombie.getAttribute(Attributes.ARMOR);
@@ -883,12 +894,15 @@ public final class HordeManager {
         } else if (cadaver) {
             if (armor != null) armor.setBaseValue(6.0D);
             if (toughness != null) toughness.setBaseValue(1.0D);
+        } else if (shockwave) {
+            if (armor != null) armor.setBaseValue(10.0D + Math.min(8.0D, night * 0.035D));
+            if (toughness != null) toughness.setBaseValue(4.0D);
         }
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
         boolean special = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
-                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver || plague;
+                || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver || plague || shockwave;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
             zombie.getPersistentData().putBoolean(HordeZombieLogic.SMALL_TAG, true);
@@ -911,7 +925,7 @@ public final class HordeManager {
             }
         }
 
-        if (!leader && !tank && !bomber && !screamer && !spitter && !flyer && !pyro) {
+        if (!leader && !tank && !bomber && !screamer && !spitter && !flyer && !pyro && !shockwave) {
             equipRangedWeapon(zombie, night, random);
         }
     }
@@ -1000,7 +1014,7 @@ public final class HordeManager {
 
         // Armed enemies become more common as the siege escalates, but plenty
         // of ordinary melee zombies remain in every wave.
-        float rangedChance = Math.min(0.46F, 0.07F + (night - 3) * 0.018F);
+        float rangedChance = Math.min(0.78F, 0.12F + (night - 3) * 0.0068F);
         if (random.nextFloat() >= rangedChance) {
             return;
         }
@@ -1008,7 +1022,8 @@ public final class HordeManager {
         // TaCZ is optional. Later waves introduce more disciplined gun crews:
         // snipers hold distance, shotgunners breach close lanes, and machine guns
         // become increasingly common without replacing the melee horde.
-        if (night >= 8 && random.nextFloat() < 0.70F) {
+        float taczChance = night >= 50 ? 0.90F : night >= 20 ? 0.80F : 0.70F;
+        if (night >= 8 && random.nextFloat() < taczChance) {
             float loadout = random.nextFloat();
             String gunId;
             boolean automatic;
