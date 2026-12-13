@@ -358,10 +358,12 @@ public final class HordeManager {
             }
         }
 
-        float skeletonChance = night >= 50 ? 0.28F : night >= 20 ? 0.19F : night >= 8 ? 0.12F : 0.0F;
+        float skeletonChance = night >= 50 ? Math.min(0.42F, 0.28F + (night - 50) * 0.0014F)
+                : night >= 20 ? 0.19F : night >= 8 ? 0.12F : 0.0F;
         if (random.nextFloat() < skeletonChance) {
             EntityType<? extends Mob> skeletonType;
-            if (night >= 40 && random.nextFloat() < 0.28F) {
+            float witherChance = night >= 40 ? Math.min(0.60F, 0.28F + (night - 40) * 0.0025F) : 0.0F;
+            if (night >= 40 && random.nextFloat() < witherChance) {
                 skeletonType = EntityType.WITHER_SKELETON;
             } else if (night >= 20 && random.nextFloat() < 0.42F) {
                 skeletonType = EntityType.STRAY;
@@ -385,12 +387,19 @@ public final class HordeManager {
         giant.setPersistenceRequired();
         giant.setCanPickUpLoot(false);
 
-        double maxHealth = Math.min(420.0D, 150.0D + wave * 2.4D);
+        double postCenturyTier = Math.max(0.0D, (wave - 100) / 20.0D);
+        double maxHealth = Math.min(420.0D, 150.0D + wave * 2.4D)
+                * (1.0D + Math.min(1.5D, postCenturyTier * 0.06D));
         setAttribute(giant, Attributes.MAX_HEALTH, maxHealth);
-        setAttribute(giant, Attributes.ATTACK_DAMAGE, 14.0D + wave * 0.22D);
-        setAttribute(giant, Attributes.MOVEMENT_SPEED, 0.16D + Math.min(0.05D, wave * 0.0005D));
-        setAttribute(giant, Attributes.ARMOR, 10.0D + Math.min(16.0D, wave * 0.18D));
-        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, 3.0D + Math.min(7.0D, wave * 0.08D));
+        setAttribute(giant, Attributes.ATTACK_DAMAGE, (14.0D + wave * 0.22D)
+                * (1.0D + Math.min(0.75D, postCenturyTier * 0.05D)));
+        setAttribute(giant, Attributes.MOVEMENT_SPEED,
+                (0.16D + Math.min(0.05D, wave * 0.0005D))
+                        * (1.0D + Math.min(0.20D, postCenturyTier * 0.015D)));
+        setAttribute(giant, Attributes.ARMOR, 10.0D + Math.min(16.0D, wave * 0.18D)
+                + Math.min(8.0D, postCenturyTier * 0.5D));
+        setAttribute(giant, Attributes.ARMOR_TOUGHNESS, 3.0D + Math.min(7.0D, wave * 0.08D)
+                + Math.min(4.0D, postCenturyTier * 0.3D));
         setAttribute(giant, Attributes.KNOCKBACK_RESISTANCE, 0.85D);
         setAttribute(giant, Attributes.FOLLOW_RANGE, 64.0D);
         giant.setHealth((float) maxHealth);
@@ -414,12 +423,18 @@ public final class HordeManager {
         skeleton.setCustomNameVisible(true);
         skeleton.setPersistenceRequired();
 
-        double maxHealth = wither ? Math.min(110.0D, 35.0D + night * 0.75D)
+        double postCenturyTier = Math.max(0.0D, (night - 100) / 20.0D);
+        double lateHealthMultiplier = 1.0D + Math.min(1.5D, postCenturyTier * 0.08D);
+        double lateDamageMultiplier = 1.0D + Math.min(0.75D, postCenturyTier * 0.05D);
+        double maxHealth = (wither ? Math.min(110.0D, 35.0D + night * 0.75D)
                 : stray ? Math.min(75.0D, 26.0D + night * 0.42D)
-                : Math.min(60.0D, 22.0D + night * 0.30D);
+                : Math.min(60.0D, 22.0D + night * 0.30D)) * lateHealthMultiplier;
         setAttribute(skeleton, Attributes.MAX_HEALTH, maxHealth);
-        setAttribute(skeleton, Attributes.ATTACK_DAMAGE, wither ? 8.0D + night * 0.12D : 2.5D + night * 0.08D);
-        setAttribute(skeleton, Attributes.MOVEMENT_SPEED, 0.25D + Math.min(0.12D, night * 0.0012D));
+        setAttribute(skeleton, Attributes.ATTACK_DAMAGE,
+                (wither ? 8.0D + night * 0.12D : 2.5D + night * 0.08D) * lateDamageMultiplier);
+        setAttribute(skeleton, Attributes.MOVEMENT_SPEED,
+                (0.25D + Math.min(0.12D, night * 0.0012D))
+                        * (1.0D + Math.min(0.20D, postCenturyTier * 0.015D)));
         skeleton.setHealth((float) maxHealth);
 
         Item weapon = wither ? (night >= 60 ? Items.NETHERITE_SWORD : Items.IRON_SWORD) : Items.BOW;
@@ -583,6 +598,10 @@ public final class HordeManager {
 
         double difficultySpeed = difficulty.equals("hard") ? 1.10D : difficulty.equals("easy") ? 0.92D : 1.0D;
         double difficultyDamage = difficulty.equals("hard") ? 1.20D : difficulty.equals("easy") ? 0.85D : 1.0D;
+        double postCenturyTier = Math.max(0.0D, (night - 100) / 20.0D);
+        double lateHealthMultiplier = 1.0D + Math.min(1.5D, postCenturyTier * 0.08D);
+        double lateDamageMultiplier = 1.0D + Math.min(0.75D, postCenturyTier * 0.05D);
+        double lateSpeedMultiplier = 1.0D + Math.min(0.20D, postCenturyTier * 0.015D);
 
         // Existing variants keep their established chances and unlock nights.
         boolean leader = night >= 12 && random.nextFloat() < Math.min(0.045F, 0.010F + (night - 12) * 0.0025F);
@@ -660,7 +679,7 @@ public final class HordeManager {
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
                     : tank ? 0.48D : cadaver ? 0.62D : plague ? 0.84D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
-            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed);
+            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed * lateSpeedMultiplier);
         }
 
         AttributeInstance followRange = zombie.getAttribute(Attributes.FOLLOW_RANGE);
@@ -676,7 +695,7 @@ public final class HordeManager {
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
                     : cadaver ? 1.12D : plague ? 1.18D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
-            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage);
+            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage * lateDamageMultiplier);
         }
 
         double maxHealth = leader ? 76.0D
@@ -702,6 +721,7 @@ public final class HordeManager {
                 : cadaver ? Math.min(115.0D, maxHealth)
                 : plague ? Math.min(120.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
+        maxHealth *= lateHealthMultiplier;
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
