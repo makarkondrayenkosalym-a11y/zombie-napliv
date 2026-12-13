@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GMG", "AHA", " G "],
+  "key": {
+    "G": {"item": "minecraft:gold_ingot"},
+    "M": {"item": "minecraft:glistering_melon_slice"},
+    "A": {"item": "minecraft:golden_apple"},
+    "H": {"item": "zombie_napliv:field_medkit"}
+  },
+  "result": {"item": "zombie_napliv:phoenix_medkit"}
+}

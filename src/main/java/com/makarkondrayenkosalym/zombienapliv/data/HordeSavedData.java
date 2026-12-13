@@ -11,7 +11,7 @@ public final class HordeSavedData extends SavedData {
     private int lastWaveRewardedNight;
     // Last 20-wave giant milestone successfully added to the world.
     private int lastGiantWaveSpawned;
-    // 0 = automatic progression; 1..100 = manually selected horde strength level.
+    // 0 = automatic progression; 1..300 = manually selected horde strength level.
     private int powerOverride;
     private long lastTriggeredDay = -1L;
     // Persisted game-time of the last successful reinforcement wave; -1 means legacy/uninitialized.
@@ -33,7 +33,7 @@ public final class HordeSavedData extends SavedData {
         data.currentNight = Math.max(0, tag.getInt("CurrentNight"));
         data.lastHordeSize = Math.max(0, tag.getInt("LastHordeSize"));
         data.lastGiantWaveSpawned = Math.max(0, tag.getInt("LastGiantWaveSpawned"));
-        data.powerOverride = Math.max(0, Math.min(100, tag.getInt("PowerOverride")));
+        data.powerOverride = Math.max(0, Math.min(300, tag.getInt("PowerOverride")));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
         // Legacy worlds start at the current wave to avoid a surprise back-payment on upgrade.
         data.lastWaveRewardedNight = tag.contains("LastWaveRewardedNight")
@@ -41,7 +41,7 @@ public final class HordeSavedData extends SavedData {
         data.lastReinforcementGameTime = tag.contains("LastReinforcementGameTime")
                 ? Math.max(-1L, tag.getLong("LastReinforcementGameTime")) : -1L;
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
-        data.sizeOverride = Math.max(0, Math.min(100, tag.getInt("SizeOverride")));
+        data.sizeOverride = Math.max(0, Math.min(60, tag.getInt("SizeOverride")));
         String savedDifficulty = tag.getString("Difficulty");
         if (savedDifficulty.equals("easy") || savedDifficulty.equals("normal") || savedDifficulty.equals("hard")) {
             data.difficulty = savedDifficulty;
@@ -95,7 +95,7 @@ public final class HordeSavedData extends SavedData {
         return powerOverride > 0 ? powerOverride : Math.max(1, currentNight);
     }
     public void setPowerOverride(int value) {
-        powerOverride = Math.max(0, Math.min(100, value));
+        powerOverride = Math.max(0, Math.min(300, value));
         setDirty();
     }
     public void resetPowerOverride() {
@@ -117,7 +117,7 @@ public final class HordeSavedData extends SavedData {
     public void setEnabled(boolean value) { enabled = value; setDirty(); }
     public void toggleEnabled() { setEnabled(!enabled); }
     public int getSizeOverride() { return sizeOverride; }
-    public void setSizeOverride(int value) { sizeOverride = Math.max(0, Math.min(100, value)); setDirty(); }
+    public void setSizeOverride(int value) { sizeOverride = Math.max(0, Math.min(60, value)); setDirty(); }
     public void cycleSizeOverride() {
         sizeOverride = switch (sizeOverride) { case 0 -> 20; case 20 -> 40; case 40 -> 60; default -> 0; };
         setDirty();

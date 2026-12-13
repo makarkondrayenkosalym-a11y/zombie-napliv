@@ -14,7 +14,7 @@ public final class HordeHubScreen extends Screen {
     private static final int[] UNLOCK_LEVELS = {
             1, 2, 4, 5, 5, 6, 7, 8, 8, 8,
             8, 8, 9, 9, 10, 10, 11, 12, 12, 13,
-            14, 15, 16, 18, 20, 20, 24, 40, 40, 60, 60, 80, 100, 120, 140, 160, 180
+            14, 15, 16, 18, 20, 20, 24, 30, 40, 40, 60, 60, 80, 100, 120, 140, 160, 180
     };
     private static final String[] VARIANTS = {
             "Обычные зомби", "Мелкие заражённые", "Громила", "Бегун", "Подрывник",
@@ -22,7 +22,7 @@ public final class HordeHubScreen extends Screen {
             "Скелеты-лучники", "Громила-гигант", "Охотник", "Кислотник", "Плевальщик",
             "Медик орды", "Щитоносец", "Вожак орды", "Поджигатель", "Электрик",
             "Танк", "Теневой", "Летун-стрелок", "Берсерк", "Скелеты-стужники",
-            "Танк-гигант", "Чумной носитель", "Осадный гигант", "Визер-рыцари", "Разрушитель-гигант",
+            "Танк-гигант", "Чумной носитель", "Громила-сокрушитель", "Осадный гигант", "Визер-рыцари", "Разрушитель-гигант",
             "Осадный зверь", "Громила-предвестник", "Колосс 100-й волны", "Титан роя", "Ульевой колосс",
             "Архонт роя", "Прайм-колосс"
     };
@@ -41,6 +41,7 @@ public final class HordeHubScreen extends Screen {
     private int powerOverride;
     private int effectivePowerLevel = 1;
     private EditBox powerInput;
+    private EditBox sizeInput;
 
     public HordeHubScreen() {
         super(Component.literal("Zombie Napliv — Horde Hub"));
@@ -73,6 +74,7 @@ public final class HordeHubScreen extends Screen {
     private void rebuildButtons() {
         clearWidgets();
         powerInput = null;
+        sizeInput = null;
 
         int left = (width - PANEL_WIDTH) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
@@ -115,7 +117,7 @@ public final class HordeHubScreen extends Screen {
             powerInput.setMaxLength(3);
             powerInput.setFilter(value -> value.isEmpty()
                     || value.chars().allMatch(Character::isDigit));
-            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : Math.min(100, effectivePowerLevel)));
+            powerInput.setValue(Integer.toString(powerOverride > 0 ? powerOverride : Math.min(300, effectivePowerLevel)));
             addRenderableWidget(powerInput);
 
             addRenderableWidget(Button.builder(Component.literal("Применить"), button -> applyPowerLevel())
@@ -123,6 +125,19 @@ public final class HordeHubScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Авто"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(8)))
                     .bounds(left + 310, top + 229, 70, 20).build());
+
+            sizeInput = new EditBox(font, left + 164, top + 258, 52, 20,
+                    Component.literal("Число зомби"));
+            sizeInput.setMaxLength(2);
+            sizeInput.setFilter(value -> value.isEmpty()
+                    || value.chars().allMatch(Character::isDigit));
+            sizeInput.setValue(Integer.toString(sizeOverride));
+            addRenderableWidget(sizeInput);
+            addRenderableWidget(Button.builder(Component.literal("Применить"), button -> applySizeOverride())
+                    .bounds(left + 222, top + 258, 82, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Авто"), button ->
+                            HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(9, 0)))
+                    .bounds(left + 310, top + 258, 70, 20).build());
         }
     }
 
@@ -132,11 +147,25 @@ public final class HordeHubScreen extends Screen {
         }
         try {
             int value = Integer.parseInt(powerInput.getValue());
-            if (value >= 1 && value <= 100) {
+            if (value >= 1 && value <= 300) {
                 HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(7, value));
             }
         } catch (NumberFormatException exception) {
             powerInput.setValue(Integer.toString(effectivePowerLevel));
+        }
+    }
+
+    private void applySizeOverride() {
+        if (sizeInput == null) {
+            return;
+        }
+        try {
+            int value = Integer.parseInt(sizeInput.getValue());
+            if (value >= 0 && value <= 60) {
+                HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(9, value));
+            }
+        } catch (NumberFormatException exception) {
+            sizeInput.setValue(Integer.toString(sizeOverride));
         }
     }
 
@@ -163,7 +192,7 @@ public final class HordeHubScreen extends Screen {
                 return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
             }
         }
-        return "Все 37 классов и боссов уже открыты.";
+        return "Все 38 классов и боссов уже открыты.";
     }
 
     @Override
@@ -183,11 +212,13 @@ public final class HordeHubScreen extends Screen {
                             ? effectivePowerLevel + " (АВТО)"
                             : powerOverride + " (РУЧНАЯ)"),
                     left + 18, top + 218, 0xFFFFD18A, false);
-            graphics.drawString(font, "Введите уровень 1–100. «Авто» — сила растёт каждую ночь.",
-                    left + 18, top + 254, 0xFFB0B7C0, false);
+            graphics.drawString(font, "Число зомби: " + (sizeOverride == 0 ? "АВТО" : sizeOverride),
+                    left + 18, top + 254, 0xFFFFD18A, false);
+            graphics.drawString(font, "Сила орды: 1–300. Численность: 1–60. 0 = авто.",
+                    left + 18, top + 286, 0xFFB0B7C0, false);
             graphics.drawCenteredString(font, settingsLoaded
                     ? "Настройки сохраняются в данных текущего мира."
-                    : "Получаем настройки с сервера...", width / 2, top + 274, 0xFFB0B7C0);
+                    : "Получаем настройки с сервера...", width / 2, top + 306, 0xFFB0B7C0);
         } else {
             graphics.drawString(font, "Ночь мира: " + (settingsLoaded ? currentNight : "..."),
                     left + 18, top + 56, 0xFFF2E5C8, false);
@@ -220,7 +251,7 @@ public final class HordeHubScreen extends Screen {
             graphics.drawString(font, settingsLoaded ? nextUnlockText()
                             : "План открытий загрузится после ответа сервера.",
                     left + 18, top + 298, 0xFFFFD18A, false);
-            graphics.drawString(font, "Сила и численность орды зависят от уровня волны.",
+            graphics.drawString(font, "Сила орды задаётся отдельно; число зомби — отдельной настройкой.",
                     left + 18, top + 320, 0xFFB0B7C0, false);
         }
 

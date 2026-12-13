@@ -2,6 +2,7 @@ package com.makarkondrayenkosalym.zombienapliv.logic;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Zombie;
@@ -14,6 +15,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Method;
 import java.util.function.Supplier;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Optional TaCZ integration for horde gunners.
@@ -109,6 +112,20 @@ public final class TaczMobWeaponLogic {
         if (!ModList.get().isLoaded("tacz")) {
             fallbackToCrossbow(zombie);
             return false;
+        }
+
+        // Armed infected deliberately engage visible players, not only villagers.
+        // This makes the late-game gunner roles readable and actually dangerous in combat.
+        if (zombie.tickCount % 10 == Math.floorMod(zombie.getId(), 10)) {
+            ServerPlayer visiblePlayer = level.getEntitiesOfClass(ServerPlayer.class,
+                            zombie.getBoundingBox().inflate(32.0D),
+                            player -> player.isAlive() && !player.isSpectator() && zombie.hasLineOfSight(player))
+                    .stream()
+                    .min(Comparator.comparingDouble(zombie::distanceToSqr))
+                    .orElse(null);
+            if (visiblePlayer != null) {
+                zombie.setTarget(visiblePlayer);
+            }
         }
 
         LivingEntity target = zombie.getTarget();

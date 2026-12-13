@@ -9,5 +9,7 @@
   "key.zombie_napliv.open_menu": "Открыть магазин Zombie Napliv",
   "key.zombie_napliv.open_hub": "Открыть хаб орды Zombie Napliv",
   "key.categories.zombie_napliv": "Zombie Napliv",
-  "item.zombie_napliv.machete": "Мачете"
+  "item.zombie_napliv.machete": "Мачете",
+  "item.zombie_napliv.sledgehammer": "Кувалда",
+  "item.zombie_napliv.phoenix_medkit": "Аптечка «Феникс»"
 }

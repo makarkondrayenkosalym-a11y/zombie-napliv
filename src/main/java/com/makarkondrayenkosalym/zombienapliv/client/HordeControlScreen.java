@@ -7,11 +7,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 public final class HordeControlScreen extends Screen {
     private static final int MAX_PANEL_WIDTH = 560;
-    private static final int MAX_PANEL_HEIGHT = 300;
-    private static final int OFFERS_PER_PAGE = 5;
+    private static final int MAX_PANEL_HEIGHT = 370;
+    private static final int OFFERS_PER_PAGE = 3;
 
     private int category = SupplyExchange.CATEGORY_EQUIPMENT;
     private int page;
@@ -93,7 +94,7 @@ public final class HordeControlScreen extends Screen {
         int end = Math.min(SupplyExchange.getOfferCount(category), start + OFFERS_PER_PAGE);
         for (int offer = start; offer < end; offer++) {
             final int offerId = offer;
-            int y = top + 126 + (offer - start) * 22;
+            int y = top + 126 + (offer - start) * 60;
             addRenderableWidget(Button.builder(Component.literal("Купить"), button ->
                             HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.TradeRequestC2S(category, offerId)))
                     .bounds(left + panelWidth - 108, y, 96, 20).build());
@@ -104,13 +105,13 @@ public final class HordeControlScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("← Назад"), button -> {
                 page--;
                 rebuildButtons();
-            }).bounds(centerX - 94, top + 246, 82, 20).build());
+            }).bounds(centerX - 94, top + 310, 82, 20).build());
         }
         if (page + 1 < pageCount()) {
             addRenderableWidget(Button.builder(Component.literal("Вперёд →"), button -> {
                 page++;
                 rebuildButtons();
-            }).bounds(centerX + 12, top + 246, 92, 20).build());
+            }).bounds(centerX + 12, top + 310, 92, 20).build());
         }
     }
 
@@ -161,13 +162,18 @@ public final class HordeControlScreen extends Screen {
             for (int offer = start; offer < end; offer++) {
                 int row = offer - start;
                 String description = SupplyExchange.getOfferDescription(category, offer);
-                String visibleText = font.plainSubstrByWidth(description, descriptionMaxWidth);
-                graphics.drawString(font, visibleText, left + 18, top + 132 + row * 22,
-                        0xFFE2E5E8, false);
+                java.util.List<FormattedCharSequence> wrapped =
+                        font.split(Component.literal(description), descriptionMaxWidth);
+                int y = top + 130 + row * 60;
+                int visibleLines = Math.min(5, wrapped.size());
+                for (int line = 0; line < visibleLines; line++) {
+                    graphics.drawString(font, wrapped.get(line), left + 18, y + line * 10,
+                            0xFFE2E5E8, false);
+                }
             }
             graphics.drawCenteredString(font,
                     "Страница " + (page + 1) + " / " + pageCount() + "  •  листай кнопками или колёсиком мыши",
-                    width / 2, top + 274, 0xFFFFD18A);
+                    width / 2, top + 333, 0xFFFFD18A);
         }
 
         graphics.drawString(font, "Оплата: коины за убийства. H — магазин; J — хаб.",

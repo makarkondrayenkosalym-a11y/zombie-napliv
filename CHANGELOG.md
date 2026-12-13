@@ -1,3 +1,16 @@
+## 0.8.0 — Endgame survival, armory and mutant abilities
+
+- Reworked survival payouts: waves 1–50 pay wave × 10; from wave 51 onward the payout is 500 + (wave − 50) × 20. Wave 100 now pays 1,500 coins; waves 1–100 yield 63,250 coins in survival rewards alone.
+- Added the wave-50 Infinite Ammo perk. It supplies a universal TaCZ creative ammo box with unlimited reserve ammunition while retaining normal magazine capacity and reload time. TaCZ remains optional for servers that do not purchase/use this perk.
+- Added the Titan netherite armor set to the shop, unlocked at wave 50: Protection IV, Unbreaking III, Mending, plus +10 armor and +6 toughness on each piece.
+- Added Phoenix Medkit (full heal, debuff cleanse, temporary Resistance/Regeneration/Absorption), Sledgehammer (block-safe area shockwave), and an active Chainsaw saw mode using hold-right-click for repeated close-range hits.
+- Reduced Baseball Bat to 100 coins and Machete to 200 coins; refined the Machete to a thinner blade. Reworked the Chainsaw guide bar and chain model. Fixed intersecting Field Medkit geometry.
+- Added the Shockwave Brute from wave 30. It telegraphs a ground slam, then damages/knocks back nearby players and villagers with particles and sound; it does not destroy blocks. Spitters now throw a visible green poison splash potion with a short slowness effect.
+- Increased late-wave ranged infected and skeleton frequency, improved bow/crossbow damage, made TaCZ gunners actively prioritize visible players, and guaranteed 2–6 armed zombie shooters per large horde from wave 50. Increased the live mob cap from 48 to 60 and reinforcement group cap from 10 to 12.
+- Extended manual horde strength from 100 to 300 in the Horde Hub, commands and saved data. Added a separate manual horde-size field (1–60; 0 = automatic).
+- Improved shop descriptions to wrap over multiple lines, added new item translations/models/recipes, and retained existing item IDs, coin data, shop category IDs and network protocol 5.
+- GitHub Actions run #237 passed Java 17 compilation, Forge reobfuscation and JAR packaging. Runtime combat, TaCZ behavior, UI layout and balance checks remain required; see QA_0.8.0.md.
+
 ## 0.7.0 — Wave rewards and veteran progression
 
 - Added a once-per-night survival reward for every online non-spectator player: world wave × 10 coins. The marker is saved, the payout works after sleeping through the night, and kill-bounty perks do not multiply it.
