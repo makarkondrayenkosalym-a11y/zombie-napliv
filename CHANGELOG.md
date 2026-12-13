@@ -1,3 +1,16 @@
+## 0.8.8 — Mutant siege, fortifications and survivor balance
+
+- Added 20 extra mutant archetypes unlocked progressively from horde level 20 through 96: Stunner, Toxic Spitter, Fireball Spitter, Concussive Spitter, Frost Nova, Volt Pouncer, Webber, Leech, Blinder, Smoker, Acid Claw, Plague Brute, Shield Crusher, Siren, Rift Stalker, Napalm Spitter, Acid Bloater, Disruptor, Siege Bomber and War Howler.
+- Added separate special attacks: toxic splash, surface-impacting fireballs, concussive stun blasts, webs, frost/electric pulses, short invisibility strikes, acid death clouds and horde support calls.
+- Explosive mutant projectiles use entity-only area damage/status effects; they do not call world block explosions and cannot destroy village walls. Extra-mutant chance starts at 7% at level20 and ramps to a 20% cap. Stun cooldowns are staggered: Stunner 360 ticks, Concussive Spitter 220, Disruptor 320 and Siege Bomber 320, with control windows limited to roughly 1.3–1.8 seconds.
+- Horde Hub now lists 58 enemy/boss unlock entries, including the twenty new roles.
+- M134 Minigun increased from 3,500 to 5,000 coins and now unlocks at horde level 75 in Auto progression. Manual horde strength continues to act as the unlock tier.
+- Added Equipment-shop fortifications: 32 iron bars for 650 coins (level 10), 8 iron blocks for 1,500 coins (level 20) and 4 iron doors for 1,100 coins (level 20). Iron fortifications are not part of the zombie break whitelist.
+- After horde level 20 ordinary zombies can slowly breach the safe stone whitelist, and approved wooden blocks become faster to destroy at higher levels. Breachers and heavy roles still demolish faster. Ores, containers, obsidian, bedrock, iron doors and iron trapdoors remain protected; iron fortification blocks/bars are never in the break whitelist.
+- Added Extra Hearts (+4 max HP / two hearts, 4,500 coins at level 25) and Field Regeneration (Regeneration I for four seconds after a horde kill, 12-second cooldown, 6,500 coins at level 45).
+- No changes to player coin balance storage, existing kill-bounty math, survival reward formula, item registry IDs, SavedData schema or network protocol 6.
+- See `QA_0.8.8.md` for spawn, ability, balance, block protection, perk persistence and multiplayer checks. Runtime testing remains required.
+
 ## 0.8.7 — Reliable manual shop unlocks and accelerating night rewards
 
 - Added a dedicated persisted shop/perk unlock override, updated together with manual horde strength. Legacy worlds migrate the previous `PowerOverride` into the new field automatically.

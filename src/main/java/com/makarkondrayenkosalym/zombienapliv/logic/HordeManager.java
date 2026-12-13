@@ -412,7 +412,9 @@ public final class HordeManager {
 
     private static boolean canBecomeRangedGunner(Zombie zombie) {
         var data = zombie.getPersistentData();
-        return !data.getBoolean(HordeZombieLogic.BOMBER_TAG)
+        return (!data.contains(HordeZombieLogic.MUTANT_INDEX_TAG)
+                || data.getInt(HordeZombieLogic.MUTANT_INDEX_TAG) < 0)
+                && !data.getBoolean(HordeZombieLogic.BOMBER_TAG)
                 && !data.getBoolean(HordeZombieLogic.SPITTER_TAG)
                 && !data.getBoolean(HordeZombieLogic.FLYER_TAG)
                 && !data.getBoolean(HordeZombieLogic.PYRO_TAG)
@@ -772,6 +774,16 @@ public final class HordeManager {
         boolean shockwave = !oldSpecial && !leaper && !frost && !acid && !medic && !shield && !pyro && !electric
                 && !shadow && !flyer && !berserker && !cadaver && !plague && night >= 30
                 && random.nextFloat() < Math.min(0.10F, 0.055F + (night - 30) * 0.0005F);
+
+        boolean anotherExistingRole = oldSpecial || leaper || frost || acid || medic || shield || pyro
+                || electric || shadow || flyer || berserker || cadaver || plague || shockwave;
+        int extraMutantIndex = -1;
+        float extraMutantChance = Math.min(0.20F, 0.07F + Math.max(0, night - 20) * 0.0017F);
+        if (!anotherExistingRole && night >= 20 && random.nextFloat() < extraMutantChance) {
+            int unlockedMutants = Math.min(HordeZombieLogic.EXTRA_MUTANT_COUNT,
+                    1 + Math.max(0, night - 20) / 4);
+            extraMutantIndex = random.nextInt(unlockedMutants);
+        }
         boolean elite = night >= 5 && random.nextFloat() < Math.min(0.22F, 0.015F + night * 0.009F);
 
         zombie.getPersistentData().putBoolean(HordeZombieLogic.LEADER_TAG, leader);
@@ -796,6 +808,9 @@ public final class HordeManager {
         zombie.getPersistentData().putBoolean(HordeZombieLogic.CADAVER_TAG, cadaver);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.PLAGUE_TAG, plague);
         zombie.getPersistentData().putBoolean(HordeZombieLogic.SHOCKWAVE_TAG, shockwave);
+        // -1 is the explicit "not an extra mutant" value; absent NBT on old
+        // saved entities is also treated as -1 by the ability controller.
+        zombie.getPersistentData().putInt(HordeZombieLogic.MUTANT_INDEX_TAG, extraMutantIndex);
 
         AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -804,7 +819,13 @@ public final class HordeManager {
                     : bomber ? 1.16D : leaper ? 1.14D : flyer ? 1.0D
                     : screamer ? 0.88D : spitter ? 0.92D : shield ? 0.74D
                     : tank ? 0.48D : cadaver ? 0.62D : shockwave ? 0.64D : plague ? 0.84D : heavy ? 0.70D : medic ? 0.92D : frost ? 0.90D : 1.0D;
-            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed * lateSpeedMultiplier);
+            double mutantSpeed = switch (extraMutantIndex) {
+                case 5, 14 -> 1.34D;
+                case 7, 11, 18 -> 0.78D;
+                case 0, 3, 4, 9, 13, 17 -> 0.90D;
+                default -> 1.0D;
+            };
+            speed.setBaseValue(nightSpeed * difficultySpeed * roleSpeed * mutantSpeed * lateSpeedMultiplier);
         }
 
         AttributeInstance followRange = zombie.getAttribute(Attributes.FOLLOW_RANGE);
@@ -820,7 +841,14 @@ public final class HordeManager {
                     : hunter ? 1.38D : electric ? 1.18D : pyro ? 0.95D : medic ? 0.88D
                     : cadaver ? 1.12D : shockwave ? 1.55D : plague ? 1.18D : shield ? 1.08D : heavy ? 1.18D : breacher ? 1.12D
                     : screamer ? 1.08D : spitter ? 0.92D : 1.0D;
-            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage * lateDamageMultiplier);
+            double mutantDamage = switch (extraMutantIndex) {
+                case 11, 12, 18 -> 1.30D;
+                case 7, 10 -> 1.18D;
+                case 0, 3, 17 -> 1.12D;
+                case 1, 2, 4, 6, 8, 9, 13, 15, 16, 19 -> 0.90D;
+                default -> 1.0D;
+            };
+            damage.setBaseValue(nightDamage * difficultyDamage * roleDamage * mutantDamage * lateDamageMultiplier);
         }
 
         double maxHealth = leader ? 76.0D
@@ -848,6 +876,14 @@ public final class HordeManager {
                 : shockwave ? Math.min(230.0D, maxHealth)
                 : plague ? Math.min(120.0D, maxHealth)
                 : Math.min(50.0D, maxHealth);
+        if (extraMutantIndex >= 0) {
+            maxHealth = Math.min(115.0D, maxHealth * switch (extraMutantIndex) {
+                case 7, 11, 12, 18 -> 1.42D;
+                case 0, 3, 4, 10, 17 -> 1.22D;
+                case 2, 5, 8, 14, 15 -> 0.92D;
+                default -> 1.10D;
+            });
+        }
         maxHealth *= lateHealthMultiplier;
 
         AttributeInstance health = zombie.getAttribute(Attributes.MAX_HEALTH);
@@ -916,14 +952,35 @@ public final class HordeManager {
                 zombie.setCustomName(Component.literal("Чумной носитель"));
             } else if (shockwave) {
                 zombie.setCustomName(Component.literal("Громила-сокрушитель"));
+            } else if (extraMutantIndex >= 0) {
+                zombie.setCustomName(Component.literal(HordeZombieLogic.EXTRA_MUTANT_NAMES[extraMutantIndex]));
             }
             if (heavy || runner || breacher || bomber || screamer || spitter
-                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver || plague || shockwave) {
+                    || leaper || frost || acid || medic || pyro || electric || shadow || flyer || berserker || cadaver || plague || shockwave
+                    || extraMutantIndex >= 0) {
                 zombie.setCustomNameVisible(true);
             }
         }
 
-        if (bomber) {
+        if (extraMutantIndex >= 0) {
+            Item mutantItem = switch (extraMutantIndex) {
+                case 1, 10, 16 -> Items.SLIME_BALL;
+                case 2, 15 -> Items.FIRE_CHARGE;
+                case 3, 17 -> Items.PRISMARINE_SHARD;
+                case 4 -> Items.PACKED_ICE;
+                case 6 -> Items.COBWEB;
+                case 7 -> Items.FERMENTED_SPIDER_EYE;
+                case 9 -> Items.GRAY_DYE;
+                case 11 -> Items.ROTTEN_FLESH;
+                case 12 -> Items.IRON_AXE;
+                case 13, 19 -> Items.GOAT_HORN;
+                case 14 -> Items.ENDER_PEARL;
+                case 18 -> Items.TNT;
+                default -> Items.IRON_INGOT;
+            };
+            zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(mutantItem));
+            zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (bomber) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TNT));
             zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
         } else if (screamer) {
@@ -966,7 +1023,7 @@ public final class HordeManager {
 
         float babyChance = runner ? Math.min(0.22F, 0.08F + night * 0.005F)
                 : Math.min(0.16F, 0.045F + night * 0.006F);
-        boolean special = leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
+        boolean special = extraMutantIndex >= 0 || leader || tank || hunter || heavy || runner || breacher || bomber || screamer || spitter
                 || leaper || frost || acid || medic || shield || pyro || electric || shadow || flyer || berserker || cadaver || plague || shockwave;
         if (random.nextFloat() < babyChance && !special) {
             zombie.setBaby(true);
@@ -990,7 +1047,8 @@ public final class HordeManager {
             }
         }
 
-        if (!leader && !tank && !bomber && !screamer && !spitter && !flyer && !pyro && !shockwave) {
+        if (!leader && !tank && !bomber && !screamer && !spitter && !flyer && !pyro && !shockwave
+                && extraMutantIndex < 0) {
             equipRangedWeapon(zombie, night, random);
         }
     }

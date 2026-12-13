@@ -22,11 +22,11 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 - Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
 - Zombies gain speed, follow range, damage and health over time. Tanks grow to several hundred health, while large Gromila brutes use the giant model and a heavy stomp.
-- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks, Leaders, ten mutant roles, Cadavers, the Plague Carrier and the new Shockwave Brute. Skeleton archers, Strays and Wither Skeleton knights also join the later waves. Cadavers, Frost zombies, Berserkers, Shadows and Plague Carriers receive subtle vanilla-style skin tints on clients.
+- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks, Leaders, the existing mutant roles, Cadavers, the Plague Carrier and the Shockwave Brute. From horde level 20, twenty additional mutant classes begin unlocking in four-level steps through level 96. Skeleton archers, Strays and Wither Skeleton knights also join the later waves.
 - New roles: Leaper (jumps into combat), Frost (slows on hit), Acid (poisons at range), Medic (heals nearby horde members), Shieldbearer (high damage resistance), Pyro (fires burning arrows), Electric (short-range stun pulse), Shadow (brief invisibility), Flying Archer (hovers and shoots bows), Berserker (rages at low health), Plague Carrier (infects players with Hunger and Weakness) and Shockwave Brute (telegraphs a ground slam, then launches a block-safe area shockwave).
 - Unlocks: Leaper night 6; Frost night 8; Acid night 9; Medic night 10; Shieldbearer night 11; Pyro and Cadaver night 12; Electric night 13; Shadow night 15; Flying Archer night 16; Berserker night 18; Plague Carrier night 24; Shockwave Brute night 30.
 - The Flying Archer is still a vanilla Zombie entity: it uses server-side no-gravity movement, keeps a controlled hover distance from its target, and attacks with ordinary arrows. No extra entity or animation dependency is required. Cadavers are slow, durable infected that emit visible spores and release a short-range Poison cloud when killed. Plague Carriers unlock at wave 24; their melee hits can briefly inflict Hunger and Weakness, so keep distance and watch their green spore particles.
-- The Horde Hub tracks 38 unlocks, including the Shockwave Brute and post-century boss milestones at waves 120, 140, 160 and 180.
+- The Horde Hub tracks 58 unlocks, including the twenty new mutant classes, the Shockwave Brute and post-century boss milestones at waves 120, 140, 160 and 180.
 - Every twentieth wave adds a unique giant siege enemy. Wave 20 brings a Giant Tank, waves 40–80 escalate its armor and health, and wave 100 introduces the 2,400-health Colossus with a heavy area stomp. After wave 100 the bosses continue evolving: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with rising health, damage, speed and armor. Regular horde zombies, giant brutes and skeletons also keep gaining health/damage after 100; late waves contain more skeletons and a higher share of Wither Skeleton knights. Automatic mode now uses the unbounded current world wave for mob stats, while manual strength overrides still work; milestone bosses follow the actual world night. Late-game scaling therefore no longer freezes at level 100.
 - Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
 - Abandoned horde mobs are cleaned up after five minutes only when no player is within 48 blocks and the mob has no living target. Active village attacks and nearby fights are preserved.
@@ -35,7 +35,7 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 - Bow and crossbow zombies fire stronger wave-scaled vanilla arrows. From wave 50 each large horde guarantees a small armed squad; visible players are prioritized as targets. When TaCZ 1.20.1 is installed on both server and clients, most of that squad uses real TaCZ pistols, SMGs, rifles, shotguns, sniper rifles and machine guns; without TaCZ, the mod safely falls back to bows/crossbows.
 - Zombies react to walking, sprinting, sneaking, combat and player projectiles.
 - Nearby horde members share targets; zombies attack villagers as the default siege objective unless a recent player noise draws them away.
-- Approved wooden blocks can be breached. At night 15+, Breachers, Tanks, Heavy zombies and Berserkers can deliberately break a safe whitelist of stone blocks faster; ordinary horde members only gain stone breaching at night 28+. Ores, obsidian, containers and bedrock are excluded.
+- Approved wooden blocks can be breached, and demolition speeds up after horde level 20. From level 20 even ordinary infected can slowly break the safe stone whitelist; Breachers, Tanks, Heavy zombies and Berserkers do it faster. Ores, obsidian, containers, bedrock and iron fortification blocks are excluded. Iron blocks, bars and doors can be purchased as village defenses.
 - Limited dirt pillars help zombies climb blocked routes from night 3 onward.
 - Block breaking and construction obey the vanilla `mobGriefing` gamerule.
 
@@ -45,6 +45,16 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 - Frost, Electric and Pyro attacks have distinct hit feedback; Shieldbearers show a brief block spark when absorbing damage.
 - Horde kills now have a small coin-like particle/sound cue, stronger elite-kill feedback and a separate boss takedown celebration. Final-boss giants also carry a subtle soul-flame aura and a heavier, more visible stomp impact.
 - The first horde of a night has one warning horn and a short ash cue near the village. Reinforcement groups intentionally do not repeat the horn.
+
+## Siege and survivor upgrades (0.8.8)
+
+- Twenty extra mutants unlock progressively from horde level 20 to 96. Their roles include a close-range Stunner, toxic/fire/shock/napalm spitters, Frost Nova, Volt Pouncer, Webber, Leech, Blinder, Smoker, Acid Claw, Plague Brute, Shield Crusher, Siren, Rift Stalker, Acid Bloater, Disruptor, Siege Bomber and War Howler.
+- Fireball and concussive spit projectiles detonate on impact. Explosions damage and apply burning/stun effects to nearby players, but are entity-only and never destroy blocks.
+- Stuns are cooldown-gated per mutant (roughly 11–13 seconds) and have short durations, so the player is not locked in place continuously.
+- After level 20 zombies become more effective at breaking wood and can slowly breach a safe stone whitelist. Specialist breachers are faster. Iron blocks, iron bars and iron doors are not on the horde's break whitelist.
+- The Equipment shop sells 32 iron bars for 650 coins, 8 iron blocks for 1,500 coins and 4 iron doors for 1,100 coins. These are intended as defensive building materials.
+- The M134 Minigun now costs **5,000 coins** and unlocks at horde level **75** in Auto progression, instead of being an early heavy-weapon purchase.
+- New Survivor Perks: Extra Hearts (+4 max HP / two hearts, 4,500 coins at level 25) and Field Regeneration (Regeneration I for 4 seconds after a horde kill, 12-second cooldown; 6,500 coins at level 45).
 
 ## Supply station and controls
 
@@ -67,7 +77,7 @@ The H shop has separate tabs for Pistols, SMGs, Rifles, Shotguns, Snipers, Machi
 - Scout Goggles → 250 coins (unlocks at horde level 5); right-click to outline hostile mobs through walls within 48 blocks for 10 seconds. Reusable, with a 30-second cooldown.
 - Armor sets: leather → 220 coins; chainmail → 480; iron → 900; diamond → 2,200; Titan netherite set → 18,000 coins (unlocks at horde level 50).
 - Machine Guns: M249 → 1,850 coins; RPK → 2,200; PKM → 2,600; FN Evolys → 2,400.
-- Heavy Weapons: Minigun → 3,500 coins; M320 → 1,900; RPG-7 → 2,500.
+- Heavy Weapons: Minigun → 5,000 coins (unlocks at horde level 75); M320 → 1,900; RPG-7 → 2,500.
 - Food includes bread, cooked meat, baked potatoes, carrots, salmon, pumpkin pies, golden carrots, honey bottles, stew and golden apples.
 - Ammunition includes 4.6×30, .308 and 40 mm; optics, suppressors and extended magazines remain inexpensive.
 
@@ -105,8 +115,10 @@ Buy permanent upgrades with coins in the new **Улучшения** shop tab. Th
 - **Крепкое сердце** — wave 130, 32,000 coins: +4 maximum health (two extra hearts).
 - **Броня ветерана** — wave 150, 40,000 coins: an additional −8% incoming damage; stacks with Reinforced Vest for −18% total.
 - **Бесконечный боезапас** — wave 50, 10,000 coins: grants a universal TaCZ creative ammo box with unlimited reserve ammunition. Normal magazine capacity, reload animation and reload time remain; requires TaCZ on the server and client.
+- **Запас здоровья** — wave 25, 4,500 coins: +4 maximum health (+2 hearts).
+- **Полевая регенерация** — wave 45, 6,500 coins: Regeneration I for 4 seconds after a horde kill (12-second cooldown).
 
-All 14 perks are one-time purchases saved per player across death and relog. Unlock requirements use the real world wave in automatic mode, or the manually selected horde strength when an override is active. For example, setting horde strength to 300 immediately meets every current shop and perk unlock threshold, even if the world is still on wave 1. The setting does not advance the actual night counter or alter survival-wave reward history. The shop validates unlocks and coin payment on the server.
+All 16 perks are one-time purchases saved per player across death and relog. Unlock requirements use the real world wave in automatic mode, or the manually selected horde strength when an override is active. For example, setting horde strength to 300 immediately meets every current shop and perk unlock threshold, even if the world is still on wave 1. The setting does not advance the actual night counter or alter survival-wave reward history. The shop validates unlocks and coin payment on the server.
 
 In Creative mode, the singleplayer world owner or a dedicated-server operator can open the Settings tab to change horde activation, difficulty, wood breaking, stone breaching, dirt building and noise reaction. Manual horde strength can be set from 1 to 300; manual horde size can be set from 1 to 60, or 0 for automatic sizing. Settings are saved in the world and synchronized by the server.
 
