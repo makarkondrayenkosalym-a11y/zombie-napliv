@@ -217,7 +217,7 @@ public final class SupplyExchange {
     private static final Offer[] TACZ_HEAVY_OFFERS = new Offer[]{
             new Offer(5000, () -> List.of(createTaczStack("modern_kinetic_gun",
                     "com.tacz.guns.api.item.IGun", "setGunId", "minigun", 1)),
-                    "5000 коинов → миниган M134 (разблокируется на 50-м уровне орды)", 50),
+                    "5000 коинов → миниган M134", 75),
             single(2500, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "rpg7", 1), "2500 коинов → РПГ-7"),
             single(1900, () -> createTaczStack("modern_kinetic_gun", "com.tacz.guns.api.item.IGun", "setGunId", "m320", 1), "1900 коинов → гранатомёт M320")
     };
