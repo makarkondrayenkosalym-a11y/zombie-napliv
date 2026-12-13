@@ -95,6 +95,13 @@ public final class HordeZombieLogic {
             return;
         }
 
+        // A faint spore trail warns players that this infected will burst when killed.
+        if (zombie.getPersistentData().getBoolean(CADAVER_TAG) && zombie.tickCount % 30 == 0) {
+            level.sendParticles(ParticleTypes.WITCH,
+                    zombie.getX(), zombie.getY() + 0.7D, zombie.getZ(),
+                    3, 0.28D, 0.35D, 0.28D, 0.015D);
+        }
+
         if (tickBomber(zombie, level)) {
             return;
         }
