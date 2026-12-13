@@ -2,8 +2,13 @@ package com.makarkondrayenkosalym.zombienapliv.command;
 
 import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import com.makarkondrayenkosalym.zombienapliv.logic.HordeManager;
+import com.makarkondrayenkosalym.zombienapliv.logic.CoinEconomy;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityArgument;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -131,6 +136,17 @@ public final class HordeCommands {
                                             ), true);
                                             return 1;
                                         })))
+                        .then(Commands.literal("coins")
+                                .then(Commands.literal("give")
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000_000))
+                                                .executes(context -> modifyCoins(context, true, false))
+                                                .then(Commands.argument("target", EntityArgument.player())
+                                                        .executes(context -> modifyCoins(context, true, true)))))
+                                .then(Commands.literal("take")
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000_000))
+                                                .executes(context -> modifyCoins(context, false, false))
+                                                .then(Commands.argument("target", EntityArgument.player())
+                                                        .executes(context -> modifyCoins(context, false, true))))))
                         .then(Commands.literal("spawn")
                                 .executes(context -> {
                                     ServerPlayer player = context.getSource().getPlayerOrException();
@@ -141,6 +157,31 @@ public final class HordeCommands {
                                     return spawned > 0 ? 1 : 0;
                                 }))
         );
+    }
+
+
+    private static int modifyCoins(CommandContext<CommandSourceStack> context,
+                                   boolean give, boolean hasExplicitTarget) throws CommandSyntaxException {
+        ServerPlayer target = hasExplicitTarget
+                ? EntityArgument.getPlayer(context, "target")
+                : context.getSource().getPlayerOrException();
+        int requested = IntegerArgumentType.getInteger(context, "amount");
+        int before = CoinEconomy.getBalance(target);
+        int after = CoinEconomy.adjustBalanceForCommand(target, give ? requested : -requested);
+        int changed = Math.abs(after - before);
+
+        String action = give ? "начислено" : "снято";
+        String sign = give ? "+" : "-";
+        String result = "Игроку " + target.getGameProfile().getName() + " " + action
+                + " " + changed + " коинов. Баланс: " + after + ".";
+        context.getSource().sendSuccess(() -> Component.literal(result), true);
+
+        if (context.getSource().getEntity() != target) {
+            target.sendSystemMessage(Component.literal(
+                    "Администратор изменил твой баланс: " + sign + changed + " коинов. Баланс: " + after + "."
+            ));
+        }
+        return 1;
     }
 
     private static HordeSavedData getData(ServerLevel level) {

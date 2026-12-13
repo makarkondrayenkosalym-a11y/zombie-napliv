@@ -31,6 +31,22 @@ public final class CoinEconomy {
         return true;
     }
 
+    /**
+     * Applies an operator-issued balance adjustment and immediately synchronizes the
+     * authoritative server balance with the player's shop UI. This deliberately does
+     * not award coin milestone advancements.
+     */
+    public static int adjustBalanceForCommand(ServerPlayer player, int delta) {
+        int previous = getBalance(player);
+        long adjusted = (long) previous + delta;
+        int balance = (int) Math.max(0L, Math.min((long) Integer.MAX_VALUE, adjusted));
+        if (balance != previous) {
+            player.getPersistentData().putInt(BALANCE_KEY, balance);
+            HordeNetwork.syncCoins(player);
+        }
+        return balance;
+    }
+
     private static int addCoins(ServerPlayer player, int amount) {
         if (amount <= 0) {
             return getBalance(player);

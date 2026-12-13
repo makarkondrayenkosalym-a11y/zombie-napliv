@@ -1,3 +1,11 @@
+## 0.8.3 — Administrator coin commands
+
+- Added `/horde coins give <amount> [player]` and `/horde coins take <amount> [player]`. Omitting the player changes the command executor's own balance; an online player can be specified to adjust their balance instead.
+- Restricted both commands to permission level 2, matching the existing administrative `/horde` commands.
+- Coin changes are server-authoritative, persist in the existing player data, and immediately synchronize with the shop UI. Removing more than the current balance safely clamps it to zero; granting coins is capped at the integer balance limit.
+- Administrative adjustments do not trigger kill rewards, survival payouts or coin-milestone achievements. Existing balances, coin keys, shop IDs and network protocol 5 are unchanged.
+- CI build and multiplayer/operator checks pending; see QA_0.8.3.md.
+
 ## 0.8.2 — Scout Goggles and threat scanning
 
 - Added reusable Scout Goggles, a new 3D item available in the Equipment shop for 250 coins from wave 5, plus a crafting recipe using a spyglass, tinted glass, redstone and iron.
