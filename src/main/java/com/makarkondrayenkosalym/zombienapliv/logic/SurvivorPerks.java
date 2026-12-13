@@ -126,11 +126,10 @@ public final class SurvivorPerks {
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 1));
         player.displayClientMessage(Component.literal("ВТОРОЕ ДЫХАНИЕ! Ты избежал смертельного удара."), true);
-        if (player.serverLevel() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
-                    player.getX(), player.getY() + 1.0D, player.getZ(),
-                    28, 0.45D, 0.7D, 0.45D, 0.08D);
-        }
+        ServerLevel level = player.serverLevel();
+        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                player.getX(), player.getY() + 1.0D, player.getZ(),
+                28, 0.45D, 0.7D, 0.45D, 0.08D);
     }
 
     @SubscribeEvent
