@@ -1,3 +1,12 @@
+## 0.8.7 — Reliable manual shop unlocks and accelerating night rewards
+
+- Added a dedicated persisted shop/perk unlock override, updated together with manual horde strength. Legacy worlds migrate the previous `PowerOverride` into the new field automatically.
+- Manual horde strength 100 now explicitly unlocks every offer/perk through tier 100 even while the actual survival progression says night 1. Auto mode still uses the real world night; changing manual strength does not advance progression or claim night rewards.
+- Shop and perk lock messages now show the authoritative unlock tier and whether it comes from manual strength or automatic world progression.
+- Bumped the network protocol from 5 to 6 so older clients/servers cannot silently mix old shop-unlock behavior with the new version. Install the same 0.8.7 JAR on every client and server.
+- Kept the first 50 survival payouts unchanged (10 coins per wave). From wave 51 onward, payout now grows quadratically: `500 + 20d + d²/5`, where `d = wave - 50`. Examples: wave 100 = 2,000; 150 = 4,500; 200 = 8,000; 300 = 18,000. Waves 1–100 now pay 71,835 coins total. Kill bounties, existing balances and item prices are unchanged.
+- See `QA_0.8.7.md`; in-game purchase, multiplayer and payout checks remain required after the CI build.
+
 ## 0.8.6 — Combat feedback and special-infected visual polish
 
 - Added staggered, low-frequency role auras to special infected, making Electric, Frost, Acid/Spitter, Medic, Shieldbearer, Pyro/Bomber, Shadow, Berserker, Leader, Heavy/Tank, Runner/Leaper/Flyer and Hunter/Breacher roles easier to recognize at a glance.
