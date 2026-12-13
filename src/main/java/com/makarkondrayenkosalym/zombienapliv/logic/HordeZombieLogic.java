@@ -118,9 +118,17 @@ public final class HordeZombieLogic {
         if (!taczGunner) {
             performRangedAttack(zombie);
         }
-        if (zombie.tickCount % 10 == 0) {
+        // Expensive neighborhood queries are deliberately staggered:
+        // target/noise scans every second, group coordination every two seconds,
+        // and obstruction progress every half-second.
+        int entityPhase = Math.floorMod(zombie.getId(), 40);
+        if (Math.floorMod(zombie.tickCount, 20) == entityPhase % 20) {
             reactToNoise(zombie, level);
+        }
+        if (Math.floorMod(zombie.tickCount, 40) == entityPhase) {
             coordinateNearbyZombies(zombie, level);
+        }
+        if (Math.floorMod(zombie.tickCount, 10) == entityPhase % 10) {
             tryBreakBlock(zombie, level);
         }
 
@@ -453,7 +461,8 @@ public final class HordeZombieLogic {
 
         List<ServerPlayer> victims = level.getEntitiesOfClass(ServerPlayer.class,
                 cadaver.getBoundingBox().inflate(3.5D, 2.0D, 3.5D),
-                player -> player.isAlive() && !player.isSpectator());
+                player -> player.isAlive() && !player.isSpectator()
+                        && player.distanceToSqr(cadaver) <= 12.25D);
         for (ServerPlayer player : victims) {
             player.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
         }

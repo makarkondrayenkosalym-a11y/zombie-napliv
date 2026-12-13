@@ -16,7 +16,7 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 - Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
 - Zombies gain speed, follow range, damage and health over time. Tanks grow to several hundred health, while large Gromila brutes use the giant model and a heavy stomp.
-- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks, Leaders, ten mutant roles and the Cadaver infected. Skeleton archers, Strays and Wither Skeleton knights also join the later waves.
+- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks, Leaders, ten mutant roles and the Cadaver infected. Skeleton archers, Strays and Wither Skeleton knights also join the later waves. Cadavers, Frost zombies, Berserkers and Shadows receive subtle vanilla-style skin tints on clients.
 - New roles: Leaper (jumps into combat), Frost (slows on hit), Acid (poisons at range), Medic (heals nearby horde members), Shieldbearer (high damage resistance), Pyro (fires burning arrows), Electric (short-range stun pulse), Shadow (brief invisibility), Flying Archer (hovers and shoots bows), and Berserker (rages at low health).
 - Unlocks: Leaper night 6; Frost night 8; Acid night 9; Medic night 10; Shieldbearer night 11; Pyro and Cadaver night 12; Electric night 13; Shadow night 15; Flying Archer night 16; Berserker night 18.
 - The Flying Archer is still a vanilla Zombie entity: it uses server-side no-gravity movement, keeps a controlled hover distance from its target, and attacks with ordinary arrows. No extra entity or animation dependency is required. Cadavers are slow, durable infected that emit visible spores and release a short-range Poison cloud when killed; keep your distance before finishing one.
@@ -82,7 +82,13 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.4.1.jar`.
+JAR output: `build/libs/zombie_napliv-0.4.2.jar`.
+
+## Performance and visual safeguards (0.4.2)
+
+- A player cluster has a maximum of 48 active Zombie Napliv-tagged mobs in its 96-block horizontal radius. At capacity, reinforcement spawning waits instead of piling up more entities.
+- AI neighborhood work is staggered across entity IDs: noise/target scans, ally coordination and block-breach checks no longer all run for every zombie on the same tick.
+- Cadaver, Frost, Berserker and Shadow skin variants are generated from the built-in vanilla zombie texture at client startup. Only green skin pixels are recolored; clothing and the original UV atlas are preserved. No server renderer classes are loaded.
 
 ## Testing notes
 
