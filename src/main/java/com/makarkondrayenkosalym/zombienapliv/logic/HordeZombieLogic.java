@@ -121,13 +121,14 @@ public final class HordeZombieLogic {
         // Expensive neighborhood queries are deliberately staggered:
         // target/noise scans every second, group coordination every two seconds,
         // and obstruction progress every half-second.
-        if (zombie.tickCount % 20 == 0) {
+        int entityPhase = Math.floorMod(zombie.getId(), 40);
+        if (Math.floorMod(zombie.tickCount, 20) == entityPhase % 20) {
             reactToNoise(zombie, level);
         }
-        if (zombie.tickCount % 40 == 0) {
+        if (Math.floorMod(zombie.tickCount, 40) == entityPhase) {
             coordinateNearbyZombies(zombie, level);
         }
-        if (zombie.tickCount % 10 == 0) {
+        if (Math.floorMod(zombie.tickCount, 10) == entityPhase % 10) {
             tryBreakBlock(zombie, level);
         }
 
