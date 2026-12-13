@@ -1,8 +1,8 @@
 # QA checklist — Zombie Napliv 0.7.0
 
 ## Build and compatibility
-- [ ] Java 17 / Minecraft 1.20.1 / Forge 47.2.0 clean build, reobfuscation and JAR upload.
-- [ ] Manifest and filename report 0.7.0.
+- [x] Java 17 / Minecraft 1.20.1 / Forge 47.2.0 clean build, reobfuscation and JAR upload (GitHub Actions run #186).
+- [x] Packaged JAR filename and manifest report version 0.7.0 (artifact inspected).
 - [ ] Confirm old worlds initialize the new reward marker to their current wave (no retroactive payout on upgrade).
 - [ ] Existing coin balances, perk ownership flags, item registry IDs, shop categories and network protocol 5 remain unchanged.
 - [ ] Confirm same-version client/server connection and dedicated-server startup.
