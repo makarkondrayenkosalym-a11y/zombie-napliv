@@ -16,15 +16,15 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 
 - Saved nightly progression: default 10 zombies on night 1, +3 per night, maximum 60.
 - Zombies gain speed, follow range, damage and health over time. Tanks grow to several hundred health, while large Gromila brutes use the giant model and a heavy stomp.
-- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks, Leaders, ten mutant roles, Cadavers and the Plague Carrier. Skeleton archers, Strays and Wither Skeleton knights also join the later waves. Cadavers, Frost zombies, Berserkers, Shadows and Plague Carriers receive subtle vanilla-style skin tints on clients.
-- New roles: Leaper (jumps into combat), Frost (slows on hit), Acid (poisons at range), Medic (heals nearby horde members), Shieldbearer (high damage resistance), Pyro (fires burning arrows), Electric (short-range stun pulse), Shadow (brief invisibility), Flying Archer (hovers and shoots bows), Berserker (rages at low health) and Plague Carrier (infects players with Hunger and Weakness).
-- Unlocks: Leaper night 6; Frost night 8; Acid night 9; Medic night 10; Shieldbearer night 11; Pyro and Cadaver night 12; Electric night 13; Shadow night 15; Flying Archer night 16; Berserker night 18; Plague Carrier night 24.
+- Horde types include normal and armored zombies, small fast infected, heavy Gromilas, giant Gromila brutes, Runners, Breachers, Bombers, Screamers, Spitters, Hunters, Tanks, Leaders, ten mutant roles, Cadavers, the Plague Carrier and the new Shockwave Brute. Skeleton archers, Strays and Wither Skeleton knights also join the later waves. Cadavers, Frost zombies, Berserkers, Shadows and Plague Carriers receive subtle vanilla-style skin tints on clients.
+- New roles: Leaper (jumps into combat), Frost (slows on hit), Acid (poisons at range), Medic (heals nearby horde members), Shieldbearer (high damage resistance), Pyro (fires burning arrows), Electric (short-range stun pulse), Shadow (brief invisibility), Flying Archer (hovers and shoots bows), Berserker (rages at low health), Plague Carrier (infects players with Hunger and Weakness) and Shockwave Brute (telegraphs a ground slam, then launches a block-safe area shockwave).
+- Unlocks: Leaper night 6; Frost night 8; Acid night 9; Medic night 10; Shieldbearer night 11; Pyro and Cadaver night 12; Electric night 13; Shadow night 15; Flying Archer night 16; Berserker night 18; Plague Carrier night 24; Shockwave Brute night 30.
 - The Flying Archer is still a vanilla Zombie entity: it uses server-side no-gravity movement, keeps a controlled hover distance from its target, and attacks with ordinary arrows. No extra entity or animation dependency is required. Cadavers are slow, durable infected that emit visible spores and release a short-range Poison cloud when killed. Plague Carriers unlock at wave 24; their melee hits can briefly inflict Hunger and Weakness, so keep distance and watch their green spore particles.
-- The Horde Hub tracks 37 unlocks, including post-century boss milestones at waves 120, 140, 160 and 180.
+- The Horde Hub tracks 38 unlocks, including the Shockwave Brute and post-century boss milestones at waves 120, 140, 160 and 180.
 - Every twentieth wave adds a unique giant siege enemy. Wave 20 brings a Giant Tank, waves 40–80 escalate its armor and health, and wave 100 introduces the 2,400-health Colossus with a heavy area stomp. After wave 100 the bosses continue evolving: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with rising health, damage, speed and armor. Regular horde zombies, giant brutes and skeletons also keep gaining health/damage after 100; late waves contain more skeletons and a higher share of Wither Skeleton knights. Automatic mode now uses the unbounded current world wave for mob stats, while manual strength overrides still work; milestone bosses follow the actual world night. Late-game scaling therefore no longer freezes at level 100.
 - Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
 - A warning is sent to players near the village when a horde arrives; later-night assaults use a more urgent warning.
-- Bow and crossbow zombies fire vanilla arrows. When TaCZ 1.20.1 is installed on both server and clients, later-wave gunners use real TaCZ pistols, SMGs, rifles, shotguns, sniper rifles, machine guns and rare miniguns; without TaCZ, the mod safely falls back to vanilla bows/crossbows.
+- Bow and crossbow zombies fire stronger wave-scaled vanilla arrows. From wave 50 each large horde guarantees a small armed squad; visible players are prioritized as targets. When TaCZ 1.20.1 is installed on both server and clients, most of that squad uses real TaCZ pistols, SMGs, rifles, shotguns, sniper rifles and machine guns; without TaCZ, the mod safely falls back to bows/crossbows.
 - Zombies react to walking, sprinting, sneaking, combat and player projectiles.
 - Nearby horde members share targets; zombies attack villagers as the default siege objective unless a recent player noise draws them away.
 - Approved wooden blocks can be breached. At night 15+, Breachers, Tanks, Heavy zombies and Berserkers can deliberately break a safe whitelist of stone blocks faster; ordinary horde members only gain stone breaching at night 28+. Ores, obsidian, containers and bedrock are excluded.
@@ -42,11 +42,14 @@ Earn personal coins for kills. Rewards now depend on the creature and the wave:
 - Ordinary horde zombie starts at 3 coins and gains +1 every five waves.
 - Wave 20 Tank or milestone Giant → 85 coins; later Tanks and giants pay more. The wave-100 Colossus pays 1,000 coins.
 
-At the end of each successfully started horde night, every online non-spectator player receives a separate survival reward: **wave number × 10 coins** (wave 1 = 10, wave 10 = 100, wave 100 = 1,000). The reward is issued once, is saved against duplicate payouts, and is still granted when players sleep through the remaining night. Kill-bounty perks do not multiply this fixed wave reward. Completing waves 1–100 grants 50,500 coins in total from wave rewards alone.
+At the end of each successfully started horde night, every online non-spectator player receives a separate survival reward. Waves 1–50 pay **wave × 10 coins**; after wave 50 the reward accelerates to **500 + (wave − 50) × 20**. Wave 1 = 10, wave 10 = 100, wave 50 = 500, wave 100 = 1,500, and wave 300 = 5,500. The reward is issued once, is saved against duplicate payouts, and is still granted when players sleep through the remaining night. Kill-bounty perks do not multiply this fixed wave reward. Completing waves 1–100 grants 63,250 coins in total from wave rewards alone.
 
 The H shop has separate tabs for Pistols, SMGs, Rifles, Shotguns, Snipers, Machine Guns and Heavy Weapons, alongside Equipment, Armor, Food, Ammo, Attachments and permanent Survivor Upgrades. Weapon names include their class—for example, “Glock 17 (пистолет)” and “M4A1 (штурмовая винтовка)”—so the purpose of each gun is clear.
-- Club → 20 coins; Iron Sword → 90 coins; Crossbow → 110 coins; Baseball Bat → 240 coins (knocks undead away)
-- Armor sets: leather → 220 coins; chainmail → 480; iron → 900; diamond → 2,200.
+- Club → 20 coins; Iron Sword → 90 coins; Crossbow → 110 coins; Baseball Bat → 100 coins; Machete → 200 coins.
+- Sledgehammer → 950 coins (unlocks at wave 25); its block-safe shockwave hits nearby enemies and knocks them back.
+- Chainsaw → 850 coins; hold right-click to engage its saw and deal repeated close-range hits.
+- Phoenix Medkit → 900 coins (unlocks at wave 35); fully heals, cleanses common debuffs and grants a short defensive window.
+- Armor sets: leather → 220 coins; chainmail → 480; iron → 900; diamond → 2,200; Titan netherite set → 18,000 coins (unlocks at wave 50).
 - Machine Guns: M249 → 1,850 coins; RPK → 2,200; PKM → 2,600; FN Evolys → 2,400.
 - Heavy Weapons: Minigun → 3,500 coins; M320 → 1,900; RPG-7 → 2,500.
 - Food includes bread, cooked meat, baked potatoes, carrots, salmon, pumpkin pies, golden carrots, honey bottles, stew and golden apples.
@@ -56,16 +59,19 @@ The mod also includes more than 20 server-awarded advancements: first kill, Grom
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
-### Survivor equipment (0.4.0) and Cadaver update (0.4.1)
+### Survivor equipment (0.4.0–0.8.0)
 
 - **Riot Shield** — 600 durability and the normal Minecraft shield block mechanic. It blocks frontal attacks and projectiles; craft it by reinforcing a regular shield with iron.
-- **Chainsaw** — a fast axe-like melee tool with 520 durability. It can cut wood and deals +2 damage to undead enemies. It is intentionally not an instant-kill weapon.
+- **Chainsaw** — a custom 3D saw with 650 durability. Hold right-click to engage the chain; while running, it deals repeated close-range damage every 8 ticks rather than behaving like a normal sword.
 - **Field Medkit** — restores 7 health points and removes Poison, Wither and Slowness. It is consumed on use, has a 5-second cooldown, and cannot be wasted at full health when no listed debuff is active.
+- **Phoenix Medkit** — restores the player to full health, clears several dangerous effects and fire, grants short Resistance/Regeneration and 20 seconds of Absorption. One-use item with a 60-second cooldown.
+- **Sledgehammer** — heavy 3D melee weapon with a telegraphed area shockwave. It damages and knocks back nearby enemies; it never creates a world explosion or breaks blocks.
+- **Titan Armor** — a late-game enchanted netherite set available from wave 50. Each piece adds +10 armor and +6 toughness on top of netherite values, with Protection IV, Unbreaking III and Mending.
 - **Baseball Bat** — a custom 3D wooden melee weapon with 420 durability. It deals modest damage but knocks undead enemies back to create breathing room; craft it from spruce planks and a stick or buy it from the Equipment tab.
 
 The shield, chainsaw, medkit and baseball bat are available from the Equipment tab. The baseball bat has its own 3D model and crafting recipe. No extra library or TaCZ installation is required.
 
-### Survivor upgrades (0.5.0–0.7.0)
+### Survivor upgrades (0.5.0–0.8.0)
 
 Buy permanent upgrades with coins in the new **Улучшения** shop tab. They are saved to the player and survive death and relog:
 - **Полевой медик** — wave 5, 280 coins: medkits heal +3 HP.
@@ -81,10 +87,11 @@ Buy permanent upgrades with coins in the new **Улучшения** shop tab. Th
 - **Ветеран снабжения** — wave 125, 32,000 coins: an additional +20% coins from kills; stacks with Scavenger for +40% total.
 - **Крепкое сердце** — wave 130, 32,000 coins: +4 maximum health (two extra hearts).
 - **Броня ветерана** — wave 150, 40,000 coins: an additional −8% incoming damage; stacks with Reinforced Vest for −18% total.
+- **Бесконечный боезапас** — wave 50, 10,000 coins: grants a universal TaCZ creative ammo box with unlimited reserve ammunition. Normal magazine capacity, reload animation and reload time remain; requires TaCZ on the server and client.
 
-All perks are one-time purchases saved per player across death and relog. Unlocks use the real world progression wave rather than the temporary 1–100 horde-strength override. The shop validates ownership, unlocks and coin payment on the server.
+All 14 perks are one-time purchases saved per player across death and relog. Unlocks use the real world progression wave rather than the temporary manual strength setting. The shop validates ownership, unlocks and coin payment on the server.
 
-In Creative mode, the singleplayer world owner or a dedicated-server operator can open the Settings tab to change horde activation, difficulty, size, wood breaking, stone breaching, dirt building and noise reaction. Settings are saved in the world and synchronized by the server.
+In Creative mode, the singleplayer world owner or a dedicated-server operator can open the Settings tab to change horde activation, difficulty, wood breaking, stone breaching, dirt building and noise reaction. Manual horde strength can be set from 1 to 300; manual horde size can be set from 1 to 60, or 0 for automatic sizing. Settings are saved in the world and synchronized by the server.
 
 ## Commands
 
@@ -105,11 +112,11 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.7.0.jar`.
+JAR output: `build/libs/zombie_napliv-0.8.0.jar`.
 
 ## Performance and visual safeguards (0.4.2)
 
-- A player cluster has a maximum of 48 active Zombie Napliv-tagged mobs in its 96-block horizontal radius. At capacity, reinforcement spawning waits instead of piling up more entities.
+- A player cluster has a maximum of 60 active Zombie Napliv-tagged mobs in its 96-block horizontal radius. At capacity, reinforcement spawning waits instead of piling up more entities.
 - AI neighborhood work is staggered across entity IDs: noise/target scans, ally coordination and block-breach checks no longer all run for every zombie on the same tick.
 - Cadaver, Frost, Berserker and Shadow skin variants are generated from the built-in vanilla zombie texture at client startup. Only green skin pixels are recolored; clothing and the original UV atlas are preserved. No server renderer classes are loaded.
 
