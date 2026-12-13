@@ -41,7 +41,7 @@ public final class HordeSavedData extends SavedData {
         data.lastReinforcementGameTime = tag.contains("LastReinforcementGameTime")
                 ? Math.max(-1L, tag.getLong("LastReinforcementGameTime")) : -1L;
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
-        data.sizeOverride = Math.max(0, Math.min(300, tag.getInt("SizeOverride")));
+        data.sizeOverride = Math.max(0, Math.min(60, tag.getInt("SizeOverride")));
         String savedDifficulty = tag.getString("Difficulty");
         if (savedDifficulty.equals("easy") || savedDifficulty.equals("normal") || savedDifficulty.equals("hard")) {
             data.difficulty = savedDifficulty;
@@ -117,7 +117,7 @@ public final class HordeSavedData extends SavedData {
     public void setEnabled(boolean value) { enabled = value; setDirty(); }
     public void toggleEnabled() { setEnabled(!enabled); }
     public int getSizeOverride() { return sizeOverride; }
-    public void setSizeOverride(int value) { sizeOverride = Math.max(0, Math.min(300, value)); setDirty(); }
+    public void setSizeOverride(int value) { sizeOverride = Math.max(0, Math.min(60, value)); setDirty(); }
     public void cycleSizeOverride() {
         sizeOverride = switch (sizeOverride) { case 0 -> 20; case 20 -> 40; case 40 -> 60; default -> 0; };
         setDirty();
