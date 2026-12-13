@@ -241,7 +241,7 @@ public final class SurvivorPerks {
 
         String[] keys = {
                 SECOND_WIND_READY, ADRENALINE_READY, TACTICAL_SPRINT_READY,
-                COMBAT_REFLEX_READY, BLOOD_HARVEST_READY
+                COMBAT_REFLEX_READY, BLOOD_HARVEST_READY, FIELD_REGENERATION_READY
         };
         for (String key : keys) {
             event.getEntity().getPersistentData().putLong(key,
