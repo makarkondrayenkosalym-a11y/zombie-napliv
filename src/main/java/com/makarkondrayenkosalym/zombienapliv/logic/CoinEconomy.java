@@ -91,6 +91,10 @@ public final class CoinEconomy {
             return;
         }
 
+        // Every horde kill earns an additional progression bonus: +1 coin
+        // per four horde-strength levels. This scales ordinary infected as
+        // well as specialist roles, while leaving passive/non-horde kills alone.
+        reward = applyHordeWaveBonus(victim, reward);
         reward = SurvivorPerks.applyCoinBonus(killer, reward);
         victim.getPersistentData().putBoolean(BOUNTY_PAID_KEY, true);
         int balance = addCoins(killer, reward);
@@ -120,6 +124,20 @@ public final class CoinEconomy {
         long kills = Math.max(0L, event.getOriginal().getPersistentData().getLong(KILLS_KEY));
         event.getEntity().getPersistentData().putInt(BALANCE_KEY, balance);
         event.getEntity().getPersistentData().putLong(KILLS_KEY, kills);
+    }
+
+    /**
+     * Progressive bonus paid for every horde kill, including ordinary zombies
+     * and special roles. The configured horde level is stored in NIGHT_TAG when
+     * the mob is created, so manually raised levels and 100+ waves scale alike.
+     */
+    public static int applyHordeWaveBonus(LivingEntity victim, int baseReward) {
+        if (baseReward <= 0 || !victim.getPersistentData().getBoolean(HordeZombieLogic.HORDE_TAG)) {
+            return Math.max(0, baseReward);
+        }
+        int wave = Math.max(1, victim.getPersistentData().getInt(HordeZombieLogic.NIGHT_TAG));
+        long waveBonus = wave / 4L;
+        return (int) Math.min(Integer.MAX_VALUE, (long) baseReward + waveBonus);
     }
 
     /**
