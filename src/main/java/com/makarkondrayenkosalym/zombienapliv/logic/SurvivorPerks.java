@@ -96,7 +96,7 @@ public final class SurvivorPerks {
         }
         Perk perk = PERKS[index];
         return perk.cost() + " коинов → " + perk.name() + " — " + perk.effect()
-                + " (открывается с волны " + perk.unlockWave() + ")";
+                + " (доступно при уровне орды " + perk.unlockWave() + ")";
     }
 
     public static boolean hasPerk(Player player, int index) {
@@ -138,11 +138,14 @@ public final class SurvivorPerks {
             return false;
         }
 
-        // Use the real progression wave, not the temporary 1–100 horde-strength override.
-        int wave = HordeSavedData.get(player.serverLevel().getServer().overworld()).getCurrentNight();
-        if (wave < perk.unlockWave()) {
+        // In manual mode the selected horde strength also determines shop/perk unlocks.
+        // Automatic mode falls back to the real progression night.
+        int unlockLevel = HordeSavedData.get(player.serverLevel().getServer().overworld())
+                .getEffectiveUnlockLevel();
+        if (unlockLevel < perk.unlockWave()) {
             player.sendSystemMessage(Component.literal("Улучшение «" + perk.name()
-                    + "» откроется с волны " + perk.unlockWave() + ". Сейчас волна " + wave + "."));
+                    + "» доступно при уровне орды " + perk.unlockWave()
+                    + ". Текущий уровень орды: " + unlockLevel + "."));
             return false;
         }
 
