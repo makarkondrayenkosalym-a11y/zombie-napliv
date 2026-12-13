@@ -279,8 +279,8 @@ public final class HordeZombieLogic {
         switch (id) {
             case 0 -> { // Stun Pulse: short, clearly telegraphed close-range lock.
                 if (distance > 25.0D) return;
-                pulseStun(zombie, level, 3.8D, 0.0F, 36);
-                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 220);
+                pulseStun(zombie, level, 3.8D, 0.0F, 26);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 360);
             }
             case 1 -> { // Toxic Spitter.
                 if (distance < 25.0D || distance > 324.0D || !zombie.hasLineOfSight(target)) return;
@@ -295,7 +295,7 @@ public final class HordeZombieLogic {
             case 3 -> { // Concussive spit: impact stuns a group.
                 if (distance < 25.0D || distance > 324.0D || !zombie.hasLineOfSight(target)) return;
                 launchMutantProjectile(zombie, level, target, 2);
-                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 170);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 220);
             }
             case 4 -> { // Frost Nova.
                 if (distance > 64.0D) return;
@@ -364,15 +364,15 @@ public final class HordeZombieLogic {
             }
             case 17 -> { // Disruptor: longer-range electrical stun burst.
                 if (distance > 49.0D) return;
-                pulseStun(zombie, level, 4.4D, 2.0F, 48);
+                pulseStun(zombie, level, 4.4D, 2.0F, 36);
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, zombie.getX(), zombie.getY() + 0.8D,
                         zombie.getZ(), 28, 1.4D, 0.55D, 1.4D, 0.08D);
-                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 240);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 320);
             }
             case 18 -> { // Siege Bomber: entity-only shock explosion.
                 if (distance > 100.0D) return;
                 entityOnlyBlast(zombie, level, 4.8D, 4.0F, true);
-                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 260);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 320);
             }
             case 19 -> { // War Howler: support role.
                 if (distance > 576.0D) return;
