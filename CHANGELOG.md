@@ -6,7 +6,7 @@
 - Reduced repeat medkit price and made ammo packs a little cheaper.
 - Fixed high-tier perk unlocks to use the real world wave, not the manual 1–100 horde-strength override; wave-125+ upgrades can now be purchased in automatic progression.
 - Hardened coin arithmetic against integer overflow. Added one backward-compatible SavedData field; existing player coin balances, perk keys, item IDs, shop category IDs and network protocol 5 remain unchanged.
-- CI build/reobfuscation and JAR packaging: pending. Runtime balance, multiplayer and gameplay checks remain required; see QA_0.7.0.md.
+- GitHub Actions run #186 passed Java 17 compilation, Forge reobfuscation and JAR packaging. Runtime balance, multiplayer and gameplay checks remain required; see QA_0.7.0.md.
 
 ## 0.6.0 — Siege Beast and veteran survivor upgrades
 
