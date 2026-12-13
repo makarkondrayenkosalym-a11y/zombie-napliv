@@ -98,7 +98,7 @@ public final class SupplyExchange {
                     new ItemStack(Items.DIAMOND_BOOTS)
             ), "2200 коинов → полный комплект алмазной брони"),
             new Offer(18_000, SupplyExchange::createTitanArmor,
-                    "18 000 коинов → комплект «Титан»: незерит, Защита IV, усиленная броня и прочность (от волны 50)", 50)
+                    "18 000 коинов → комплект «Титан»: незерит, Защита IV, усиленная броня и прочность (доступно при уровне орды 50)", 50)
     };
 
     private static final Offer[] FOOD_OFFERS = new Offer[]{
@@ -249,8 +249,8 @@ public final class SupplyExchange {
         Offer[] offers = getOffers(category);
         if (index < 0 || index >= offers.length) return "";
         Offer offer = offers[index];
-        return offer.unlockWave() > 0 && !offer.description().contains("от волны")
-                ? offer.description() + " (открывается с волны " + offer.unlockWave() + ")"
+        return offer.unlockWave() > 0 && !offer.description().contains("от уровня орды")
+                ? offer.description() + " (доступно при уровне орды " + offer.unlockWave() + ")"
                 : offer.description();
     }
 
@@ -289,10 +289,11 @@ public final class SupplyExchange {
         player.getPersistentData().putLong("ZombieNaplivTradeTick", now);
 
         Offer offer = offers[offerId];
-        int currentWave = HordeSavedData.get(player.serverLevel().getServer().overworld()).getCurrentNight();
-        if (currentWave < offer.unlockWave()) {
-            player.sendSystemMessage(Component.literal("Этот комплект откроется с волны "
-                    + offer.unlockWave() + ". Сейчас волна " + currentWave + "."));
+        int currentUnlockLevel = HordeSavedData.get(player.serverLevel().getServer().overworld())
+                .getEffectiveUnlockLevel();
+        if (currentUnlockLevel < offer.unlockWave()) {
+            player.sendSystemMessage(Component.literal("Этот комплект доступен при уровне орды "
+                    + offer.unlockWave() + ". Текущий уровень орды: " + currentUnlockLevel + "."));
             return;
         }
         if (CoinEconomy.getBalance(player) < offer.cost()) {
