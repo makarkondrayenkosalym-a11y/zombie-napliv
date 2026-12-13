@@ -35,7 +35,9 @@ public final class HordeSavedData extends SavedData {
         data.lastGiantWaveSpawned = Math.max(0, tag.getInt("LastGiantWaveSpawned"));
         data.powerOverride = Math.max(0, Math.min(100, tag.getInt("PowerOverride")));
         data.lastTriggeredDay = tag.getLong("LastTriggeredDay");
-        data.lastWaveRewardedNight = Math.max(0, tag.getInt("LastWaveRewardedNight"));
+        // Legacy worlds start at the current wave to avoid a surprise back-payment on upgrade.
+        data.lastWaveRewardedNight = tag.contains("LastWaveRewardedNight")
+                ? Math.max(0, tag.getInt("LastWaveRewardedNight")) : data.currentNight;
         data.lastReinforcementGameTime = tag.contains("LastReinforcementGameTime")
                 ? Math.max(-1L, tag.getLong("LastReinforcementGameTime")) : -1L;
         data.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
