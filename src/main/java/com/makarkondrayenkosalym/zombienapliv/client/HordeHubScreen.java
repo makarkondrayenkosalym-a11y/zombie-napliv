@@ -162,7 +162,7 @@ public final class HordeHubScreen extends Screen {
                 return "Следующее открытие: " + VARIANTS[i] + " — сила " + UNLOCK_LEVELS[i] + ".";
             }
         }
-        return "Все 31 класс и босс уже открыт.";
+        return "Все 32 класса и босса уже открыты.";
     }
 
     @Override
@@ -207,11 +207,11 @@ public final class HordeHubScreen extends Screen {
                 String state = unlocked ? "[+] " : "[-] ";
                 String label = state + VARIANTS[i] + " — "
                         + (unlocked ? "доступен" : "сила " + UNLOCK_LEVELS[i]);
-                int row = i / 3;
-                int column = i % 3;
-                int x = left + 18 + column * 205;
+                int row = i / 4;
+                int column = i % 4;
+                int x = left + 18 + column * 150;
                 int y = top + 145 + row * 14;
-                String visibleLabel = font.plainSubstrByWidth(label, 195);
+                String visibleLabel = font.plainSubstrByWidth(label, 145);
                 graphics.drawString(font, visibleLabel, x, y,
                         unlocked ? 0xFF91D49A : 0xFF929BA5, false);
             }
