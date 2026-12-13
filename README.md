@@ -4,6 +4,12 @@
 
 A cooperative zombie-siege survival mod. The horde grows night by night, reacts to player activity, attacks villages, breaks selected wooden defenses and builds limited dirt climbs.
 
+## Manual strength and shop unlocks (0.8.7)
+
+- The selected manual horde strength is also the shop/perk unlock tier. For example, manual strength 100 unlocks Phoenix Medkit (35), Sledgehammer (25), Titan armor (50) and all other offers/perks requiring level 100 or lower even if the actual world progression is still on night 1.
+- Auto mode uses the real world night for unlocks. Changing manual strength does not advance the saved night or grant extra survival payouts.
+- Client and server must use matching 0.8.7 builds (network protocol 6); older protocol-5 servers are rejected instead of silently checking purchases against old unlock logic.
+
 ## Compatibility
 
 - No dependency on Village Reputation or other content mods.
@@ -51,7 +57,7 @@ Earn personal coins for kills. Rewards now depend on the creature and the wave:
 - Ordinary horde zombie starts at 3 coins and gains +1 every five horde levels, plus a universal kill bonus of +1 coin per four horde levels. That means an ordinary infected pays 3 at level 1, 25 at level 50, 48 at level 100, 93 at level 200 and 138 at level 300. The same +level/4 bonus applies to every special horde enemy, before Survivor Perks coin multipliers; passive mobs and unrelated vanilla enemies are unchanged.
 - Wave 20 Tank or milestone Giant → 85 coins; later Tanks and giants pay more. The wave-100 Colossus pays 1,000 coins.
 
-At the end of each successfully started horde night, every online non-spectator player receives a separate survival reward. Waves 1–50 pay **wave × 10 coins**; after wave 50 the reward accelerates to **500 + (wave − 50) × 20**. Wave 1 = 10, wave 10 = 100, wave 50 = 500, wave 100 = 1,500, and wave 300 = 5,500. The reward is issued once, is saved against duplicate payouts, and is still granted when players sleep through the remaining night. Kill-bounty perks do not multiply this fixed wave reward. Completing waves 1–100 grants 63,250 coins in total from wave rewards alone.
+At the end of each successfully started horde night, every online non-spectator player receives a separate survival reward. Waves 1–50 pay **wave × 10 coins**. After wave 50, the reward accelerates using **500 + 20d + d²/5**, where **d = wave − 50**. Examples: wave 1 = 10, wave 10 = 100, wave 50 = 500, wave 51 = 520, wave 100 = 2,000, wave 150 = 4,500, wave 200 = 8,000 and wave 300 = 18,000 coins. The reward is issued once per successfully completed night, saved against duplicate payouts, and still granted when players sleep through the remaining night. Kill-bounty perks do not multiply this fixed wave reward. Completing waves 1–100 grants 71,835 coins in total from survival rewards alone.
 
 The H shop has separate tabs for Pistols, SMGs, Rifles, Shotguns, Snipers, Machine Guns and Heavy Weapons, alongside Equipment, Armor, Food, Ammo, Attachments and permanent Survivor Upgrades. Weapon names include their class—for example, “Glock 17 (пистолет)” and “M4A1 (штурмовая винтовка)”—so the purpose of each gun is clear.
 - Club → 20 coins; Iron Sword → 90 coins; Crossbow → 110 coins; Baseball Bat → 100 coins; Machete → 200 coins.
