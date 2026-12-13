@@ -118,9 +118,16 @@ public final class HordeZombieLogic {
         if (!taczGunner) {
             performRangedAttack(zombie);
         }
-        if (zombie.tickCount % 10 == 0) {
+        // Expensive neighborhood queries are deliberately staggered:
+        // target/noise scans every second, group coordination every two seconds,
+        // and obstruction progress every half-second.
+        if (zombie.tickCount % 20 == 0) {
             reactToNoise(zombie, level);
+        }
+        if (zombie.tickCount % 40 == 0) {
             coordinateNearbyZombies(zombie, level);
+        }
+        if (zombie.tickCount % 10 == 0) {
             tryBreakBlock(zombie, level);
         }
 
