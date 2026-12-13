@@ -85,7 +85,7 @@ public final class HordeCommands {
                                             ), true);
                                             return 1;
                                         }))
-                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 300))
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 60))
                                         .executes(context -> {
                                             int amount = IntegerArgumentType.getInteger(context, "amount");
                                             getData(context.getSource().getLevel()).setSizeOverride(amount);
