@@ -1,3 +1,23 @@
+# Session handoff — Zombie Napliv 0.8.1 Balance and Performance Hardening
+
+## Current 0.8.1 update
+- Repository: makarkondrayenkosalym-a11y/zombie-napliv
+- Branch: feature/0.8.1-balance-performance-hardening, based on feature/0.8.0-endgame-armory-mutants at 3b3dcc8df427738fb8ae14f96a65ba9245960011.
+- Intended PR target: feature/0.8.0-endgame-armory-mutants. The 0.8.0 branch and main remain untouched.
+- Version: 0.8.1; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol remains 5.
+- Nerfed Titan set from +10 armor / +6 toughness per piece to +2 armor / +1 toughness per piece (+8/+4 across the full four-piece set), retaining Protection IV, Unbreaking III and Mending.
+- Added abandoned-horde cleanup for any Horde-tagged Mob (zombies, skeletons, giants and ravagers): check is staggered every 200 entity ticks; starts a 6,000-game-tick grace window only when no player is within 128 blocks and there is no living target. Any nearby player or valid target cancels the timer.
+- Cached TaCZ reflection API and Method handles lazily per class loader. Gunner target reacquisition now runs every 20 ticks with entity-ID staggering. TaCZ remains optional and existing crossbow fallback is retained.
+- Existing item IDs, persistent coin/perk keys, world SavedData schema and network protocol 5 are retained.
+- Audit: AUDIT_0.8.1.md. Test checklist: QA_0.8.1.md.
+- Runtime verification remains required, especially abandoned-mob cleanup, TaCZ mobs, Titan damage mitigation, 100+ wave TPS and multiplayer with Village Reputation.
+
+## Validation status
+- CI status: pending at the time this handoff was prepared. Do not claim runtime validation from compilation alone.
+- Main and the 0.8.0 base branch remain untouched. PR target is the 0.8.0 feature branch, not main.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.0 Endgame Survival and Armory
 
 ## Current 0.8.0 update

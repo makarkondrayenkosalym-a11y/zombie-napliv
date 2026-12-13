@@ -23,6 +23,8 @@ A cooperative zombie-siege survival mod. The horde grows night by night, reacts 
 - The Horde Hub tracks 38 unlocks, including the Shockwave Brute and post-century boss milestones at waves 120, 140, 160 and 180.
 - Every twentieth wave adds a unique giant siege enemy. Wave 20 brings a Giant Tank, waves 40–80 escalate its armor and health, and wave 100 introduces the 2,400-health Colossus with a heavy area stomp. After wave 100 the bosses continue evolving: Titan of the Swarm (120), Hive Colossus (140), Swarm Archon (160) and Prime Colossus (180+), with rising health, damage, speed and armor. Regular horde zombies, giant brutes and skeletons also keep gaining health/damage after 100; late waves contain more skeletons and a higher share of Wither Skeleton knights. Automatic mode now uses the unbounded current world wave for mob stats, while manual strength overrides still work; milestone bosses follow the actual world night. Late-game scaling therefore no longer freezes at level 100.
 - Horde Leaders rally nearby horde members, share their target over a wider radius and give nearby fighters a short Speed I boost.
+- Abandoned horde mobs are cleaned up after five minutes only when no player is within 128 blocks and the mob has no living target. Active village attacks and nearby fights are preserved.
+- TaCZ gunner API methods are resolved lazily and cached; retarget scans are staggered every 20 ticks rather than every 10 to reduce repeated spatial queries during large late-game sieges.
 - A warning is sent to players near the village when a horde arrives; later-night assaults use a more urgent warning.
 - Bow and crossbow zombies fire stronger wave-scaled vanilla arrows. From wave 50 each large horde guarantees a small armed squad; visible players are prioritized as targets. When TaCZ 1.20.1 is installed on both server and clients, most of that squad uses real TaCZ pistols, SMGs, rifles, shotguns, sniper rifles and machine guns; without TaCZ, the mod safely falls back to bows/crossbows.
 - Zombies react to walking, sprinting, sneaking, combat and player projectiles.
@@ -59,19 +61,19 @@ The mod also includes more than 20 server-awarded advancements: first kill, Grom
 
 Steel Sword can also be crafted from 2 Steel Ingots and a stick.
 
-### Survivor equipment (0.4.0–0.8.0)
+### Survivor equipment (0.4.0–0.8.1)
 
 - **Riot Shield** — 600 durability and the normal Minecraft shield block mechanic. It blocks frontal attacks and projectiles; craft it by reinforcing a regular shield with iron.
 - **Chainsaw** — a custom 3D saw with 650 durability. Hold right-click to engage the chain; while running, it deals repeated close-range damage every 8 ticks rather than behaving like a normal sword.
 - **Field Medkit** — restores 7 health points and removes Poison, Wither and Slowness. It is consumed on use, has a 5-second cooldown, and cannot be wasted at full health when no listed debuff is active.
 - **Phoenix Medkit** — restores the player to full health, clears several dangerous effects and fire, grants short Resistance/Regeneration and 20 seconds of Absorption. One-use item with a 60-second cooldown.
 - **Sledgehammer** — heavy 3D melee weapon with a telegraphed area shockwave. It damages and knocks back nearby enemies; it never creates a world explosion or breaks blocks.
-- **Titan Armor** — a late-game enchanted netherite set available from wave 50. Each piece adds +10 armor and +6 toughness on top of netherite values, with Protection IV, Unbreaking III and Mending.
+- **Titan Armor** — a late-game enchanted netherite set available from wave 50. Each piece adds +2 armor and +1 toughness on top of netherite values (+8 armor / +4 toughness for the full set), with Protection IV, Unbreaking III and Mending.
 - **Baseball Bat** — a custom 3D wooden melee weapon with 420 durability. It deals modest damage but knocks undead enemies back to create breathing room; craft it from spruce planks and a stick or buy it from the Equipment tab.
 
 The shield, chainsaw, medkit and baseball bat are available from the Equipment tab. The baseball bat has its own 3D model and crafting recipe. No extra library or TaCZ installation is required.
 
-### Survivor upgrades (0.5.0–0.8.0)
+### Survivor upgrades (0.5.0–0.8.1)
 
 Buy permanent upgrades with coins in the new **Улучшения** shop tab. They are saved to the player and survive death and relog:
 - **Полевой медик** — wave 5, 280 coins: medkits heal +3 HP.
@@ -112,7 +114,7 @@ Java 17 and Gradle 8.8:
 gradle --no-daemon clean build
 ```
 
-JAR output: `build/libs/zombie_napliv-0.8.0.jar`.
+JAR output: `build/libs/zombie_napliv-0.8.1.jar`.
 
 ## Performance and visual safeguards (0.4.2)
 
