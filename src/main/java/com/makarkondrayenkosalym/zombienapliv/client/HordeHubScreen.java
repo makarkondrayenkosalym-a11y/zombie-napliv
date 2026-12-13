@@ -128,7 +128,7 @@ public final class HordeHubScreen extends Screen {
 
             sizeInput = new EditBox(font, left + 164, top + 258, 52, 20,
                     Component.literal("Число зомби"));
-            sizeInput.setMaxLength(3);
+            sizeInput.setMaxLength(2);
             sizeInput.setFilter(value -> value.isEmpty()
                     || value.chars().allMatch(Character::isDigit));
             sizeInput.setValue(Integer.toString(sizeOverride));
@@ -161,7 +161,7 @@ public final class HordeHubScreen extends Screen {
         }
         try {
             int value = Integer.parseInt(sizeInput.getValue());
-            if (value >= 0 && value <= 300) {
+            if (value >= 0 && value <= 60) {
                 HordeNetwork.CHANNEL.sendToServer(new HordeNetwork.SettingsUpdateC2S(9, value));
             }
         } catch (NumberFormatException exception) {
@@ -214,7 +214,7 @@ public final class HordeHubScreen extends Screen {
                     left + 18, top + 218, 0xFFFFD18A, false);
             graphics.drawString(font, "Число зомби: " + (sizeOverride == 0 ? "АВТО" : sizeOverride),
                     left + 18, top + 254, 0xFFFFD18A, false);
-            graphics.drawString(font, "Введите силу и численность отдельно. 0 в численности = авто.",
+            graphics.drawString(font, "Сила орды: 1–300. Численность: 1–60. 0 = авто.",
                     left + 18, top + 286, 0xFFB0B7C0, false);
             graphics.drawCenteredString(font, settingsLoaded
                     ? "Настройки сохраняются в данных текущего мира."
