@@ -289,11 +289,12 @@ public final class SupplyExchange {
         player.getPersistentData().putLong("ZombieNaplivTradeTick", now);
 
         Offer offer = offers[offerId];
-        int currentUnlockLevel = HordeSavedData.get(player.serverLevel().getServer().overworld())
-                .getEffectiveUnlockLevel();
+        HordeSavedData hordeData = HordeSavedData.get(player.serverLevel().getServer().overworld());
+        int currentUnlockLevel = hordeData.getEffectiveUnlockLevel();
         if (currentUnlockLevel < offer.unlockWave()) {
             player.sendSystemMessage(Component.literal("Этот комплект доступен при уровне орды "
-                    + offer.unlockWave() + ". Текущий уровень орды: " + currentUnlockLevel + "."));
+                    + offer.unlockWave() + ". Текущий уровень разблокировки: " + currentUnlockLevel
+                    + " (" + hordeData.getEffectiveUnlockSource() + ")."));
             return;
         }
         if (CoinEconomy.getBalance(player) < offer.cost()) {

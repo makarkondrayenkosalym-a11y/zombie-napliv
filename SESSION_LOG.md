@@ -1,3 +1,19 @@
+# Session handoff — Zombie Napliv 0.8.7 Shop Unlocks and Survival Rewards
+
+## Current 0.8.7 update
+- Repository: `makarkondrayenkosalym-a11y/zombie-napliv`.
+- Branch: `feature/0.8.7-shop-unlocks-and-survival-payouts`, based on `feature/0.8.6-combat-effects-polish`.
+- Version: 0.8.7; Minecraft 1.20.1 / Forge 47.2.0 / Java 17; network protocol 6.
+- Added persisted `ShopUnlockOverride` in HordeSavedData. Manual strength sets it together with PowerOverride; switching to Auto/reset clears both. Legacy worlds migrate from old PowerOverride.
+- Manual strength 100 unlocks store/perks through tier 100 even while actual world night is 1. Auto mode uses actual world night. Setting manual strength does not advance night progression or change payout history.
+- Shop/perk error messages now identify the unlock tier and its source.
+- Bumped network protocol 5 -> 6 to prevent older client/server versions from silently using stale shop-unlock code. All multiplayer peers need the same 0.8.7 JAR.
+- Survival payout formula: waves 1–50 remain 10 coins per wave; after wave 50, `500 + 20*d + d*d/5`, with d=wave-50. Payout examples: 51=520, 100=2,000, 150=4,500, 200=8,000, 300=18,000. Waves 1–100 total 71,835 coins. Kill rewards/prices/current balances unchanged.
+- Build/runtime status pending for this head. See QA_0.8.7.md; actual Minecraft tests are still required.
+- Main untouched. Intended PR target: `feature/0.8.6-combat-effects-polish`.
+
+---
+
 # Session handoff — Zombie Napliv 0.8.6 Combat Feedback
 
 ## Current 0.8.6 update
