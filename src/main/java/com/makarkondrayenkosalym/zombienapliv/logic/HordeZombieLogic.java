@@ -6,6 +6,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -21,6 +22,8 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.DoorBlock;
@@ -36,6 +39,7 @@ import com.makarkondrayenkosalym.zombienapliv.data.HordeSavedData;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.List;
@@ -70,6 +74,10 @@ public final class HordeZombieLogic {
     public static final String GIANT_TAG = "ZombieNaplivGiant";
     public static final String FINAL_BOSS_TAG = "ZombieNaplivFinalBoss";
     public static final String SHOCKWAVE_TAG = "ZombieNaplivShockwave";
+    public static final String MUTANT_INDEX_TAG = "ZombieNaplivExtraMutantIndex";
+    public static final int EXTRA_MUTANT_COUNT = 20;
+    private static final String MUTANT_COOLDOWN = "ZombieNaplivExtraMutantCooldown";
+    private static final String MUTANT_PROJECTILE_KIND = "ZombieNaplivMutantProjectileKind";
 
     private static final String BREAK_TARGET = "ZombieNaplivBreakTarget";
     private static final String BREAK_PROGRESS = "ZombieNaplivBreakProgress";
@@ -138,6 +146,7 @@ public final class HordeZombieLogic {
         tickMedic(zombie, level);
         tickShadow(zombie, level);
         tickBerserker(zombie, level);
+        tickExtraMutantAbilities(zombie, level);
         tickShockwave(zombie, level);
         tickScreamer(zombie, level);
         performSpitterAttack(zombie, level);
@@ -176,6 +185,25 @@ public final class HordeZombieLogic {
         double x = zombie.getX();
         double y = zombie.getY() + 0.85D;
         double z = zombie.getZ();
+        int mutantIndex = data.getInt(MUTANT_INDEX_TAG);
+        if (mutantIndex >= 0 && mutantIndex < EXTRA_MUTANT_COUNT) {
+            switch (mutantIndex) {
+                case 0, 17 -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 4, 0.3D, 0.4D, 0.3D, 0.04D);
+                case 1, 10, 16 -> level.sendParticles(ParticleTypes.WITCH, x, y, z, 3, 0.28D, 0.38D, 0.28D, 0.02D);
+                case 2, 15 -> level.sendParticles(ParticleTypes.FLAME, x, y, z, 3, 0.28D, 0.4D, 0.28D, 0.01D);
+                case 3, 18 -> level.sendParticles(ParticleTypes.CRIT, x, y, z, 4, 0.3D, 0.32D, 0.3D, 0.035D);
+                case 4 -> level.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 4, 0.32D, 0.45D, 0.32D, 0.012D);
+                case 5 -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 3, 0.36D, 0.42D, 0.36D, 0.04D);
+                case 6 -> level.sendParticles(ParticleTypes.ITEM_SLIME, x, y, z, 2, 0.3D, 0.4D, 0.3D, 0.01D);
+                case 7 -> level.sendParticles(ParticleTypes.HEART, x, y, z, 2, 0.25D, 0.32D, 0.25D, 0.01D);
+                case 8, 9 -> level.sendParticles(ParticleTypes.SMOKE, x, y, z, 3, 0.32D, 0.38D, 0.32D, 0.008D);
+                case 11, 12 -> level.sendParticles(ParticleTypes.ANGRY_VILLAGER, x, y, z, 2, 0.3D, 0.4D, 0.3D, 0.01D);
+                case 13, 19 -> level.sendParticles(ParticleTypes.NOTE, x, y + 0.4D, z, 3, 0.4D, 0.45D, 0.4D, 0.02D);
+                case 14 -> level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z, 3, 0.3D, 0.42D, 0.3D, 0.02D);
+                default -> level.sendParticles(ParticleTypes.POOF, x, y, z, 2, 0.25D, 0.35D, 0.25D, 0.01D);
+            }
+            return;
+        }
 
         if (data.getBoolean(FINAL_BOSS_TAG)) {
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
@@ -219,6 +247,283 @@ public final class HordeZombieLogic {
             level.sendParticles(ParticleTypes.CRIT, x, y, z,
                     2, 0.28D, 0.35D, 0.28D, 0.025D);
         }
+    }
+
+    /**
+     * Twenty additional mutant classes. Each uses a single cooldown and a
+     * distinct attack/support role; all area attacks are entity-only and never
+     * call Level.explode, so they cannot damage village blocks.
+     */
+    private static void tickExtraMutantAbilities(Zombie zombie, ServerLevel level) {
+        int id = zombie.getPersistentData().getInt(MUTANT_INDEX_TAG);
+        if (id < 0 || id >= EXTRA_MUTANT_COUNT) return;
+
+        int cooldown = zombie.getPersistentData().getInt(MUTANT_COOLDOWN);
+        if (cooldown > 0) {
+            zombie.getPersistentData().putInt(MUTANT_COOLDOWN, cooldown - 1);
+            return;
+        }
+
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive()) return;
+        double distance = zombie.distanceToSqr(target);
+
+        switch (id) {
+            case 0 -> { // Stun Pulse: short, clearly telegraphed close-range lock.
+                if (distance > 25.0D) return;
+                pulseStun(zombie, level, 3.8D, 0.0F, 36);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 220);
+            }
+            case 1 -> { // Toxic Spitter.
+                if (distance < 25.0D || distance > 324.0D || !zombie.hasLineOfSight(target)) return;
+                throwToxicPotion(zombie, level, target, false);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 180);
+            }
+            case 2 -> { // Fireball Spitter.
+                if (distance < 36.0D || distance > 400.0D || !zombie.hasLineOfSight(target)) return;
+                launchMutantProjectile(zombie, level, target, 1);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 180);
+            }
+            case 3 -> { // Concussive spit: impact stuns a group.
+                if (distance < 25.0D || distance > 324.0D || !zombie.hasLineOfSight(target)) return;
+                launchMutantProjectile(zombie, level, target, 2);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 170);
+            }
+            case 4 -> { // Frost Nova.
+                if (distance > 64.0D) return;
+                for (ServerPlayer player : nearbyPlayers(level, zombie.position(), 5.0D)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 90, 2));
+                    player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+                }
+                level.sendParticles(ParticleTypes.SNOWFLAKE, zombie.getX(), zombie.getY() + 0.8D, zombie.getZ(),
+                        35, 3.2D, 0.7D, 3.2D, 0.035D);
+                zombie.playSound(SoundEvents.GLASS_BREAK, 1.1F, 0.65F);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 210);
+            }
+            case 5 -> { // Volt Pouncer.
+                if (distance < 36.0D || distance > 225.0D || !zombie.hasLineOfSight(target)) return;
+                Vec3 direction = target.position().subtract(zombie.position());
+                Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
+                if (horizontal.lengthSqr() < 0.001D) return;
+                horizontal = horizontal.normalize().scale(0.82D);
+                zombie.setDeltaMovement(horizontal.x, 0.52D, horizontal.z);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, zombie.getX(), zombie.getY() + 0.8D,
+                        zombie.getZ(), 16, 0.45D, 0.4D, 0.45D, 0.08D);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 130);
+            }
+            case 6 -> { // Webber.
+                if (distance < 25.0D || distance > 256.0D || !zombie.hasLineOfSight(target)) return;
+                launchMutantProjectile(zombie, level, target, 3);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 190);
+            }
+            case 7, 8, 10, 11, 12 -> { // Melee-on-hit mutants; no idle pulse.
+                return;
+            }
+            case 9 -> { // Smoker: short blindness cloud around itself.
+                if (distance > 64.0D) return;
+                for (ServerPlayer player : nearbyPlayers(level, zombie.position(), 4.5D)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 0));
+                }
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, zombie.getX(), zombie.getY() + 0.8D,
+                        zombie.getZ(), 34, 2.3D, 0.7D, 2.3D, 0.035D);
+                zombie.playSound(SoundEvents.FIRE_EXTINGUISH, 1.0F, 0.7F);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 220);
+            }
+            case 13 -> { // Siren: rallies nearby infected.
+                if (distance > 400.0D || !zombie.hasLineOfSight(target)) return;
+                buffNearbyHorde(zombie, level, MobEffects.MOVEMENT_SPEED, 0, 100, 8.0D);
+                level.sendParticles(ParticleTypes.NOTE, zombie.getX(), zombie.getY() + 1.4D, zombie.getZ(),
+                        18, 0.5D, 0.5D, 0.5D, 0.12D);
+                zombie.playSound(SoundEvents.GOAT_HORN_SOUNDS.get(0).value(), 1.0F, 0.75F);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 240);
+            }
+            case 14 -> { // Rift Stalker.
+                if (distance < 36.0D || distance > 225.0D) return;
+                zombie.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 55, 0, false, false));
+                zombie.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 90, 1));
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, zombie.getX(), zombie.getY() + 0.8D,
+                        zombie.getZ(), 16, 0.35D, 0.5D, 0.35D, 0.05D);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 240);
+            }
+            case 15 -> { // Napalm Spitter.
+                if (distance < 36.0D || distance > 400.0D || !zombie.hasLineOfSight(target)) return;
+                launchMutantProjectile(zombie, level, target, 4);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 230);
+            }
+            case 16 -> { // Acid Bloater: death cloud only.
+                return;
+            }
+            case 17 -> { // Disruptor: longer-range electrical stun burst.
+                if (distance > 49.0D) return;
+                pulseStun(zombie, level, 4.4D, 2.0F, 48);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, zombie.getX(), zombie.getY() + 0.8D,
+                        zombie.getZ(), 28, 1.4D, 0.55D, 1.4D, 0.08D);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 240);
+            }
+            case 18 -> { // Siege Bomber: entity-only shock explosion.
+                if (distance > 100.0D) return;
+                entityOnlyBlast(zombie, level, 4.8D, 4.0F, true);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 260);
+            }
+            case 19 -> { // War Howler: support role.
+                if (distance > 576.0D) return;
+                buffNearbyHorde(zombie, level, MobEffects.DAMAGE_BOOST, 0, 100, 10.0D);
+                buffNearbyHorde(zombie, level, MobEffects.REGENERATION, 0, 80, 10.0D);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, zombie.getX(), zombie.getY() + 1.2D,
+                        zombie.getZ(), 16, 0.55D, 0.55D, 0.55D, 0.025D);
+                zombie.playSound(SoundEvents.RAVAGER_ROAR, 1.1F, 1.15F);
+                zombie.getPersistentData().putInt(MUTANT_COOLDOWN, 260);
+            }
+            default -> { }
+        }
+    }
+
+    private static List<ServerPlayer> nearbyPlayers(ServerLevel level, Vec3 center, double radius) {
+        double squared = radius * radius;
+        return level.getEntitiesOfClass(ServerPlayer.class,
+                new AABB(center.x - radius, center.y - radius, center.z - radius,
+                        center.x + radius, center.y + radius, center.z + radius),
+                player -> player.isAlive() && !player.isSpectator() && player.distanceToSqr(center) <= squared);
+    }
+
+    private static void pulseStun(Zombie zombie, ServerLevel level, double radius,
+                                  float damage, int duration) {
+        for (ServerPlayer player : nearbyPlayers(level, zombie.position(), radius)) {
+            if (damage > 0.0F) player.hurt(level.damageSources().mobAttack(zombie), damage);
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 6));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(20, duration), 0));
+            Vec3 away = player.position().subtract(zombie.position());
+            if (away.lengthSqr() > 0.001D) player.push(away.normalize().x * 0.35D, 0.12D,
+                    away.normalize().z * 0.35D);
+        }
+        level.sendParticles(ParticleTypes.SONIC_BOOM, zombie.getX(), zombie.getY() + 0.8D, zombie.getZ(),
+                1, 0.0D, 0.0D, 0.0D, 0.0D);
+        level.sendParticles(ParticleTypes.CLOUD, zombie.getX(), zombie.getY() + 0.15D, zombie.getZ(),
+                26, radius * 0.58D, 0.16D, radius * 0.58D, 0.035D);
+        zombie.playSound(SoundEvents.WARDEN_SONIC_BOOM, 0.8F, 0.92F);
+    }
+
+    private static void entityOnlyBlast(Zombie zombie, ServerLevel level, double radius,
+                                        float damage, boolean stun) {
+        for (ServerPlayer player : nearbyPlayers(level, zombie.position(), radius)) {
+            player.hurt(level.damageSources().mobAttack(zombie), damage);
+            player.knockback(0.8D, player.getX() - zombie.getX(), player.getZ() - zombie.getZ());
+            if (stun) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 5));
+                player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 18, 0));
+            }
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION, zombie.getX(), zombie.getY() + 0.4D, zombie.getZ(),
+                6, radius * 0.35D, 0.45D, radius * 0.35D, 0.03D);
+        level.sendParticles(ParticleTypes.FLASH, zombie.getX(), zombie.getY() + 0.4D, zombie.getZ(),
+                1, 0.0D, 0.0D, 0.0D, 0.0D);
+        level.playSound(null, zombie.blockPosition(), SoundEvents.GENERIC_EXPLODE,
+                SoundSource.HOSTILE, 1.2F, 0.7F);
+    }
+
+    private static void buffNearbyHorde(Zombie zombie, ServerLevel level,
+                                        net.minecraft.world.effect.MobEffect effect,
+                                        int amplifier, int duration, double radius) {
+        for (Zombie ally : level.getEntitiesOfClass(Zombie.class,
+                zombie.getBoundingBox().inflate(radius, 5.0D, radius),
+                other -> other != zombie && other.isAlive()
+                        && other.getPersistentData().getBoolean(HORDE_TAG))) {
+            ally.addEffect(new MobEffectInstance(effect, duration, amplifier));
+        }
+    }
+
+    private static void throwToxicPotion(Zombie zombie, ServerLevel level,
+                                         LivingEntity target, boolean stronger) {
+        List<MobEffectInstance> effects = stronger
+                ? List.of(new MobEffectInstance(MobEffects.POISON, 120, 0),
+                        new MobEffectInstance(MobEffects.WEAKNESS, 100, 0),
+                        new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 0))
+                : List.of(new MobEffectInstance(MobEffects.POISON, 90, 0),
+                        new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+        ItemStack potionStack = PotionUtils.setCustomEffects(new ItemStack(Items.SPLASH_POTION), effects);
+        ThrownPotion potion = new ThrownPotion(level, zombie);
+        potion.setItem(potionStack);
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double dy = target.getY(0.3333333333333333D) - potion.getY() + horizontal * 0.10D;
+        potion.shoot(dx, dy, dz, 0.95F, 2.0F);
+        level.addFreshEntity(potion);
+        level.sendParticles(ParticleTypes.WITCH, zombie.getX(), zombie.getY() + 1.0D,
+                zombie.getZ(), 8, 0.22D, 0.22D, 0.22D, 0.04D);
+        zombie.playSound(SoundEvents.SPLASH_POTION_THROW, 0.9F, 0.7F);
+    }
+
+    private static void launchMutantProjectile(Zombie zombie, ServerLevel level,
+                                               LivingEntity target, int kind) {
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double dy = target.getY(0.3333333333333333D) - zombie.getY(0.25D) + horizontal * 0.12D;
+        net.minecraft.world.entity.projectile.Projectile projectile;
+        if (kind == 1 || kind == 4) {
+            projectile = new SmallFireball(level, zombie, dx, dy, dz);
+        } else {
+            Snowball snowball = new Snowball(level, zombie);
+            snowball.setItem(new ItemStack(kind == 3 ? Items.COBWEB : Items.SLIME_BALL));
+            projectile = snowball;
+            projectile.shoot(dx, dy, dz, 1.05F, 1.5F);
+        }
+        projectile.getPersistentData().putInt(MUTANT_PROJECTILE_KIND, kind);
+        if (kind == 1 || kind == 4) {
+            projectile.shoot(dx, dy, dz, kind == 4 ? 1.05F : 0.95F, 1.5F);
+        }
+        level.addFreshEntity(projectile);
+        level.sendParticles(kind == 2 ? ParticleTypes.ELECTRIC_SPARK
+                        : (kind == 1 || kind == 4 ? ParticleTypes.FLAME : ParticleTypes.WITCH),
+                zombie.getX(), zombie.getY() + 1.0D, zombie.getZ(), 8,
+                0.22D, 0.22D, 0.22D, 0.04D);
+        zombie.playSound(SoundEvents.BLAZE_SHOOT, 0.85F, kind == 2 ? 0.7F : 1.1F);
+    }
+
+    @SubscribeEvent
+    public void onMutantProjectileImpact(ProjectileImpactEvent event) {
+        net.minecraft.world.entity.projectile.Projectile projectile = event.getProjectile();
+        int kind = projectile.getPersistentData().getInt(MUTANT_PROJECTILE_KIND);
+        if (kind <= 0 || kind > 4 || !(projectile.level() instanceof ServerLevel level)) return;
+
+        event.setCanceled(true);
+        Vec3 impact = event.getRayTraceResult().getLocation();
+        double radius = kind == 4 ? 5.0D : kind == 1 ? 3.4D : kind == 2 ? 4.4D : 3.0D;
+        List<ServerPlayer> victims = nearbyPlayers(level, impact, radius);
+        for (ServerPlayer player : victims) {
+            switch (kind) {
+                case 1 -> {
+                    player.hurt(level.damageSources().fireball(projectile, projectile.getOwner()), 4.0F);
+                    player.setSecondsOnFire(3);
+                }
+                case 2 -> {
+                    player.hurt(level.damageSources().thrown(projectile, projectile.getOwner()), 2.0F);
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 55, 6));
+                    player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20, 0));
+                }
+                case 3 -> {
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
+                    player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+                }
+                case 4 -> {
+                    player.hurt(level.damageSources().fireball(projectile, projectile.getOwner()), 6.0F);
+                    player.setSecondsOnFire(5);
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
+                }
+            }
+        }
+        level.sendParticles(kind == 2 ? ParticleTypes.SONIC_BOOM : ParticleTypes.EXPLOSION,
+                impact.x, impact.y, impact.z, kind == 2 ? 1 : 7,
+                radius * 0.32D, 0.35D, radius * 0.32D, 0.035D);
+        level.sendParticles(kind == 4 || kind == 1 ? ParticleTypes.FLAME : ParticleTypes.CLOUD,
+                impact.x, impact.y, impact.z, 22,
+                radius * 0.35D, 0.5D, radius * 0.35D, 0.025D);
+        level.playSound(null, BlockPos.containing(impact), SoundEvents.GENERIC_EXPLODE,
+                SoundSource.HOSTILE, kind == 4 ? 1.25F : 0.8F, kind == 2 ? 0.65F : 0.9F);
+        projectile.discard();
     }
 
     /**
@@ -680,6 +985,25 @@ public final class HordeZombieLogic {
     }
 
     @SubscribeEvent
+    public void onExtraMutantDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Zombie zombie) || zombie.level().isClientSide
+                || !(zombie.level() instanceof ServerLevel level)
+                || zombie.getPersistentData().getInt(MUTANT_INDEX_TAG) != 16) {
+            return;
+        }
+        for (ServerPlayer player : nearbyPlayers(level, zombie.position(), 4.2D)) {
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 0));
+        }
+        level.sendParticles(ParticleTypes.WITCH, zombie.getX(), zombie.getY() + 0.8D,
+                zombie.getZ(), 42, 1.2D, 0.7D, 1.2D, 0.06D);
+        level.sendParticles(ParticleTypes.SLIME, zombie.getX(), zombie.getY() + 0.5D,
+                zombie.getZ(), 24, 1.0D, 0.5D, 1.0D, 0.08D);
+        level.playSound(null, zombie.blockPosition(), SoundEvents.SLIME_SQUISH,
+                SoundSource.HOSTILE, 1.1F, 0.65F);
+    }
+
+    @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity() instanceof Zombie defender
                 && defender.getPersistentData().getBoolean(SHIELD_TAG)) {
@@ -713,6 +1037,28 @@ public final class HordeZombieLogic {
                 level.sendParticles(ParticleTypes.FLAME,
                         event.getEntity().getX(), event.getEntity().getY() + 0.9D,
                         event.getEntity().getZ(), 7, 0.3D, 0.42D, 0.3D, 0.025D);
+            }
+
+            int mutantId = attacker.getPersistentData().getInt(MUTANT_INDEX_TAG);
+            switch (mutantId) {
+                case 7 -> {
+                    attacker.heal(3.0F);
+                    attacker.level().addParticle(ParticleTypes.HEART,
+                            attacker.getX(), attacker.getY() + 1.1D, attacker.getZ(), 0.0D, 0.08D, 0.0D);
+                }
+                case 8 -> event.getEntity().addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
+                case 10 -> {
+                    event.getEntity().addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+                    event.getEntity().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+                }
+                case 11 -> {
+                    event.getEntity().addEffect(new MobEffectInstance(MobEffects.POISON, 70, 0));
+                    event.getEntity().addEffect(new MobEffectInstance(MobEffects.HUNGER, 120, 0));
+                }
+                case 12 -> {
+                    event.getEntity().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
+                    event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
+                }
             }
             if (attacker.getPersistentData().getBoolean(PLAGUE_TAG)
                     && event.getEntity() instanceof ServerPlayer player
@@ -831,10 +1177,11 @@ public final class HordeZombieLogic {
         if (stone && !zombie.getPersistentData().getBoolean(STONE_SELECTED)) {
             // High-tier breachers and armored brutes deliberately seek stone;
             // other zombies need a very late night before trying it.
-            int chance = zombie.getPersistentData().getBoolean(BREACHER_TAG) ? 82
-                    : zombie.getPersistentData().getBoolean(TANK_TAG) ? 68
-                    : zombie.getPersistentData().getBoolean(BERSERKER_TAG) ? 62
-                    : zombie.getPersistentData().getBoolean(HEAVY_TAG) ? 55 : 22;
+            int chance = zombie.getPersistentData().getBoolean(BREACHER_TAG) ? 88
+                    : zombie.getPersistentData().getBoolean(TANK_TAG) ? 78
+                    : zombie.getPersistentData().getBoolean(BERSERKER_TAG) ? 72
+                    : zombie.getPersistentData().getBoolean(HEAVY_TAG) ? 68
+                    : zombie.getPersistentData().getInt(MUTANT_INDEX_TAG) >= 0 ? 50 : night >= 20 ? 38 : 22;
             if (level.random.nextInt(100) >= chance) {
                 return;
             }
@@ -851,14 +1198,17 @@ public final class HordeZombieLogic {
                     || zombie.getPersistentData().getBoolean(HEAVY_TAG)) {
                 requiredTicks = Math.max(100, 220 - Math.max(0, night - 20) * 5);
             } else {
-                requiredTicks = Math.max(180, 440 - Math.max(0, night - 28) * 9);
+                requiredTicks = Math.max(120, 360 - Math.max(0, night - 20) * 4);
             }
-        } else if (obstructionState.is(BlockTags.LOGS)) {
-            requiredTicks = 100;
-        } else if (obstructionState.is(BlockTags.PLANKS)) {
-            requiredTicks = 75;
         } else {
-            requiredTicks = 90;
+            int night = zombie.getPersistentData().getInt(NIGHT_TAG);
+            int woodBase = obstructionState.is(BlockTags.LOGS) ? 105
+                    : obstructionState.is(BlockTags.PLANKS) ? 78 : 92;
+            // After wave 20 the horde becomes much better at coordinated
+            // demolition. The 10-tick progress cadence still gives players
+            // time to react instead of deleting a wall instantly.
+            requiredTicks = night < 20 ? woodBase
+                    : Math.max(45, woodBase - Math.max(0, night - 20) * 2);
         }
 
         // Breachers damage the approved obstruction faster after its base
@@ -921,9 +1271,9 @@ public final class HordeZombieLogic {
                 || zombie.getPersistentData().getBoolean(HEAVY_TAG)
                 || zombie.getPersistentData().getBoolean(TANK_TAG)
                 || zombie.getPersistentData().getBoolean(BERSERKER_TAG);
-        // Skilled demolition variants start attacking stone at night 15.
-        // Ordinary horde members only gain this behavior at night 28+.
-        if ((!specialist && night < 28) || (specialist && night < 15)
+        // Specialist demolition begins earlier; from wave 20 even ordinary
+        // horde members can slowly work through the safe stone whitelist.
+        if ((!specialist && night < 20) || (specialist && night < 15)
                 || !com.makarkondrayenkosalym.zombienapliv.config.HordeConfig.ALLOW_STONE_BREACH.get()) {
             return false;
         }
