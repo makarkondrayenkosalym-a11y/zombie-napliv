@@ -3,7 +3,9 @@
 Minecraft 1.20.1 · Forge 47.2.0 · Java 17 · Network protocol 6
 
 ## Twenty extra mutants
-- [ ] At horde level 20, Stunner can spawn; its close-range pulse is telegraphed, lasts under two seconds and cannot chain continuously from one mob (220-tick cooldown).
+- [ ] At horde level 20, Stunner can spawn; its close-range pulse is telegraphed, lasts under two seconds and cannot chain continuously from one mob (360-tick cooldown).
+- [ ] Extra mutant chance starts at 7% at level 20 and rises gradually to a 20% cap; at level 20 only Stunner is unlocked, then one additional type unlocks every four levels through 96.
+- [ ] Concussive Spitter cooldown is 220 ticks; Disruptor and Siege Bomber cooldowns are 320 ticks. Confirm stun control windows remain short and do not lock players repeatedly.
 - [ ] The other 19 mutant classes unlock in four-level steps from 24 to 96 and display the correct custom names in the world and Horde Hub.
 - [ ] Toxic Spitter throws a poison/weakness splash; Fireball Spitter launches a small fireball that bursts on entity/block impact; Concussive Spitter creates an area stun burst.
 - [ ] Frost Nova slows nearby players; Volt Pouncer performs a controlled dash; Webber launches a slowing projectile.
@@ -31,7 +33,7 @@ Minecraft 1.20.1 · Forge 47.2.0 · Java 17 · Network protocol 6
 ## Siege and fortification safety
 - [ ] Wooden doors/planks/logs become faster to breach after level 20, without instant block deletion.
 - [ ] Ordinary horde members can select stone whitelist blocks from level 20; specialists break them faster.
-- [ ] Ores, containers, obsidian, bedrock and iron blocks/bars/doors cannot be destroyed by the horde breaking routine.
+- [ ] Ores, containers, obsidian, bedrock, iron blocks/bars/doors and iron trapdoors cannot be destroyed by the horde breaking routine.
 - [ ] Block breaking/building still obeys both the saved setting and vanilla mobGriefing.
 - [ ] Iron fortifications can be placed and act as reliable defensive materials during 20+ waves.
 
